@@ -3017,10 +3017,15 @@ async function handlePartnerLogin(e) {
       <div style="margin-bottom:10px;"><label style="display:block;font-size:12px;margin-bottom:4px;">Խանութի սրահի նկար</label><input name="storePhotoFile" type="file" accept="image/*" required onchange="previewFileName(this,'storePhotoName')" /><div id="storePhotoName" style="font-size:11px;opacity:0.75;margin-top:4px;">Ֆայլ ընտրված չէ</div></div>
       <button type="submit" style="width:100%;margin-top:8px;padding:11px;border-radius:8px;border:none;background:#f4ede4;color:#26060c;font-weight:600;cursor:pointer;">Ուղարկել հայտը ստուգման</button>
     </form>
-    <div id="partnerPendingView" style="display:none;text-align:center;padding:12px 0;">
-      <h3>Հայտն ուղարկված է ստուգման</h3>
-      <p>Ադմինիստրատորի հաստատումից հետո կկարողանաք մուտք գործել կաբինետ։</p>
-      <button type="button" onclick="closePartnerModal()" style="width:100%;margin-top:10px;padding:11px;border-radius:8px;border:none;background:#f4ede4;color:#26060c;font-weight:600;cursor:pointer;">Լավ</button>
+    <div id="partnerPendingView" class="hidden" style="display:none;text-align:center;padding:16px 8px;">
+      <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(255,210,125,0.16);color:#ffd27d;font-size:12px;font-weight:600;margin-bottom:10px;">
+        Սպասման մեջ (Pending)
+      </div>
+      <h3 style="margin:4px 0 8px;">Հայտն ուղարկված է ստուգման</h3>
+      <p style="margin:0 0 12px;font-size:14px;line-height:1.5;opacity:0.9;">
+        Ձեր հայտը և կցված նկարները հաջողությամբ ուղարկվել են։ Այժմ հայտը գտնվում է ադմինիստրատորի ստուգման փուլում՝ հաստատումից հետո կկարողանաք մուտք գործել կաբինետ։
+      </p>
+      <button type="button" onclick="closePartnerModal()" style="width:100%;margin-top:8px;padding:11px;border-radius:8px;border:none;background:#f4ede4;color:#26060c;font-weight:600;cursor:pointer;">Լավ</button>
     </div>
   </div>
 </div>
@@ -3159,7 +3164,10 @@ async function handlePartnerLogin(e) {
       const tabsWrap = document.getElementById("partnerTabs");
       form.style.display = "none";
       if (tabsWrap) tabsWrap.style.display = "none";
-      if (pendingView) pendingView.style.display = "block";
+      if (pendingView) {
+        pendingView.classList.remove("hidden");
+        pendingView.style.display = "block";
+      }
       form.reset();
     } catch (err) {
       msg.textContent = "Կապի սխալ հայտը ուղարկելիս՝ " + (err && err.message ? err.message : "");
