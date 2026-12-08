@@ -3109,26 +3109,52 @@ async function handlePartnerLogin(e) {
   window.handlePartnerLogin = async function (e) {
     e.preventDefault();
     const msg = document.getElementById("loginStatusMsg");
+    const submitBtn = e.target.querySelector('button[type="submit"]');
     if (msg) msg.textContent = "Մուտքի ստուգում...";
+    if (submitBtn) submitBtn.disabled = true;
+
     const fd = new FormData(e.target);
+    const login = String(fd.get("login") || "").trim();
+    const password = String(fd.get("password") || "");
+
     try {
       const res = await fetch(API_BASE + "/api/partner/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          login: String(fd.get("login") || "").trim(),
-          password: String(fd.get("password") || "")
-        })
+        body: JSON.stringify({ login, password })
       });
       const data = await res.json().catch(() => ({}));
+
       if (!res.ok) {
-        if (msg) msg.textContent = data.error || data.message || "Մուտքը մերժվեց (" + res.status + ")";
+        if (data.status === "pending") {
+          const tabs = document.getElementById("partnerTabs");
+          const loginForm = document.getElementById("partnerLoginForm");
+          const pendingView = document.getElementById("partnerPendingView");
+          if (tabs) tabs.classList.add("hidden");
+          if (loginForm) loginForm.classList.add("hidden");
+          if (pendingView) pendingView.classList.remove("hidden");
+          if (msg) msg.textContent = "";
+          return;
+        }
+
+        if (data.status === "rejected") {
+          if (msg) msg.textContent = data.error || "Տենց օգտատեր չկա։";
+          return;
+        }
+
+        if (msg) {
+          msg.textContent = data.error || data.message || ("Մուտքը մերժվեց (" + res.status + ")");
+        }
         return;
       }
+
       if (data.token) localStorage.setItem("phunj_partner_token", data.token);
+      if (data.store) localStorage.setItem("phunj_partner_store_v1", JSON.stringify(data.store));
       window.location.href = "partner.html";
     } catch (err) {
       if (msg) msg.textContent = "Կապի սխալ սերվերի հետ։";
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   };
 
