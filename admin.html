@@ -369,6 +369,16 @@
       </div>
 
       <div id="storesContainer" class="stores-grid"></div>
+
+<div id="phunjSalesSection" style="margin-top:28px;padding:18px;border:1px solid rgba(244,237,228,0.18);border-radius:12px;background:rgba(21,28,24,0.65);">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+    <h3 style="margin:0;font-size:16px;">Վաճառքներ և եկամուտներ (Sales &amp; Payouts)</h3>
+    <button type="button" onclick="loadPhunjSales()" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(25,255,102,0.35);background:transparent;color:#19ff66;cursor:pointer;">Թարմացնել</button>
+  </div>
+  <div id="phunjSalesSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px;"></div>
+  <div id="phunjSalesTableWrap" style="overflow-x:auto;"></div>
+</div>
+
     </main>
   </div>
 
@@ -672,5 +682,94 @@ if (getAdminSecret()) {
       showDashboard();
     }
   </script>
+
+<script>
+const PHUNJ_COMMISSION_RATE = 0.15;
+function formatPhunjAmd(val) {
+  return Number(val || 0).toLocaleString("hy-AM") + " AMD";
+}
+async function loadPhunjSales() {
+  const sumEl = document.getElementById("phunjSalesSummary");
+  const wrapEl = document.getElementById("phunjSalesTableWrap");
+  if (!sumEl || !wrapEl) return;
+  wrapEl.innerHTML = "<div style='opacity:0.75;font-size:13px;'>Բեռնվում են վաճառքի տվյալները...</div>";
+  let rows = [];
+  try {
+    const secret = typeof getAdminSecret === "function" ? getAdminSecret() : (sessionStorage.getItem("phunj_admin_secret") || "");
+    const res = await fetch(`${PHUNJ_API}/api/admin/sales`, {
+      headers: secret ? { "X-Admin-Secret": secret } : {}
+    });
+    if (res.ok) {
+      const data = await res.json();
+      rows = Array.isArray(data.sales) ? data.sales : (Array.isArray(data.stores) ? data.stores : []);
+    }
+  } catch (_) {}
+  if (!rows.length && Array.isArray(window.storesData) && window.storesData.length) {
+    rows = window.storesData.map(s => ({
+      storeName: s.storeName || s.store_name || s.name || s.id,
+      ordersCount: Number(s.ordersCount ?? s.orders_count ?? s.salesCount ?? s.sales_count ?? 0),
+      grossSales: Number(s.grossSales ?? s.gross_sales ?? s.totalSales ?? s.total_sales ?? 0)
+    }));
+  }
+  let totalOrders = 0, totalGross = 0, totalAdmin = 0;
+  const normalized = rows.map(r => {
+    const name = r.storeName || r.store_name || r.name || "Անանուն սրահ";
+    const orders = Number(r.ordersCount ?? r.orders_count ?? r.salesCount ?? r.sales_count ?? 0);
+    const gross = Number(r.grossSales ?? r.gross_sales ?? r.totalSales ?? r.total_sales ?? r.revenue ?? 0);
+    const adminFee = r.adminFee != null ? Number(r.adminFee) : Math.round(gross * PHUNJ_COMMISSION_RATE);
+    const storePayout = r.storePayout != null ? Number(r.storePayout) : Math.max(0, gross - adminFee);
+    totalOrders += orders;
+    totalGross += gross;
+    totalAdmin += adminFee;
+    return { name, orders, gross, adminFee, storePayout };
+  });
+  sumEl.innerHTML = `
+    <div style="padding:12px;border-radius:10px;border:1px solid rgba(244,237,228,0.14);background:rgba(255,255,255,0.02);">
+      <div style="font-size:12px;opacity:0.75;">Ընդհանուր վաճառք</div>
+      <div style="font-size:18px;font-weight:700;margin-top:4px;">${formatPhunjAmd(totalGross)}</div>
+    </div>
+    <div style="padding:12px;border-radius:10px;border:1px solid rgba(25,255,102,0.25);background:rgba(25,255,102,0.05);">
+      <div style="font-size:12px;opacity:0.85;">Քո եկամուտը (15%)</div>
+      <div style="font-size:18px;font-weight:700;color:#19ff66;margin-top:4px;">${formatPhunjAmd(totalAdmin)}</div>
+    </div>
+    <div style="padding:12px;border-radius:10px;border:1px solid rgba(244,237,228,0.14);background:rgba(255,255,255,0.02);">
+      <div style="font-size:12px;opacity:0.75;">Պատվերների քանակ</div>
+      <div style="font-size:18px;font-weight:700;margin-top:4px;">${totalOrders}</div>
+    </div>
+  `;
+  if (!normalized.length) {
+    wrapEl.innerHTML = "<div style='opacity:0.75;font-size:13px;'>Առայժմ գրանցված վաճառքներ կամ սրահների վիճակագրություն չկա։</div>";
+    return;
+  }
+  wrapEl.innerHTML = `
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead>
+        <tr style="text-align:left;border-bottom:1px solid rgba(244,237,228,0.18);opacity:0.8;">
+          <th style="padding:8px;">Ծաղկասրահ</th>
+          <th style="padding:8px;">Վաճառքներ</th>
+          <th style="padding:8px;">Ընդհանուր գումար</th>
+          <th style="padding:8px;">Քո եկամուտը</th>
+          <th style="padding:8px;">Սրահին</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${normalized.map(x => `
+          <tr style="border-bottom:1px solid rgba(244,237,228,0.08);">
+            <td style="padding:8px;font-weight:600;">${x.name}</td>
+            <td style="padding:8px;">${x.orders}</td>
+            <td style="padding:8px;">${formatPhunjAmd(x.gross)}</td>
+            <td style="padding:8px;color:#19ff66;font-weight:600;">${formatPhunjAmd(x.adminFee)}</td>
+            <td style="padding:8px;">${formatPhunjAmd(x.storePayout)}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(loadPhunjSales, 300);
+});
+</script>
+
 </body>
 </html>
