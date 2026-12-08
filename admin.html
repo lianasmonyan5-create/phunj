@@ -570,53 +570,8 @@ if (getAdminSecret()) {
   showDashboard();
   fetchAndRenderStores();
 }
-    const ADMIN_PASS_DEMO = 'phunj-admin-2026'; // Հետագայում կփոխարինենք Worker-ի ստուգմամբ
-    let currentFilter = 'pending';
-
-    // Փորձնական տվյալներ (մինչև Cloudflare Worker + D1 + R2 միացնելը)
-    let storesData = [
-      {
-        id: 'st_101',
-        storeName: 'Atelier Lumière',
-        legalName: '«Ատելյե Լյումիեր» ՍՊԸ',
-        tin: '02849123',
-        phone: '+374 91 445566',
-        email: 'hello@lumiereflowers.am',
-        address: 'Ք. Երևան, Թումանյան 26',
-        status: 'pending',
-        rejectionReason: '',
-        createdAt: '2026-12-08 02:15',
-        licenseImg: 'https://placehold.co/600x400/151b18/19ff66?text=State+Registry+Certificate',
-        storeImg: 'https://placehold.co/600x400/151b18/eef5f0?text=Storefront+Photo'
-      }
-    ];
-
-    function handleAdminLogin(e) {
-      e.preventDefault();
-      const input = document.getElementById('adminPass');
-      const errEl = document.getElementById('adminAuthError');
-
-      if (input.value === ADMIN_PASS_DEMO) {
-        sessionStorage.setItem('phunj_admin_auth', '1');
-        errEl.textContent = '';
-        showDashboard();
-      } else {
-        errEl.textContent = 'Սխալ գաղտնաբառ։';
-      }
-    }
-
-    function logoutAdmin() {
-      sessionStorage.removeItem('phunj_admin_auth');
-      document.getElementById('adminDashboard').classList.add('hidden');
-      document.getElementById('adminAuthScreen').classList.remove('hidden');
-      document.getElementById('adminPass').value = '';
-    }
-
-    function showDashboard() {
-      document.getElementById('adminAuthScreen').classList.add('hidden');
-      document.getElementById('adminDashboard').classList.remove('hidden');
-      renderStores();
-    }
+    // Worker-based auth is defined above
+    
 
     function setFilter(filter, btnEl) {
       currentFilter = filter;
