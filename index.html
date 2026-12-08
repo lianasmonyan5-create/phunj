@@ -3129,27 +3129,42 @@ async function handlePartnerLogin(e) {
 
   window.handlePartnerRegister = async function (e) {
     e.preventDefault();
-    const msg = document.getElementById("registerStatusMsg");
-    if (msg) msg.textContent = "Հայտի ուղարկում...";
-    const fd = new FormData(e.target);
+    const form = e.target;
+    const btn = form.querySelector('button[type="submit"]');
+    const apiUrl = (typeof PHUNJ_API !== "undefined" && PHUNJ_API)
+      || (typeof API_BASE !== "undefined" && API_BASE)
+      || "https://phunj-api.lianasmonyan5-1f8.workers.dev";
+    let msg = document.getElementById("registerStatusMsg");
+    if (!msg) {
+      msg = document.createElement("div");
+      msg.id = "registerStatusMsg";
+      msg.style.cssText = "margin-top:10px;font-size:13px;color:#ffd27d;text-align:center;";
+      form.appendChild(msg);
+    }
+    msg.textContent = "Հայտի ուղարկում...";
+    if (btn) { btn.disabled = true; btn.textContent = "Ուղարկվում է..."; }
+    const fd = new FormData(form);
     try {
-      const res = await fetch(API_BASE + "/api/partner/register", {
+      const res = await fetch(apiUrl.replace(/\/+$/, "") + "/api/partner/register", {
         method: "POST",
         body: fd
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        if (msg) msg.textContent = data.error || data.message || "Գրանցման սխալ (" + res.status + ")";
+        msg.textContent = data.error || data.message || ("Գրանցման սխալ (" + res.status + ")");
         return;
       }
-      const regForm = document.getElementById("partnerRegisterForm");
+      msg.textContent = "";
       const pendingView = document.getElementById("partnerPendingView");
       const tabsWrap = document.getElementById("partnerTabs");
-      if (regForm) regForm.style.display = "none";
+      form.style.display = "none";
       if (tabsWrap) tabsWrap.style.display = "none";
       if (pendingView) pendingView.style.display = "block";
+      form.reset();
     } catch (err) {
-      if (msg) msg.textContent = "Կապի սխալ հայտը ուղարկելիս։";
+      msg.textContent = "Կապի սխալ հայտը ուղարկելիս՝ " + (err && err.message ? err.message : "");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Ուղարկել հայտը ստուգման"; }
     }
   };
 })();
