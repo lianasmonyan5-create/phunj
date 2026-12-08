@@ -9,6 +9,94 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="partner-auth.css" />
   <style>
+    python3 -c '
+with open("index.html", "r", encoding="utf-8") as f:
+    html = f.read()
+
+# 1. Հեռացնել partner-auth.css հղումը, եթե կա ու խանգարում է
+html = html.replace("<link rel=\"stylesheet\" href=\"partner-auth.css\" />", "")
+html = html.replace("<link rel=\"stylesheet\" href=\"partner-auth.css\">", "")
+
+# 2. Մոդալի և կոճակի CSS-ը՝ </style>-ից առաջ
+css = """
+    .nav-btn, #forFloristsBtn {
+      background: #f4ede4;
+      color: #26060c;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: Montserrat, sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .phunj-modal-backdrop { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(12, 2, 5, 0.78); backdrop-filter: blur(5px); align-items: center; justify-content: center; padding: 16px; }
+    .phunj-modal-backdrop.open { display: flex; }
+    .phunj-modal { width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; background: #1b060b; color: #f4ede4; border: 1px solid rgba(244, 237, 228, 0.28); border-radius: 16px; padding: 24px; }
+    .phunj-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .phunj-close-btn { background: rgba(255,255,255,0.1); color: #f4ede4; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 18px; }
+    .phunj-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .phunj-tab { background: rgba(255,255,255,0.06); color: #f4ede4; border: none; padding: 9px; border-radius: 8px; cursor: pointer; }
+    .phunj-tab.active { background: #f4ede4; color: #26060c; font-weight: 600; }
+    .phunj-field { margin-bottom: 12px; }
+    .phunj-field label { display: block; font-size: 12px; margin-bottom: 4px; color: #f4ede4; }
+    .phunj-submit-btn { width: 100%; margin-top: 10px; padding: 11px; border-radius: 8px; border: none; background: #f4ede4; color: #26060c; font-weight: 600; cursor: pointer; }
+    .phunj-status-msg { margin-top: 8px; font-size: 12.5px; color: #ffb3be; }
+    .phunj-file-note { font-size: 11px; opacity: 0.75; margin-top: 4px; }
+    .phunj-pending-box { text-align: center; padding: 12px 0; }
+    .hidden { display: none !important; }
+"""
+
+# 3. Մոդալի HTML-ը՝ </body>-ից առաջ
+modal = """
+<div id="partnerModal" class="phunj-modal-backdrop" onclick="if (event.target === this) closePartnerModal()">
+  <div class="phunj-modal" role="dialog" aria-modal="true">
+    <div class="phunj-modal-head">
+      <h2>Գործընկեր ծաղկասրահների մուտք</h2>
+      <button type="button" class="phunj-close-btn" onclick="closePartnerModal()">&times;</button>
+    </div>
+    <div id="partnerTabs" class="phunj-tabs">
+      <button type="button" class="phunj-tab active" data-tab="login" onclick="switchPartnerTab(\x27login\x27)">Մուտք</button>
+      <button type="button" class="phunj-tab" data-tab="register" onclick="switchPartnerTab(\x27register\x27)">Գրանցում (KYC)</button>
+    </div>
+    <form id="partnerLoginForm" onsubmit="handlePartnerLogin(event)">
+      <div class="phunj-field"><label>Էլ. փոստ կամ հեռախոս</label><input name="login" type="text" required placeholder="shop@example.am" /></div>
+      <div class="phunj-field"><label>Գաղտնաբառ</label><input name="password" type="password" required placeholder="••••••••" /></div>
+      <button type="submit" class="phunj-submit-btn">Մուտք գործել կաբինետ</button>
+      <div id="loginStatusMsg" class="phunj-status-msg"></div>
+    </form>
+    <form id="partnerRegisterForm" class="hidden" onsubmit="handlePartnerRegister(event)" enctype="multipart/form-data">
+      <div class="phunj-field"><label>Խանութի անվանումը</label><input name="storeName" type="text" required /></div>
+      <div class="phunj-field"><label>Իրավաբանական անվանումը</label><input name="legalName" type="text" required /></div>
+      <div class="phunj-field"><label>ՀՎՀՀ (8 նիշ)</label><input name="tin" type="text" required maxlength="8" /></div>
+      <div class="phunj-field"><label>Հասցե</label><input name="address" type="text" required /></div>
+      <div class="phunj-field"><label>Հեռախոսահամար</label><input name="phone" type="tel" required placeholder="+374 99 123456" /></div>
+      <div class="phunj-field"><label>Էլ. փոստ</label><input name="email" type="email" required /></div>
+      <div class="phunj-field"><label>Գաղտնաբառ</label><input name="password" type="password" required minlength="6" /></div>
+      <div class="phunj-field"><label>Պետռեգիստրի վկայական</label><input name="licenseFile" type="file" accept="image/*,.pdf" required onchange="previewFileName(this, \x27licenseFileName\x27)" /><div id="licenseFileName" class="phunj-file-note">Ֆայլ ընտրված չէ</div></div>
+      <div class="phunj-field"><label>Խանութի սրահի նկար</label><input name="storePhotoFile" type="file" accept="image/*" required onchange="previewFileName(this, \x27storePhotoName\x27)" /><div id="storePhotoName" class="phunj-file-note">Ֆայլ ընտրված չէ</div></div>
+      <button type="submit" class="phunj-submit-btn">Ուղարկել հայտը ստուգման</button>
+    </form>
+    <div id="partnerPendingView" class="phunj-pending-box hidden">
+      <h3>Հայտն ուղարկված է ստուգման</h3>
+      <p>Ադմինիստրատորի հաստատումից հետո կկարողանաք մուտք գործել կաբինետ։</p>
+      <button type="button" class="phunj-submit-btn" onclick="closePartnerModal()">Լավ</button>
+    </div>
+  </div>
+</div>
+"""
+
+if "phunj-modal-backdrop" not in html and "</style>" in html:
+    html = html.replace("</style>", css + "\n</style>", 1)
+
+if "id=\"partnerModal\"" not in html and "</body>" in html:
+    html = html.replace("</body>", modal + "\n</body>", 1)
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html)
+print("Պատրաստ է՝ ընդհանուր տողեր՝", len(html.splitlines()))
+' && git add index.html && git commit -m "Inject partnerModal and clean button styles" && git push
     :root {
       --burgundy-dark: #26060c;
       --burgundy: #3b0a14;
