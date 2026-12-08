@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>phunj — Partner Cabinet</title>
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --surface: #ffffff;
+      --surface-soft: #f1ebe2;
+      --burgundy: #4a0e17;
+      --burgundy-hover: #641420;
+      --accent: #7c2d38;
+      --text: #2b181b;
+      --muted: #6c5559;
+      --border: #dfd4c7;
+      --ok: #1e6b3b;
+      --ok-bg: #e6f4ea;
+      --warn: #8a5300;
+      --warn-bg: #fff4e0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Topbar */
+    .topbar {
+      background: var(--burgundy);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand-name {
+      font-size: 1.4rem;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      opacity: 0.8;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-link, .btn-outline {
+      color: #fff;
+      text-decoration: none;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .nav-link:hover, .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: #fff;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 26px 20px 60px;
+    }
+
+    .store-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .store-banner h1 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--burgundy);
+    }
+
+    .store-banner p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .status-open { background: var(--ok-bg); color: var(--ok); }
+    .status-closed { background: var(--warn-bg); color: var(--warn); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--burgundy);
+      color: #fff;
+    }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 1.15rem;
+      color: var(--burgundy);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      font-size: 0.83rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fffcf9;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--burgundy);
+    }
+
+    .btn-primary {
+      background: var(--burgundy);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--burgundy-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn-sm.danger {
+      border-color: #e5b5bc;
+      background: #fff1f3;
+      color: #9e1b2d;
+    }
+
+    .photo-preview-box {
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fffcf8;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .photo-preview-box img {
+      width: 76px;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: var(--surface-soft);
+    }
+
+    .toast {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--ok);
+      font-weight: 500;
+      min-height: 20px;
+    }
+
+    /* Items Grid */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .item-card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      background: var(--surface-soft);
+    }
+
+    .item-body {
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-cat {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+    }
+
+    .item-title {
+      margin: 2px 0 4px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .item-price {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--burgundy);
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--surface-soft);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">phunj</span>
+      <span class="brand-sub">Partner Studio</span>
+    </div>
+    <div class="topbar-actions">
+      <a href="index.html" class="nav-link">Գլխավոր կայք</a>
+      <button type="button" class="btn-outline" onclick="toggleStoreOpen()">
+        Փոխել կարգավիճակը (Բաց/Փակ)
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Store Summary Banner -->
+    <section class="store-banner">
+      <div>
+        <h1 id="bannerStoreName">Flora Atelier</h1>
+        <p id="bannerStoreAddress">Ք. Երևան, Սարյան 12 · Առաքում՝ 1,500 AMD</p>
+      </div>
+      <span id="storeStatusBadge" class="status-pill status-open">● Բաց է պատվերների համար</span>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-panel="catalog" onclick="switchPanel('catalog', this)">
+        Ծաղիկներ և Փնջեր
+      </button>
+      <button type="button" class="tab-btn" data-panel="settings" onclick="switchPanel('settings', this)">
+        Խանութի Հասցե և Տվյալներ
+      </button>
+    </div>
+
+    <!-- PANEL 1: FLOWERS & BOUQUETS -->
+    <section id="panel-catalog">
+      <form class="card" onsubmit="handleAddItem(event)">
+        <h2>Ավելացնել նոր ծաղիկ կամ փունջ</h2>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="itemName">Անվանումը *</label>
+            <input id="itemName" type="text" required placeholder="Օրինակ՝ Velvet Rose / Կարմիր վարդ" />
+          </div>
+          <div class="field">
+            <label for="itemCategory">Տեսակը *</label>
+            <select id="itemCategory">
+              <option value="Bouquet">Պատրաստի փունջ (Bouquet)</option>
+              <option value="Single Stem">Առանձին ծաղիկ (Single Stem)</option>
+              <option value="Greenery">Կանաչի / Դեկոր (Greenery)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="itemPrice">Գինը (AMD) *</label>
+            <input id="itemPrice" type="number" min="100" step="100" required placeholder="Օրինակ՝ 12000" />
+          </div>
+        </div>
+
+        <div class="photo-preview-box">
+          <img id="newItemPreview" src="https://placehold.co/200x200/f1ebe2/4a0e17?text=phunj" alt="Preview" />
+          <div style="flex: 1;">
+            <label for="itemPhotoFile">Ծաղկի կամ փնջի նկարը *</label>
+            <input id="itemPhotoFile" type="file" accept="image/*" required onchange="handleItemPhotoChange(event)" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Ավելացնել ցանկում</button>
+        <div id="catalogToast" class="toast"></div>
+      </form>
+
+      <div class="card">
+        <h2>Խանութի ընթացիկ տեսականին (<span id="itemsCount">0</span>)</h2>
+        <div id="itemsGrid" class="items-grid"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: STORE ADDRESS & SETTINGS -->
+    <section id="panel-settings" class="hidden">
+      <form class="card" onsubmit="handleSaveStoreSettings(event)">
+        <h2>Խանութի հասցեն և տվյալները</h2>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="cfgStoreName">Սրահի անվանումը *</label>
+            <input id="cfgStoreName" type="text" required />
+          </div>
+          <div class="field">
+            <label for="cfgPhone">Հեռախոսահամար *</label>
+            <input id="cfgPhone" type="tel" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cfgAddress">Խանութի հասցեն (փողոց, շենք) *</label>
+          <input id="cfgAddress" type="text" required placeholder="Ք. Երևան, Սարյան 12" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="cfgHours">Աշխատանքային ժամեր</label>
+            <input id="cfgHours" type="text" placeholder="09:00 - 21:00" />
+          </div>
+          <div class="field">
+            <label for="cfgDeliveryFee">Առաքման արժեքը (AMD)</label>
+            <input id="cfgDeliveryFee" type="number" min="0" step="100" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Պահպանել հասցեն և տվյալները</button>
+        <div id="settingsToast" class="toast"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const PHUNJ_API = 'https://phunj-api.lianasmonyan5-1f8.workers.dev';
+const TOKEN_KEY = 'phunj_partner_token';
+const STORAGE_KEY_STORE = 'phunj_partner_store_v1';
+
+let storeProfile = JSON.parse(localStorage.getItem(STORAGE_KEY_STORE)) || {
+  name: 'Flora Atelier',
+  phone: '+374 99 123456',
+  address: 'Ք. Երևան, Սարյան 12',
+  hours: '09:00 - 21:00',
+  deliveryFee: 1500,
+  isOpen: true
+};
+
+let itemsList = [];
+let uploadedPhotoFile = null;
+
+function getToken() {
+  return localStorage.getItem(TOKEN_KEY) || '';
+}
+
+function logoutPartner() {
+  localStorage.removeItem(TOKEN_KEY);
+  window.location.href = 'index.html';
+}
+
+function resolveMediaUrl(path) {
+  if (!path) return 'https://placehold.co/500x400/f1ebe2/4a0e17?text=phunj';
+  return path.startsWith('http') ? path : `${PHUNJ_API}${path}`;
+}
+
+async function loadPartnerData() {
+  const token = getToken();
+  if (!token) {
+    renderStoreHeader();
+    return;
+  }
+
+  try {
+    const [storeRes, itemsRes] = await Promise.all([
+      fetch(`${PHUNJ_API}/api/partner/store`, {
+        headers: { Authorization: `Bearer ${token}` }
+      }),
+      fetch(`${PHUNJ_API}/api/partner/items`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+    ]);
+
+    if (storeRes.status === 401 || storeRes.status === 403) {
+      logoutPartner();
+      return;
+    }
+
+    const storeData = await storeRes.json();
+    if (storeData.store) {
+      storeProfile = {
+        name: storeData.store.storeName,
+        phone: storeData.store.phone,
+        address: storeData.store.address,
+        hours: storeData.store.hours || '09:00 - 21:00',
+        deliveryFee: storeData.store.deliveryFee ?? 1500,
+        isOpen: Boolean(storeData.store.isOpen)
+      };
+      localStorage.setItem(STORAGE_KEY_STORE, JSON.stringify(storeProfile));
+    }
+
+    const itemsData = await itemsRes.json();
+    itemsList = itemsData.items || [];
+
+    renderStoreHeader();
+    renderItems();
+  } catch (err) {
+    renderStoreHeader();
+    renderItems();
+  }
+}
+
+function renderStoreHeader() {
+  document.getElementById('bannerStoreName').textContent = storeProfile.name;
+  document.getElementById('bannerStoreAddress').textContent =
+    `${storeProfile.address} · Ժամեր՝ ${storeProfile.hours} · Առաքում՝ ${Number(storeProfile.deliveryFee).toLocaleString()} AMD`;
+
+  const badge = document.getElementById('storeStatusBadge');
+  if (storeProfile.isOpen) {
+    badge.className = 'status-pill status-open';
+    badge.textContent = '● Բաց է պատվերների համար';
+  } else {
+    badge.className = 'status-pill status-closed';
+    badge.textContent = '● Ժամանակավոր փակ է';
+  }
+
+  document.getElementById('cfgStoreName').value = storeProfile.name;
+  document.getElementById('cfgPhone').value = storeProfile.phone;
+  document.getElementById('cfgAddress').value = storeProfile.address;
+  document.getElementById('cfgHours').value = storeProfile.hours;
+  document.getElementById('cfgDeliveryFee').value = storeProfile.deliveryFee;
+}
+
+async function toggleStoreOpen() {
+  storeProfile.isOpen = !storeProfile.isOpen;
+  renderStoreHeader();
+  await persistStoreSettings();
+}
+
+function switchPanel(panelName, btnEl) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+
+  document.getElementById('panel-catalog').classList.toggle('hidden', panelName !== 'catalog');
+  document.getElementById('panel-settings').classList.toggle('hidden', panelName !== 'settings');
+}
+
+function handleItemPhotoChange(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  uploadedPhotoFile = file;
+
+  const reader = new FileReader();
+  reader.onload = function (ev) {
+    document.getElementById('newItemPreview').src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function handleAddItem(e) {
+  e.preventDefault();
+  const name = document.getElementById('itemName').value.trim();
+  const category = document.getElementById('itemCategory').value;
+  const price = Number(document.getElementById('itemPrice').value);
+  const toast = document.getElementById('catalogToast');
+
+  if (!name || price <= 0 || !uploadedPhotoFile) return;
+
+  const token = getToken();
+  if (!token) {
+    toast.style.color = '#9e1b2d';
+    toast.textContent = 'Նախ մուտք գործեք գլխավոր էջի «For Florists» բաժնից։';
+    return;
+  }
+
+  const fd = new FormData();
+  fd.append('name', name);
+  fd.append('category', category);
+  fd.append('price', String(price));
+  fd.append('photoFile', uploadedPhotoFile);
+
+  try {
+    const res = await fetch(`${PHUNJ_API}/api/partner/items`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: fd
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      toast.style.color = '#9e1b2d';
+      toast.textContent = data.error || 'Ավելացման սխալ։';
+      return;
+    }
+
+    itemsList.unshift(data.item);
+    renderItems();
+
+    e.target.reset();
+    uploadedPhotoFile = null;
+    document.getElementById('newItemPreview').src = 'https://placehold.co/200x200/f1ebe2/4a0e17?text=phunj';
+
+    toast.style.color = 'var(--ok)';
+    toast.textContent = 'Ավելացվեց ցանկում։';
+    setTimeout(() => { toast.textContent = ''; }, 2500);
+  } catch (err) {
+    toast.style.color = '#9e1b2d';
+    toast.textContent = 'Ցանցային սխալ։';
+  }
+}
+
+async function editItemPrice(id) {
+  const item = itemsList.find(x => x.id === id);
+  if (!item) return;
+
+  const nextPrice = prompt(`Նոր գինը (AMD)՝ «${item.name}» համար:`, item.price);
+  if (nextPrice === null) return;
+
+  const parsed = Number(nextPrice);
+  if (!Number.isFinite(parsed) || parsed <= 0) return;
+
+  const token = getToken();
+  if (!token) return;
+
+  const res = await fetch(`${PHUNJ_API}/api/partner/items/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify({ price: parsed })
+  });
+
+  if (res.ok) {
+    item.price = parsed;
+    renderItems();
+  }
+}
+
+async function deleteItem(id) {
+  const token = getToken();
+  if (!token) return;
+
+  const res = await fetch(`${PHUNJ_API}/api/partner/items/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` }
+  });
+
+  if (res.ok) {
+    itemsList = itemsList.filter(x => x.id !== id);
+    renderItems();
+  }
+}
+
+function renderItems() {
+  const grid = document.getElementById('itemsGrid');
+  document.getElementById('itemsCount').textContent = itemsList.length;
+
+  if (!itemsList.length) {
+    grid.innerHTML = `<p style="color: var(--muted);">Դեռ ծաղիկներ կամ փնջեր ավելացված չեն։</p>`;
+    return;
+  }
+
+  grid.innerHTML = itemsList.map(item => `
+    <article class="item-card">
+      <img src="${resolveMediaUrl(item.photoUrl)}" alt="${escapeHtml(item.name)}" />
+      <div class="item-body">
+        <div>
+          <div class="item-cat">${escapeHtml(item.category)}</div>
+          <h3 class="item-title">${escapeHtml(item.name)}</h3>
+          <div class="item-price">${Number(item.price).toLocaleString()} AMD</div>
+        </div>
+        <div class="item-actions">
+          <button type="button" class="btn-sm" onclick="editItemPrice('${item.id}')">Փոխել գինը</button>
+          <button type="button" class="btn-sm danger" onclick="deleteItem('${item.id}')">Ջնջել</button>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+async function persistStoreSettings() {
+  const token = getToken();
+  if (!token) return;
+
+  await fetch(`${PHUNJ_API}/api/partner/store`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify({
+      name: storeProfile.name,
+      phone: storeProfile.phone,
+      address: storeProfile.address,
+      hours: storeProfile.hours,
+      deliveryFee: storeProfile.deliveryFee,
+      isOpen: storeProfile.isOpen
+    })
+  });
+  localStorage.setItem(STORAGE_KEY_STORE, JSON.stringify(storeProfile));
+}
+
+async function handleSaveStoreSettings(e) {
+  e.preventDefault();
+  storeProfile.name = document.getElementById('cfgStoreName').value.trim();
+  storeProfile.phone = document.getElementById('cfgPhone').value.trim();
+  storeProfile.address = document.getElementById('cfgAddress').value.trim();
+  storeProfile.hours = document.getElementById('cfgHours').value.trim() || '09:00 - 21:00';
+  storeProfile.deliveryFee = Number(document.getElementById('cfgDeliveryFee').value) || 0;
+
+  renderStoreHeader();
+  await persistStoreSettings();
+
+  const toast = document.getElementById('settingsToast');
+  toast.textContent = 'Խանութի հասցեն և տվյալները պահպանվեցին։';
+  setTimeout(() => { toast.textContent = ''; }, 2500);
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+loadPartnerData();
+    const STORAGE_KEY_STORE = 'phunj_partner_store_v1';
+    const STORAGE_KEY_ITEMS = 'phunj_partner_items_v1';
+
+    let storeProfile = JSON.parse(localStorage.getItem(STORAGE_KEY_STORE)) || {
+      name: 'Flora Atelier',
+      phone: '+374 99 123456',
+      address: 'Ք. Երևան, Սարյան 12',
+      hours: '09:00 - 21:00',
+      deliveryFee: 1500,
+      isOpen: true
+    };
+
+    let itemsList = JSON.parse(localStorage.getItem(STORAGE_KEY_ITEMS)) || [
+      {
+        id: 'itm_1',
+        name: 'Crimson Line',
+        category: 'Bouquet',
+        price: 42000,
+        photo: 'https://placehold.co/500x400/3d0b13/f7f4ef?text=Crimson+Line'
+      }
+    ];
+
+    let uploadedPhotoDataUrl = '';
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY_STORE, JSON.stringify(storeProfile));
+      localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(itemsList));
+    }
+
+    function renderStoreHeader() {
+      document.getElementById('bannerStoreName').textContent = storeProfile.name;
+      document.getElementById('bannerStoreAddress').textContent =
+        `${storeProfile.address} · Ժամեր՝ ${storeProfile.hours} · Առաքում՝ ${Number(storeProfile.deliveryFee).toLocaleString()} AMD`;
+
+      const badge = document.getElementById('storeStatusBadge');
+      if (storeProfile.isOpen) {
+        badge.className = 'status-pill status-open';
+        badge.textContent = '● Բաց է պատվերների համար';
+      } else {
+        badge.className = 'status-pill status-closed';
+        badge.textContent = '● Ժամանակավոր փակ է';
+      }
+
+      document.getElementById('cfgStoreName').value = storeProfile.name;
+      document.getElementById('cfgPhone').value = storeProfile.phone;
+      document.getElementById('cfgAddress').value = storeProfile.address;
+      document.getElementById('cfgHours').value = storeProfile.hours;
+      document.getElementById('cfgDeliveryFee').value = storeProfile.deliveryFee;
+    }
+
+    function toggleStoreOpen() {
+      storeProfile.isOpen = !storeProfile.isOpen;
+      saveState();
+      renderStoreHeader();
+    }
+
+    function switchPanel(panelName, btnEl) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      document.getElementById('panel-catalog').classList.toggle('hidden', panelName !== 'catalog');
+      document.getElementById('panel-settings').classList.toggle('hidden', panelName !== 'settings');
+    }
+
+    function handleItemPhotoChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        uploadedPhotoDataUrl = ev.target.result;
+        document.getElementById('newItemPreview').src = uploadedPhotoDataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAddItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('itemName').value.trim();
+      const category = document.getElementById('itemCategory').value;
+      const price = Number(document.getElementById('itemPrice').value);
+
+      if (!name || !price || !uploadedPhotoDataUrl) return;
+
+      itemsList.unshift({
+        id: 'itm_' + Date.now(),
+        name,
+        category,
+        price,
+        photo: uploadedPhotoDataUrl
+      });
+
+      saveState();
+      renderItems();
+
+      e.target.reset();
+      uploadedPhotoDataUrl = '';
+      document.getElementById('newItemPreview').src = 'https://placehold.co/200x200/f1ebe2/4a0e17?text=phunj';
+
+      const toast = document.getElementById('catalogToast');
+      toast.textContent = 'Ավելացվեց ցանկում։';
+      setTimeout(() => { toast.textContent = ''; }, 2500);
+    }
+
+    function editItemPrice(id) {
+      const item = itemsList.find(x => x.id === id);
+      if (!item) return;
+
+      const nextPrice = prompt(`Նոր գինը (AMD)՝ «${item.name}» համար:`, item.price);
+      if (nextPrice === null) return;
+
+      const parsed = Number(nextPrice);
+      if (!Number.isFinite(parsed) || parsed <= 0) return;
+
+      item.price = parsed;
+      saveState();
+      renderItems();
+    }
+
+    function deleteItem(id) {
+      itemsList = itemsList.filter(x => x.id !== id);
+      saveState();
+      renderItems();
+    }
+
+    function renderItems() {
+      const grid = document.getElementById('itemsGrid');
+      document.getElementById('itemsCount').textContent = itemsList.length;
+
+      if (!itemsList.length) {
+        grid.innerHTML = `<p style="color: var(--muted);">Դեռ ծաղիկներ կամ փնջեր ավելացված չեն։</p>`;
+        return;
+      }
+
+      grid.innerHTML = itemsList.map(item => `
+        <article class="item-card">
+          <img src="${item.photo}" alt="${escapeHtml(item.name)}" />
+          <div class="item-body">
+            <div>
+              <div class="item-cat">${escapeHtml(item.category)}</div>
+              <h3 class="item-title">${escapeHtml(item.name)}</h3>
+              <div class="item-price">${Number(item.price).toLocaleString()} AMD</div>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn-sm" onclick="editItemPrice('${item.id}')">Փոխել գինը</button>
+              <button type="button" class="btn-sm danger" onclick="deleteItem('${item.id}')">Ջնջել</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function handleSaveStoreSettings(e) {
+      e.preventDefault();
+      storeProfile.name = document.getElementById('cfgStoreName').value.trim();
+      storeProfile.phone = document.getElementById('cfgPhone').value.trim();
+      storeProfile.address = document.getElementById('cfgAddress').value.trim();
+      storeProfile.hours = document.getElementById('cfgHours').value.trim() || '09:00 - 21:00';
+      storeProfile.deliveryFee = Number(document.getElementById('cfgDeliveryFee').value) || 0;
+
+      saveState();
+      renderStoreHeader();
+
+      const toast = document.getElementById('settingsToast');
+      toast.textContent = 'Խանութի հասցեն և տվյալները պահպանվեցին։';
+      setTimeout(() => { toast.textContent = ''; }, 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    renderStoreHeader();
+    renderItems();
+  </script>
+</body>
+</html>

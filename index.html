@@ -1,0 +1,2993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>phunj — Atelier of Living Forms</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="partner-auth.css" />
+  <style>
+    :root {
+      --burgundy-dark: #26060c;
+      --burgundy: #3b0a14;
+      --cream: #f4ede4;
+      --cream-soft: rgba(244, 237, 228, 0.85);
+      --cream-line: rgba(244, 237, 228, 0.35);
+      --text-dark: #2c0810;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Montserrat', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background-color: var(--burgundy-dark);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    button, a, .flora-card, .option-card, .step-tab, .delivery-option, .payment-option {
+      touch-action: manipulation;
+    }
+
+    /* ================= TOP NAVIGATION BAR ================= */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(38, 6, 12, 0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(244, 237, 228, 0.14);
+      padding: 14px 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--cream);
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .brand-logo svg {
+      width: 24px;
+      height: 30px;
+      stroke: var(--cream);
+      fill: none;
+      stroke-width: 1.2;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--cream-soft);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+    }
+
+    .lang-switch {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      color: var(--cream-soft);
+    }
+
+    .lang-btn {
+      background: none;
+      border: none;
+      color: var(--cream-soft);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .lang-btn.active {
+      color: #ffffff;
+      font-weight: 500;
+      border-bottom: 1px solid var(--cream);
+    }
+
+    /* ================= FULL VISUAL HERO (1.jpg) ================= */
+    .visual-hero {
+      position: relative;
+      width: 100%;
+      background-color: #2b070e;
+    }
+
+    .visual-hero img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .hero-hotspot {
+      position: absolute;
+      left: 6.5%;
+      top: 56%;
+      width: 23%;
+      height: 11%;
+      z-index: 5;
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* ================= MIDDLE 3 IMAGES SHOWCASE ================= */
+    .curated-section {
+      background-color: var(--cream);
+      color: var(--text-dark);
+      padding: 64px 7% 72px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .flora-card {
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .flora-card-img-wrap {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      background-color: #2b0a10;
+    }
+
+    .flora-card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flora-card:hover .flora-card-img-wrap img {
+      transform: scale(1.04);
+    }
+
+    .flora-card-title {
+      margin-top: 18px;
+      font-family: var(--font-serif);
+      font-size: 25px;
+      font-weight: 500;
+      color: var(--text-dark);
+    }
+
+    .flora-card-meta {
+      margin-top: 4px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(44, 8, 16, 0.65);
+    }
+
+    /* ================= 4-STEP DIY BUILDER PANEL ================= */
+    .builder-section {
+      display: none;
+      background: #23050b;
+      border-top: 1px solid rgba(244, 237, 228, 0.16);
+      border-bottom: 1px solid rgba(244, 237, 228, 0.16);
+      padding: 64px 7%;
+    }
+
+    .builder-section.open {
+      display: block;
+    }
+
+    .builder-container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .builder-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .builder-top h2 {
+      font-family: var(--font-serif);
+      font-size: 36px;
+      font-weight: 400;
+    }
+
+    .vendor-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(244, 237, 228, 0.08);
+      border: 1px solid rgba(244, 237, 228, 0.25);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      margin-bottom: 24px;
+    }
+
+    .vendor-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #d8b98a;
+    }
+
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .step-tab {
+      background: rgba(244, 237, 228, 0.05);
+      border: 1px solid rgba(244, 237, 228, 0.18);
+      color: var(--cream-soft);
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .step-tab.active {
+      background: var(--cream);
+      color: var(--burgundy-dark);
+      border-color: var(--cream);
+      font-weight: 500;
+    }
+
+    .builder-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .builder-panel {
+      background: rgba(59, 10, 20, 0.45);
+      border: 1px solid rgba(244, 237, 228, 0.16);
+      padding: 28px;
+    }
+
+    .step-content {
+      display: none;
+    }
+
+    .step-content.active {
+      display: block;
+    }
+
+    .category-label {
+      margin-top: 18px;
+      font-size: 11.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: rgba(244, 237, 228, 0.72);
+    }
+
+    .options-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .option-card {
+      background: rgba(38, 6, 12, 0.85);
+      border: 1px solid rgba(244, 237, 228, 0.2);
+      padding: 11px 13px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      transition: all 0.2s;
+    }
+
+    .option-card:hover {
+      border-color: rgba(244, 237, 228, 0.55);
+    }
+
+    .option-card.selected {
+      border-color: var(--cream);
+      background: rgba(244, 237, 228, 0.14);
+    }
+
+    .wrap-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .wrap-sub {
+      font-size: 10.5px;
+      opacity: 0.65;
+    }
+
+    .stem-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stem-cutout-thumb {
+      width: 44px;
+      height: 56px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+    }
+
+    /* ================= 3D PERSPECTIVE BOUQUET CANVAS ================= */
+    .canvas-preview {
+      min-height: 530px;
+      border: 1px solid rgba(244, 237, 228, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px;
+      text-align: center;
+      margin-top: 20px;
+      background: radial-gradient(circle at 50% 42%, #4a101c 0%, #170207 100%);
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .canvas-header-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .view-controls {
+      display: inline-flex;
+      gap: 6px;
+      background: rgba(244, 237, 228, 0.06);
+      border: 1px solid rgba(244, 237, 228, 0.2);
+      padding: 3px;
+      border-radius: 999px;
+    }
+
+    .view-btn {
+      background: transparent;
+      border: none;
+      color: var(--cream-soft);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .view-btn.active {
+      background: var(--cream);
+      color: var(--burgundy-dark);
+      font-weight: 500;
+    }
+
+    .bouquet-3d-viewport {
+      position: relative;
+      width: min(340px, 100%);
+      height: 345px;
+      margin: 4px auto;
+      perspective: 920px;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .bouquet-3d-viewport:active {
+      cursor: grabbing;
+    }
+
+    .bouquet-arrangement {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bouquet-arrangement.orbiting {
+      transition: none;
+    }
+
+    .bouquet-floor-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      width: 170px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0) 72%);
+      transform: translateX(-50%) translateZ(-40px) rotateX(75deg);
+      pointer-events: none;
+    }
+
+    .bouquet-wrap-back {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%) translateZ(-26px);
+      width: 310px;
+      height: 295px;
+      z-index: 2;
+      pointer-events: none;
+      filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.5));
+    }
+
+    .bouquet-stem-layer {
+      position: absolute;
+      left: 50%;
+      bottom: 48px;
+      width: 104px;
+      height: 204px;
+      object-fit: contain;
+      transform-origin: 50% 96%;
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.48));
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+      cursor: grab;
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    .bouquet-stem-layer:hover {
+      filter: drop-shadow(0 0 10px rgba(244, 237, 228, 0.45));
+    }
+
+    .bouquet-stem-layer.dragging {
+      cursor: grabbing;
+      transition: none;
+      z-index: 60 !important;
+      filter: drop-shadow(0 14px 22px rgba(244, 237, 228, 0.55));
+    }
+
+    .bouquet-wrap-front {
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%) translateZ(26px);
+      width: 310px;
+      height: 205px;
+      z-index: 30;
+      pointer-events: none;
+      filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.6));
+    }
+
+    .touch-hint-banner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(244, 237, 228, 0.08);
+      border: 1px solid rgba(244, 237, 228, 0.22);
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      color: var(--cream-soft);
+    }
+
+    .drag-demo-track {
+      position: relative;
+      width: 40px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drag-demo-finger {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--cream);
+      box-shadow: 0 0 8px rgba(244, 237, 228, 0.85);
+      animation: swipeDemo 1.9s ease-in-out infinite;
+    }
+
+    @keyframes swipeDemo {
+      0% { transform: translateX(-13px) scale(0.95); opacity: 0.65; }
+      50% { transform: translateX(13px) scale(1.12); opacity: 1; }
+      100% { transform: translateX(-13px) scale(0.95); opacity: 0.65; }
+    }
+
+    .selected-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .stem-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(244, 237, 228, 0.1);
+      border: 1px solid rgba(244, 237, 228, 0.25);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+    }
+
+    .chip-btn {
+      background: none;
+      border: none;
+      color: var(--cream);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 0 3px;
+    }
+
+    /* ================= LIVE QR CARD STUDIO (STEP 3) ================= */
+    .qr-card-studio {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 168px 1fr;
+      gap: 20px;
+      align-items: center;
+      background: rgba(26, 3, 8, 0.72);
+      border: 1px solid rgba(244, 237, 228, 0.2);
+      padding: 18px;
+    }
+
+    .qr-box {
+      width: 168px;
+      height: 168px;
+      background: var(--cream);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+    }
+
+    .qr-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-meta-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .qr-link-box {
+      font-size: 11.5px;
+      word-break: break-all;
+      color: var(--cream-soft);
+      background: rgba(244, 237, 228, 0.06);
+      border: 1px solid rgba(244, 237, 228, 0.16);
+      padding: 8px 10px;
+    }
+
+    .qr-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .card-preview-modal {
+      display: none;
+      margin-top: 14px;
+      background: var(--cream);
+      color: var(--text-dark);
+      padding: 20px;
+      border-radius: 4px;
+      border: 1px solid rgba(244, 237, 228, 0.35);
+    }
+
+    .card-preview-modal.open {
+      display: block;
+    }
+
+    /* ================= DELIVERY, PAYMENT & ORDER CONFIRMATION (STEP 4) ================= */
+    .delivery-toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+
+    .delivery-option, .payment-option {
+      background: rgba(38, 6, 12, 0.85);
+      border: 1px solid rgba(244, 237, 228, 0.22);
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      color: var(--cream);
+      font-family: var(--font-sans);
+      transition: all 0.2s ease;
+    }
+
+    .delivery-option:hover, .payment-option:hover {
+      border-color: rgba(244, 237, 228, 0.55);
+    }
+
+    .delivery-option.selected, .payment-option.selected {
+      border-color: var(--cream);
+      background: rgba(244, 237, 228, 0.15);
+    }
+
+    .delivery-option-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .delivery-option-sub {
+      font-size: 11px;
+      opacity: 0.75;
+      line-height: 1.35;
+    }
+
+    .pickup-rule-note {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: #d8b98a;
+      line-height: 1.45;
+    }
+
+    .field-group {
+      margin-top: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.75;
+      margin-bottom: 4px;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      opacity: 0.65;
+      margin-top: 4px;
+    }
+
+    .payment-step-box {
+      display: none;
+      margin-top: 20px;
+      padding: 20px;
+      background: rgba(26, 3, 8, 0.82);
+      border: 1px solid rgba(244, 237, 228, 0.28);
+    }
+
+    .payment-step-box.open {
+      display: block;
+    }
+
+    .order-confirm-card {
+      display: none;
+      margin-top: 20px;
+      background: var(--cream);
+      color: var(--text-dark);
+      border-radius: 4px;
+      padding: 22px;
+      border: 1px solid rgba(244, 237, 228, 0.45);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+    }
+
+    .order-confirm-card.open {
+      display: block;
+    }
+
+    .confirm-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(44, 8, 16, 0.16);
+    }
+
+    .confirm-badge {
+      background: var(--burgundy-dark);
+      color: var(--cream);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .confirm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 16px;
+      margin-top: 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .confirm-full-row {
+      grid-column: 1 / -1;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(44, 8, 16, 0.18);
+    }
+
+    .confirm-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      align-items: center;
+    }
+
+    .dark-btn {
+      background: var(--burgundy-dark);
+      color: var(--cream);
+      border: none;
+      padding: 10px 18px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+    }
+
+    .summary-box {
+      background: rgba(59, 10, 20, 0.55);
+      border: 1px solid rgba(244, 237, 228, 0.2);
+      padding: 26px;
+    }
+
+    .summary-total {
+      font-family: var(--font-serif);
+      font-size: 34px;
+      margin: 14px 0 18px;
+    }
+
+    .action-btn {
+      background: var(--cream);
+      color: var(--burgundy-dark);
+      border: none;
+      padding: 12px 22px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+    }
+
+    .ghost-btn {
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid var(--cream-line);
+      padding: 10px 18px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    textarea, input {
+      width: 100%;
+      margin-top: 4px;
+      padding: 12px;
+      background: #1b0308;
+      border: 1px solid rgba(244, 237, 228, 0.25);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      color-scheme: dark;
+    }
+
+    /* ================= BOTTOM COLLECTION BANNER (2.jpg) ================= */
+    .visual-bottom {
+      position: relative;
+      width: 100%;
+      background-color: #2b070e;
+    }
+
+    .visual-bottom img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .bottom-hotspot {
+      position: absolute;
+      right: 10.5%;
+      top: 66%;
+      width: 23%;
+      height: 14%;
+      z-index: 5;
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* ================= BRAND SIGNATURE & FOOTER ================= */
+    .brand-footer {
+      background-color: #360913;
+      border-top: 1px solid rgba(244, 237, 228, 0.12);
+      padding: 60px 7% 38px;
+      text-align: center;
+    }
+
+    .footer-emblem {
+      width: 180px;
+      max-width: 60%;
+      height: auto;
+      margin: 0 auto 24px;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .footer-copy {
+      font-size: 11.5px;
+      color: rgba(244, 237, 228, 0.5);
+      letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 900px) {
+      .nav-links {
+        display: none;
+      }
+
+      .cards-grid,
+      .builder-grid,
+      .steps-bar,
+      .options-list,
+      .qr-card-studio,
+      .delivery-toggle-grid,
+      .confirm-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .qr-box {
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="navbar">
+    <a href="#" class="brand-logo" aria-label="phunj home">
+      <svg viewBox="0 0 36 44" aria-hidden="true">
+        <path d="M18 40 C16 28, 17 19, 20 12 C13 11, 11 5, 19 3 C26 2, 29 9, 22 14 C19 16, 18 13, 20 8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>phunj</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#top-visual" data-i18n="nav_atelier">Atelier</a></li>
+      <li><a href="#bouquets" data-i18n="nav_bouquets">Bouquets</a></li>
+      <li><a href="#builder-section" onclick="openBuilder()" data-i18n="nav_builder">Build Your Bouquet</a></li>
+      <li><a href="#bottom-visual" data-i18n="nav_collection">Collection</a></li>
+      <li><a href="#footer" data-i18n="nav_contact">Contact</a></li>
+    </ul>
+    <button type="button" class="partner-nav-btn" onclick="openPartnerModal()" data-i18n="partnerBtn">
+  For Florists
+</button>
+
+    <div class="lang-switch">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <span>|</span>
+      <button class="lang-btn" onclick="setLang('hy')">HY</button>
+      <span>|</span>
+      <button class="lang-btn" onclick="setLang('ru')">RU</button>
+    </div>
+  </header>
+
+  <!-- TOP HERO IMAGE (1.jpg) -->
+  <section class="visual-hero" id="top-visual">
+    <img src="1.jpg" decoding="async" loading="eager" alt="The Art of Your Own Bouquet" />
+    <button class="hero-hotspot" onclick="openBuilder()" aria-label="Build Your Bouquet"></button>
+  </section>
+
+  <!-- MIDDLE 3 CARDS SHOWCASE -->
+  <section class="curated-section" id="bouquets">
+    <div class="cards-grid">
+      <div class="flora-card" onclick="selectPresetByKey('quiet_ceremony', 38000, '3_2.jpg')">
+        <div class="flora-card-img-wrap">
+          <img src="3.jpg" onerror="cycleImgPath(this, ['3.jpg', ' -3.jpg'])" decoding="async" loading="eager" alt="Quiet Ceremony" />
+        </div>
+        <h3 class="flora-card-title" data-i18n="card1_title">Quiet Ceremony</h3>
+        <span class="flora-card-meta">38,000 AMD</span>
+      </div>
+
+      <div class="flora-card" onclick="selectPresetByKey('crimson_line', 42000, '7.jpg')">
+        <div class="flora-card-img-wrap">
+          <img src="4.jpg" onerror="cycleImgPath(this, ['4.jpg', ' -4.jpg'])" decoding="async" loading="eager" alt="Crimson Line" />
+        </div>
+        <h3 class="flora-card-title" data-i18n="card2_title">Crimson Line</h3>
+        <span class="flora-card-meta">42,000 AMD</span>
+      </div>
+
+      <div class="flora-card" onclick="selectPresetByKey('velvet_whisper', 29000, '9.jpg')">
+        <div class="flora-card-img-wrap">
+          <img src="6.jpg" onerror="cycleImgPath(this, ['6.jpg', ' -6.jpg'])" decoding="async" loading="eager" alt="Velvet Whisper" />
+        </div>
+        <h3 class="flora-card-title" data-i18n="card3_title">Velvet Whisper</h3>
+        <span class="flora-card-meta">29,000 AMD</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-STEP INTERACTIVE BOUQUET BUILDER -->
+  <section class="builder-section" id="builder-section">
+    <div class="builder-container">
+      <div class="builder-top">
+        <h2 data-i18n="builder_heading">Build Your Bouquet</h2>
+        <button class="ghost-btn" onclick="closeBuilder()" data-i18n="btn_close">Close ✕</button>
+      </div>
+
+      <div class="vendor-badge">
+        <span class="vendor-dot"></span>
+        <span data-i18n="salon_badge">Salon: <strong>phunj Atelier</strong> • Yerevan (Flagship Showcase)</span>
+      </div>
+
+      <div class="steps-bar">
+        <button class="step-tab active" onclick="showStep(1)" data-i18n="step1_tab">1. Base & Wrapping</button>
+        <button class="step-tab" onclick="showStep(2)" data-i18n="step2_tab">2. Stems & Canvas</button>
+        <button class="step-tab" onclick="showStep(3)" data-i18n="step3_tab">3. QR Greeting</button>
+        <button class="step-tab" onclick="showStep(4)" data-i18n="step4_tab">4. Order & Summary</button>
+      </div>
+
+      <div class="builder-grid">
+        <div class="builder-panel">
+          <!-- STEP 1 -->
+          <div class="step-content active" id="step-1">
+            <h3 data-i18n="step1_title">Choose Wrapping Style</h3>
+            <div class="options-list" id="wrap-catalog"></div>
+            <div style="margin-top: 20px;">
+              <button class="action-btn" onclick="showStep(2)" data-i18n="btn_next_stems">Next: Add Flowers & Greenery →</button>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="step-content" id="step-2">
+            <h3 data-i18n="step2_title">Assemble Stems & Greenery in Wrapping</h3>
+
+            <div class="category-label" data-i18n="cat_greenery">Greenery & Grass Stems (Woven Between Flowers)</div>
+            <div class="options-list" id="greenery-catalog"></div>
+
+            <div class="category-label" data-i18n="cat_flowers">Individual Flowers (Distributed Across Bouquet)</div>
+            <div class="options-list" id="flowers-catalog"></div>
+
+            <!-- 3D Interactive Wrapped Bouquet Canvas -->
+            <div class="canvas-preview" id="canvas-box">
+              <div class="canvas-header-bar">
+                <div style="font-size: 11px; letter-spacing: 0.1em; opacity: 0.72;" id="canvas-wrap-label">
+                  WRAPPING: CREAM LINEN WRAP
+                </div>
+                <div class="view-controls" aria-label="3D Bouquet View Angles">
+                  <button class="view-btn active" id="vbtn-3d" onclick="setViewPreset('3d', this)" data-i18n="view_3d">3D Angle</button>
+                  <button class="view-btn" id="vbtn-top" onclick="setViewPreset('top', this)" data-i18n="view_top">Top View</button>
+                  <button class="view-btn" id="vbtn-front" onclick="setViewPreset('front', this)" data-i18n="view_front">Front</button>
+                </div>
+              </div>
+
+              <div class="bouquet-3d-viewport" id="bouquet-viewport">
+                <div class="bouquet-arrangement" id="bouquet-stage"></div>
+              </div>
+
+              <div class="touch-hint-banner" id="touch-hint">
+                <div class="drag-demo-track">
+                  <div class="drag-demo-finger"></div>
+                </div>
+                <span data-i18n="drag_hint">Drag background to tilt 3D • Drag stem to reorder</span>
+              </div>
+
+              <div class="selected-chips" id="selected-chips"></div>
+            </div>
+
+            <div style="margin-top: 18px;">
+              <button class="action-btn" onclick="showStep(3)" data-i18n="btn_next_qr">Next: QR Greeting →</button>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="step-content" id="step-3">
+            <h3 data-i18n="step3_title">QR Video / Audio Greeting Card</h3>
+            <p style="font-size: 13px; opacity: 0.8; margin-top: 6px;" data-i18n="step3_desc">
+              Attach a note or voice/video link to generate a live QR code and card link.
+            </p>
+            <textarea id="qr-message" rows="3" oninput="updateLiveQrCard()" placeholder="Write your greeting note..."></textarea>
+            <input type="text" id="qr-media-url" oninput="updateLiveQrCard()" placeholder="Optional audio / video link (https://...)" />
+            <input type="text" id="qr-id-preview" readonly value="Card ID: phj-8492" />
+
+            <div class="qr-card-studio">
+              <div class="qr-box" id="qr-svg-container" aria-label="Live QR Greeting Code"></div>
+              <div class="qr-meta-col">
+                <div style="font-size: 11px; letter-spacing: 0.08em; opacity: 0.75;" data-i18n="qr_link_label">
+                  LIVE GREETING CARD URL
+                </div>
+                <div class="qr-link-box" id="qr-url-display"></div>
+                <div class="qr-actions">
+                  <button type="button" class="ghost-btn" onclick="copyQrLink()" data-i18n="btn_copy_link">Copy Link</button>
+                  <button type="button" class="ghost-btn" onclick="downloadQrSvg()" data-i18n="btn_download_qr">Download QR (.svg)</button>
+                  <button type="button" class="ghost-btn" onclick="toggleCardPreview()" data-i18n="btn_preview_card">Preview Card</button>
+                </div>
+                <div id="qr-feedback" style="font-size: 12px; color: #d8b98a; min-height: 16px;"></div>
+              </div>
+            </div>
+
+            <div class="card-preview-modal" id="card-preview-box">
+              <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.65;">
+                phunj Atelier • <span id="preview-card-code">phj-8492</span>
+              </div>
+              <p id="preview-card-text" style="font-family: var(--font-serif); font-size: 22px; margin-top: 8px; line-height: 1.4;"></p>
+              <div id="preview-card-media" style="margin-top: 10px; font-size: 12.5px;"></div>
+            </div>
+
+            <div style="margin-top: 18px;">
+              <button class="action-btn" onclick="showStep(4)" data-i18n="btn_next_order">Next: Order Details →</button>
+            </div>
+          </div>
+
+          <!-- STEP 4 -->
+          <div class="step-content" id="step-4">
+            <h3 data-i18n="step4_title">Recipient & Delivery Details</h3>
+
+            <div class="category-label" data-i18n="delivery_method_label">Delivery Method</div>
+            <div class="delivery-toggle-grid">
+              <button type="button" class="delivery-option selected" id="deliv-opt-delivery" onclick="setDeliveryMethod('delivery')">
+                <div class="delivery-option-top">
+                  <span data-i18n="deliv_yerevan_title">Yerevan Courier Delivery</span>
+                  <strong>+1,500 AMD</strong>
+                </div>
+                <span class="delivery-option-sub" data-i18n="deliv_yerevan_desc">Same-day hand delivery across Yerevan</span>
+              </button>
+
+              <button type="button" class="delivery-option" id="deliv-opt-pickup" onclick="setDeliveryMethod('pickup')">
+                <div class="delivery-option-top">
+                  <span data-i18n="deliv_pickup_title">Salon Pickup</span>
+                  <strong id="pickup-price-badge">Free</strong>
+                </div>
+                <span class="delivery-option-sub" id="pickup-sub-desc">Free from 25,000 AMD bouquet</span>
+              </button>
+            </div>
+
+            <div class="pickup-rule-note" id="pickup-threshold-status"></div>
+
+            <div class="field-group">
+              <label class="field-label" for="cust-name" data-i18n="label_name">Recipient or Sender Name</label>
+              <input type="text" id="cust-name" placeholder="Recipient or sender name" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="cust-phone" data-i18n="label_phone">Armenian Phone Number (+374)</label>
+              <input
+                type="tel"
+                id="cust-phone"
+                inputmode="tel"
+                maxlength="16"
+                oninput="formatArmenianPhone(this)"
+                placeholder="+374 77 123456"
+              />
+              <div class="field-hint" data-i18n="hint_phone">Format: +374 XX XXXXXX (2-digit operator code + 6 digits)</div>
+            </div>
+
+            <div class="field-group" id="address-field-wrap">
+              <label class="field-label" for="cust-address" data-i18n="label_address">Yerevan Delivery Address</label>
+              <input type="text" id="cust-address" placeholder="Yerevan delivery address" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="cust-time" data-i18n="label_time">Exact Delivery / Pickup Time (24h, 09:00 – 22:00)</label>
+              <input
+                type="text"
+                id="cust-time"
+                inputmode="numeric"
+                maxlength="5"
+                lang="en-GB"
+                oninput="format24HourTimeInput(this)"
+                onblur="sync24HourTimeInput(this)"
+                placeholder="18:30"
+              />
+              <div class="field-hint" data-i18n="hint_time_24h">24-hour format HH:MM (e.g. 09:00, 14:15, 20:00)</div>
+            </div>
+
+            <div style="margin-top: 18px;">
+              <button class="action-btn" onclick="proceedToPayment()" data-i18n="btn_confirm">Confirm Order</button>
+            </div>
+            <p id="order-error" style="margin-top: 10px; font-size: 12.5px; color: #f2a29d;"></p>
+
+            <!-- PAYMENT METHOD STEP (SHOWN AFTER VALIDATING & CLICKING CONFIRM ORDER) -->
+            <div class="payment-step-box" id="payment-step-box">
+              <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #d8b98a;" data-i18n="pay_step_kicker">
+                PAYMENT METHOD
+              </div>
+              <h4 style="font-family: var(--font-serif); font-size: 24px; font-weight: 400; margin-top: 4px;" data-i18n="pay_step_title">
+                How would you like to pay?
+              </h4>
+
+              <div class="delivery-toggle-grid">
+                <button type="button" class="payment-option selected" id="pay-opt-card" onclick="selectPaymentMethod('card')">
+                  <div class="delivery-option-top">
+                    <span data-i18n="pay_card_title">Bank Card</span>
+                    <span>VISA / MC / ArCa</span>
+                  </div>
+                  <span class="delivery-option-sub" data-i18n="pay_card_desc">Card payment (online link or POS terminal)</span>
+                </button>
+
+                <button type="button" class="payment-option" id="pay-opt-cash" onclick="selectPaymentMethod('cash')">
+                  <div class="delivery-option-top">
+                    <span data-i18n="pay_cash_title">Cash on Delivery / Pickup</span>
+                    <span>AMD</span>
+                  </div>
+                  <span class="delivery-option-sub" data-i18n="pay_cash_desc">Pay in cash upon receiving the bouquet</span>
+                </button>
+              </div>
+
+              <div style="margin-top: 16px;">
+                <button type="button" class="action-btn" onclick="finalizeOrderCard()" data-i18n="btn_finalize_order">
+                  Complete & Generate Order Card →
+                </button>
+              </div>
+            </div>
+
+            <!-- ORDER CONFIRMATION SUMMARY CARD -->
+            <div class="order-confirm-card" id="order-confirm-card" aria-live="polite">
+              <div class="confirm-card-header">
+                <div>
+                  <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.65;" data-i18n="confirm_kicker">
+                    ORDER CONFIRMATION
+                  </div>
+                  <div style="font-family: var(--font-serif); font-size: 26px; font-weight: 500;" id="confirm-order-number">
+                    ORD-4821
+                  </div>
+                </div>
+                <span class="confirm-badge" data-i18n="confirm_status_badge">Recorded • phunj Atelier</span>
+              </div>
+
+              <div class="confirm-grid" id="confirm-card-body"></div>
+
+              <div class="confirm-card-actions">
+                <button type="button" class="dark-btn" onclick="copyOrderReceipt()" data-i18n="btn_copy_order">Copy Order Summary</button>
+                <span id="copy-order-feedback" style="font-size: 12px; color: #590d1e;"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUMMARY SIDEBAR -->
+        <div class="summary-box">
+          <div style="font-size: 12px; letter-spacing: 0.08em; opacity: 0.75;" data-i18n="summary_label">BOUQUET SUMMARY</div>
+          <div class="summary-total" id="total-price">6,000 AMD</div>
+          <p id="summary-details" style="font-size: 13px; line-height: 1.75; opacity: 0.9;"></p>
+          <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button class="ghost-btn" onclick="resetBuilder()" data-i18n="btn_reset">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOTTOM COLLECTION BANNER (2.jpg) -->
+  <section class="visual-bottom" id="bottom-visual">
+    <img src="2.jpg" decoding="async" loading="eager" alt="The Art of Bloom Collection" />
+    <button class="bottom-hotspot" onclick="openBuilder()" aria-label="Explore the Collection"></button>
+  </section>
+
+  <!-- BRAND SIGNATURE & FOOTER (Artboard 1@3x-100.jpg) -->
+  <footer class="brand-footer" id="footer">
+    <img src="Artboard 1@3x-100.jpg" decoding="async" loading="eager" alt="phunj brand mark" class="footer-emblem" />
+    <p class="footer-copy">© 2026 phunj • Yerevan</p>
+  </footer>
+
+  <script>
+    const PHUNJ_API = 'https://phunj-api.lianasmonyan5-1f8.workers.dev';
+
+function openPartnerModal() {
+  document.getElementById('partnerModal').classList.add('open');
+  document.getElementById('loginStatusMsg').textContent = '';
+  switchPartnerTab('login');
+}
+
+function closePartnerModal() {
+  document.getElementById('partnerModal').classList.remove('open');
+}
+
+function switchPartnerTab(tab) {
+  const loginForm = document.getElementById('partnerLoginForm');
+  const regForm = document.getElementById('partnerRegisterForm');
+  const pendingView = document.getElementById('partnerPendingView');
+  const tabs = document.getElementById('partnerTabs');
+
+  tabs.classList.remove('hidden');
+  pendingView.classList.add('hidden');
+  document.querySelectorAll('.phunj-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+
+  if (tab === 'login') {
+    loginForm.classList.remove('hidden');
+    regForm.classList.add('hidden');
+  } else {
+    loginForm.classList.add('hidden');
+    regForm.classList.remove('hidden');
+  }
+}
+
+function previewFileName(input, targetId) {
+  const target = document.getElementById(targetId);
+  target.textContent = input.files && input.files[0]
+    ? `Ընտրված է՝ ${input.files[0].name}`
+    : 'Ֆայլ ընտրված չէ';
+}
+
+async function handlePartnerRegister(e) {
+  e.preventDefault();
+  const form = e.target;
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const formData = new FormData(form);
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Ուղարկվում է...';
+
+  try {
+    const res = await fetch(`${PHUNJ_API}/api/partner/register`, {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.error || 'Գրանցման սխալ տեղի ունեցավ։');
+      return;
+    }
+
+    document.getElementById('partnerTabs').classList.add('hidden');
+    document.getElementById('partnerRegisterForm').classList.add('hidden');
+    document.getElementById('partnerPendingView').classList.remove('hidden');
+    form.reset();
+    document.getElementById('licenseFileName').textContent = 'Ֆայլ ընտրված չէ';
+    document.getElementById('storePhotoName').textContent = 'Ֆայլ ընտրված չէ';
+  } catch (err) {
+    alert('Ցանցային սխալ։ Ստուգեք Worker API-ի հասցեն։');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Ուղարկել հայտը ստուգման';
+  }
+}
+
+async function handlePartnerLogin(e) {
+  e.preventDefault();
+  const form = e.target;
+  const statusEl = document.getElementById('loginStatusMsg');
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const login = form.login.value.trim();
+  const password = form.password.value;
+
+  statusEl.textContent = 'Ստուգվում են տվյալները...';
+  submitBtn.disabled = true;
+
+  try {
+    const res = await fetch(`${PHUNJ_API}/api/partner/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ login, password })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      if (data.status === 'pending') {
+        document.getElementById('partnerTabs').classList.add('hidden');
+        document.getElementById('partnerLoginForm').classList.add('hidden');
+        document.getElementById('partnerPendingView').classList.remove('hidden');
+        statusEl.textContent = '';
+        return;
+      }
+      statusEl.textContent = data.message || data.error || 'Մուտքի սխալ։';
+      return;
+    }
+
+    localStorage.setItem('phunj_partner_token', data.token);
+    localStorage.setItem('phunj_partner_store_v1', JSON.stringify(data.store));
+    window.location.href = 'partner.html';
+  } catch (err) {
+    statusEl.textContent = 'Ցանցային սխալ։ Ստուգեք կապը։';
+  } finally {
+    submitBtn.disabled = false;
+  }
+}
+    let currentLang = "en";
+    let deliveryMethod = "delivery"; // "delivery" (+1500 AMD) or "pickup" (Free >= 25000 AMD, else +1000 AMD)
+    let paymentMethod = "card";      // "card" or "cash"
+    const DELIVERY_FEE = 1500;
+    const PICKUP_FREE_THRESHOLD = 25000;
+    const PICKUP_SMALL_ORDER_FEE = 1000;
+    const VALID_AM_OPERATOR_CODES = new Set([
+      "10", "11", "12", "33", "41", "43", "44", "55", "60",
+      "77", "88", "91", "93", "94", "95", "96", "97", "98", "99"
+    ]);
+    let lastReceiptText = "";
+
+    const WRAP_STYLES = [
+      {
+        id: "cream-linen",
+        price: 4500,
+        i18n: {
+          en: { name: "Cream Linen Wrap", desc: "Soft draped linen + satin ribbon" },
+          hy: { name: "Կաթնագույն վուշե փաթեթ", desc: "Փափուկ վուշե ծալքեր + ատլասե ժապավեն" },
+          ru: { name: "Кремовый лён", desc: "Мягкая драпировка + атласная лента" }
+        }
+      },
+      {
+        id: "double-layer",
+        price: 6500,
+        i18n: {
+          en: { name: "Double-Layer Atelier", desc: "Burgundy outer + cream drape + bow" },
+          hy: { name: "Երկշերտ Ատելյե", desc: "Բորդո արտաքին + կաթնագույն շերտ + ժապավեն" },
+          ru: { name: "Двухслойный Ателье", desc: "Бордовый слой + кремовая драпировка + бант" }
+        }
+      },
+      {
+        id: "half-open",
+        price: 3500,
+        i18n: {
+          en: { name: "Half-Open Asymmetric", desc: "Curved asymmetric fold + ribbon tie" },
+          hy: { name: "Կիսաբաց ասիմետրիկ", desc: "Կորացված ասիմետրիկ ծալք + ժապավեն" },
+          ru: { name: "Полуоткрытый асимметричный", desc: "Плавный скос + лента" }
+        }
+      },
+      {
+        id: "translucent",
+        price: 3500,
+        i18n: {
+          en: { name: "Translucent Matte Film", desc: "Soft frosted veil + satin ribbon" },
+          hy: { name: "Թափանցիկ մատ թաղանթ", desc: "Մեղմ թափանցիկ ֆիլմ + ժապավեն" },
+          ru: { name: "Матовая полупрозрачная плёнка", desc: "Нежная плёнка + лента" }
+        }
+      },
+      {
+        id: "no-wrap",
+        price: 1500,
+        i18n: {
+          en: { name: "No Wrap (Silk Ribbon)", desc: "Natural stems tied with silk ribbon" },
+          hy: { name: "Առանց փաթեթավորման (Լենտով)", desc: "Բնական ցողուններ՝ կապված մետաքսե լենտով" },
+          ru: { name: "Без упаковки (Шёлковая лента)", desc: "Стебли с перевязкой из шёлковой ленты" }
+        }
+      },
+      {
+        id: "burgundy-velvet",
+        price: 6000,
+        i18n: {
+          en: { name: "Burgundy Velvet", desc: "Plush velvet folds + cream ribbon" },
+          hy: { name: "Բորդո թավիշ", desc: "Թավշյա ծալքեր + կաթնագույն ժապավեն" },
+          ru: { name: "Бордовый бархат", desc: "Бархатные складки + кремовая лента" }
+        }
+      },
+      {
+        id: "ceramic-vessel",
+        price: 12000,
+        i18n: {
+          en: { name: "Ceramic Vessel", desc: "Rounded stoneware vase + ribbon" },
+          hy: { name: "Կերամիկական սկահակ", desc: "Կլորավուն կերամիկական սկահակ + լենտ" },
+          ru: { name: "Керамическое кашпо", desc: "Керамическая форма + лента" }
+        }
+      }
+    ];
+
+    const STEM_ITEMS = [
+      {
+        key: "green_billy_grass",
+        price: 2500,
+        type: "greenery",
+        names: { en: "Green Billy Grass", hy: "Կանաչ խոտիկ (Բիլլի)", ru: "Зелёная трава Билли" },
+        candidates: ["grass-green.jpg", "Artificial Flowers | Premium Fake Flowers At Afloral_com.jpg", " -grass-green.jpg"]
+      },
+      {
+        key: "silver_eucalyptus",
+        price: 2500,
+        type: "greenery",
+        names: { en: "Silver Eucalyptus", hy: "Արծաթագույն էվկալիպտ", ru: "Серебристый эвкалипт" },
+        candidates: ["eucalyptus-green.jpg", "3_3.jpg", " -3_3.jpg"]
+      },
+      {
+        key: "burgundy_eucalyptus",
+        price: 3000,
+        type: "greenery",
+        names: { en: "Burgundy Eucalyptus", hy: "Բորդո էվկալիպտ", ru: "Бордовый эвкалипт" },
+        candidates: ["eucalyptus-burgundy.jpg", "Burgundy Artificial Eucalyptus | Faux Greenery | Artificial Leaves.jpg", " -eucalyptus-burgundy.jpg"]
+      },
+      {
+        key: "burgundy_gerbera",
+        price: 3500,
+        type: "flower",
+        names: { en: "Burgundy Gerbera", hy: "Բորդո հերբերա", ru: "Бордовая гербера" },
+        candidates: ["6_2.jpg", " -6_2.jpg"]
+      },
+      {
+        key: "crimson_rose",
+        price: 4500,
+        type: "flower",
+        names: { en: "Crimson Rose", hy: "Մուգ կարմիր վարդ", ru: "Алая роза" },
+        candidates: ["7.jpg", " -7.jpg"]
+      },
+      {
+        key: "cali_poppy",
+        price: 4000,
+        type: "flower",
+        names: { en: "Cali Poppy", hy: "Դեղձագույն կակաչ", ru: "Калифорнийский мак" },
+        candidates: ["cali-poppy.jpg", "Cali poppy.jpg", "8.jpg", " -8.jpg"]
+      },
+      {
+        key: "cream_poppy",
+        price: 4500,
+        type: "flower",
+        names: { en: "Cream Poppy", hy: "Կաթնագույն կակաչ", ru: "Кремовый мак" },
+        candidates: ["9.jpg", " -9.jpg"]
+      },
+      {
+        key: "pink_astrantia",
+        price: 3500,
+        type: "flower",
+        names: { en: "Pink Astrantia", hy: "Վարդագույն աստրանցիա", ru: "Розовая астранция" },
+        candidates: ["10.jpg", " -10.jpg"]
+      },
+      {
+        key: "burgundy_anthurium",
+        price: 5500,
+        type: "flower",
+        names: { en: "Burgundy Anthurium", hy: "Բորդո անթուրիում", ru: "Бордовый антуриум" },
+        candidates: ["3_2.jpg", " -3_2.jpg"]
+      },
+      {
+        key: "white_lily_stem",
+        price: 6000,
+        type: "flower",
+        names: { en: "White Lily Stem", hy: "Սպիտակ շուշան", ru: "Белая лилия" },
+        candidates: ["white-lily.jpg", "Studies in Bloom – 7 Floral Artworks Collection - A _ 60x100 cm _ Smooth Matte Paper.jpg", " -white-lily.jpg"]
+      },
+      {
+        key: "burgundy_orchid",
+        price: 7500,
+        type: "flower",
+        names: { en: "Burgundy Orchid", hy: "Բորդո խոլորձ", ru: "Бордовая орхидея" },
+        candidates: ["4_2.jpg", " -4_2.jpg"]
+      }
+    ];
+
+    const PRESET_NAMES = {
+      quiet_ceremony: { en: "Quiet Ceremony", hy: "Լուռ Արարողություն", ru: "Тихая Церемония" },
+      crimson_line: { en: "Crimson Line", hy: "Բորդո Գիծ", ru: "Бордовая Линия" },
+      velvet_whisper: { en: "Velvet Whisper", hy: "Թավշյա Շշուկ", ru: "Бархатный Шёпот" }
+    };
+
+    const i18n = {
+      en: {
+        nav_atelier: "Atelier",
+        nav_bouquets: "Bouquets",
+        nav_builder: "Build Your Bouquet",
+        nav_collection: "Collection",
+        nav_contact: "Contact",
+        card1_title: "Quiet Ceremony",
+        card2_title: "Crimson Line",
+        card3_title: "Velvet Whisper",
+        builder_heading: "Build Your Bouquet",
+        btn_close: "Close ✕",
+        salon_badge: "Salon: <strong>phunj Atelier</strong> • Yerevan (Flagship Showcase)",
+        step1_tab: "1. Base & Wrapping",
+        step2_tab: "2. Stems & Canvas",
+        step3_tab: "3. QR Greeting",
+        step4_tab: "4. Order & Summary",
+        step1_title: "Choose Wrapping Style",
+        step2_title: "Assemble Stems & Greenery in Wrapping",
+        cat_greenery: "Greenery & Grass Stems (Woven Between Flowers)",
+        cat_flowers: "Individual Flowers (Distributed Across Bouquet)",
+        canvas_wrap_prefix: "WRAPPING",
+        empty_canvas_hint: "Add greenery and flowers to arrange inside the wrap",
+        view_3d: "3D Angle",
+        view_top: "Top View",
+        view_front: "Front",
+        drag_hint: "Drag background to tilt 3D • Drag stem to reorder",
+        step3_title: "QR Video / Audio Greeting Card",
+        step3_desc: "Attach a note or voice/video link to generate a live QR code and card link.",
+        msg_placeholder: "Write your greeting note...",
+        media_placeholder: "Optional audio / video link (https://...)",
+        card_id_prefix: "Card ID",
+        qr_link_label: "LIVE GREETING CARD URL",
+        btn_copy_link: "Copy Link",
+        btn_download_qr: "Download QR (.svg)",
+        btn_preview_card: "Preview Card",
+        copied_msg: "Link copied to clipboard",
+        qr_downloaded_msg: "QR SVG file downloaded",
+        default_card_note: "A living bouquet crafted for you at phunj Atelier.",
+        attached_link_label: "Attached media link",
+        step4_title: "Recipient & Delivery Details",
+        delivery_method_label: "Delivery Method",
+        deliv_yerevan_title: "Yerevan Courier Delivery",
+        deliv_yerevan_desc: "Same-day hand delivery across Yerevan",
+        deliv_pickup_title: "Salon Pickup",
+        deliv_free_label: "Free",
+        deliv_pickup_sub: "Free from 25,000 AMD bouquet",
+        pickup_unlocked_msg: "Free salon pickup unlocked (bouquet subtotal {sub} ≥ 25,000 AMD).",
+        pickup_locked_msg: "Salon pickup is free from 25,000 AMD (current bouquet: {sub}, add {rem} to unlock free pickup; otherwise +1,000 AMD).",
+        label_name: "Recipient or Sender Name",
+        label_phone: "Armenian Phone Number (+374)",
+        hint_phone: "Format: +374 XX XXXXXX (2-digit operator code + 6 digits)",
+        label_address: "Yerevan Delivery Address",
+        label_time: "Exact Delivery / Pickup Time (24h, 09:00 – 22:00)",
+        hint_time_24h: "24-hour format HH:MM (e.g. 09:00, 14:15, 20:00)",
+        name_placeholder: "Recipient or sender name",
+        address_placeholder: "Yerevan delivery address",
+        err_invalid_phone: "Enter a valid Armenian number starting with +374, followed by a 2-digit operator code and 6 digits (e.g. +374 77 123456).",
+        err_missing_address: "Please enter a delivery address in Yerevan.",
+        err_invalid_time: "Enter an exact 24-hour time (HH:MM) between 09:00 and 22:00 (e.g. 18:30).",
+        btn_next_stems: "Next: Add Flowers & Greenery →",
+        btn_next_qr: "Next: QR Greeting →",
+        btn_next_order: "Next: Order Details →",
+        btn_confirm: "Confirm Order",
+        pay_step_kicker: "PAYMENT METHOD",
+        pay_step_title: "How would you like to pay?",
+        pay_card_title: "Bank Card",
+        pay_card_desc: "Card payment (online link or POS terminal)",
+        pay_cash_title: "Cash on Delivery / Pickup",
+        pay_cash_desc: "Pay in cash upon receiving the bouquet",
+        btn_finalize_order: "Complete & Generate Order Card →",
+        confirm_kicker: "ORDER CONFIRMATION",
+        confirm_status_badge: "Recorded • phunj Atelier",
+        confirm_method_label: "Method",
+        confirm_payment_label: "Payment",
+        confirm_recipient_label: "Phone",
+        confirm_location_label: "Address / Salon",
+        confirm_time_label: "Exact Time (24h)",
+        confirm_card_label: "QR Card ID",
+        confirm_total_label: "Total",
+        confirm_composition_label: "Bouquet Composition",
+        pickup_salon_address: "phunj Atelier, Central Yerevan",
+        btn_copy_order: "Copy Order Summary",
+        order_copied_msg: "Order summary copied",
+        summary_label: "BOUQUET SUMMARY",
+        summary_salon: "Salon",
+        summary_wrap: "Wrapping",
+        summary_stems: "Stems",
+        summary_delivery: "Delivery",
+        summary_none: "0 selected",
+        btn_reset: "Reset"
+      },
+      hy: {
+        nav_atelier: "Ատելյե",
+        nav_bouquets: "Փնջեր",
+        nav_builder: "Հավաքել փունջը",
+        nav_collection: "Հավաքածու",
+        nav_contact: "Կապ",
+        card1_title: "Լուռ Արարողություն",
+        card2_title: "Բորդո Գիծ",
+        card3_title: "Թավշյա Շշուկ",
+        builder_heading: "Հավաքել փունջը",
+        btn_close: "Փակել ✕",
+        salon_badge: "Սրահ՝ <strong>phunj Ատելյե</strong> • Երևան",
+        step1_tab: "1. Հիմք և փաթեթավորում",
+        step2_tab: "2. Ծաղիկներ և կտավ",
+        step3_tab: "3. QR ողջույնի բացիկ",
+        step4_tab: "4. Պատվեր և ամփոփում",
+        step1_title: "Ընտրել փաթեթավորման տեսակը",
+        step2_title: "Հավաքել ծաղիկներն ու խոտիկները փաթեթավորման մեջ",
+        cat_greenery: "Խոտիկներ և կանաչեղեն (Միահյուսված ծաղիկների արանքում)",
+        cat_flowers: "Հատիկային ծաղիկներ (Բաշխված ամբողջ փնջով)",
+        canvas_wrap_prefix: "ՓԱԹԵԹԱՎՈՐՈՒՄ",
+        empty_canvas_hint: "Ավելացրեք խոտիկներ ու ծաղիկներ՝ փնջի մեջ հավաքելու համար",
+        view_3d: "3D անկյուն",
+        view_top: "Վերևից",
+        view_front: "Դիմացից",
+        drag_hint: "Քաշիր դատարկ մասը՝ 3D թեքելու • Քաշիր ծաղիկը՝ տեղը փոխելու",
+        step3_title: "QR տեսա/ձայնային բացիկ",
+        step3_desc: "Գրեք ջերմ ուղերձ կամ ձայնային/վիդեո հղում՝ կենդանի QR կոդ և հղում ստանալու համար։",
+        msg_placeholder: "Գրեք ձեր ողջույնի ուղերձը...",
+        media_placeholder: "Ձայնային կամ վիդեո հղում (https://...)",
+        card_id_prefix: "Բացիկի ID",
+        qr_link_label: "ԿԵՆԴԱՆԻ ԲԱՑԻԿԻ ՀՂՈՒՄԸ",
+        btn_copy_link: "Պատճենել հղումը",
+        btn_download_qr: "Ներբեռնել QR (.svg)",
+        btn_preview_card: "Դիտել բացիկը",
+        copied_msg: "Հղումը պատճենվեց",
+        qr_downloaded_msg: "QR SVG ֆայլը ներբեռնվեց",
+        default_card_note: "Սիրով հավաքված փունջ՝ phunj Ատելյեից։",
+        attached_link_label: "Կցված հղում",
+        step4_title: "Ստացողի և առաքման տվյալներ",
+        delivery_method_label: "Ստացման եղանակը",
+        deliv_yerevan_title: "Առաքում Երևանում",
+        deliv_yerevan_desc: "Նույն օրվա առաքում Երևանի ողջ տարածքում",
+        deliv_pickup_title: "Ինքնահավաք սրահից",
+        deliv_free_label: "Անվճար",
+        deliv_pickup_sub: "Անվճար՝ 25,000 AMD-ից սկսած",
+        pickup_unlocked_msg: "Ինքնահավաքն անվճար է (փնջի գումարը՝ {sub} ≥ 25,000 AMD)։",
+        pickup_locked_msg: "Ինքնահավաքն անվճար է 25,000 AMD-ից (այժմ՝ {sub}, մնում է ևս {rem} անվճարի համար, հակառակ դեպքում՝ +1,000 AMD)։",
+        label_name: "Ստացողի կամ պատվիրատուի անունը",
+        label_phone: "Հայկական հեռախոսահամար (+374)",
+        hint_phone: "Ձևաչափ՝ +374 XX XXXXXX (2-անիշ օպերատորի կոդ + 6 նիշ)",
+        label_address: "Առաքման հասցեն Երևանում",
+        label_time: "Հստակ ժամը (24-ժամանոց, 09:00 – 22:00)",
+        hint_time_24h: "24-ժամանոց ֆորմատ HH:MM (օր.՝ 09:00, 14:15, 20:00)",
+        name_placeholder: "Ստացողի կամ պատվիրատուի անունը",
+        address_placeholder: "Առաքման հասցեն Երևանում",
+        err_invalid_phone: "Մուտքագրեք ճիշտ հայկական համար՝ +374-ով սկսվող, 2-անիշ կոդով և 6-անիշ թվով (օր.՝ +374 77 123456)։",
+        err_missing_address: "Խնդրում ենք նշել առաքման հասցեն Երևանում։",
+        err_invalid_time: "Մուտքագրեք հստակ 24-ժամանոց ժամ (HH:MM)՝ 09:00-ից 22:00 միջակայքում (օր.՝ 18:30)։",
+        btn_next_stems: "Հաջորդը՝ Ծաղիկներ և խոտիկներ →",
+        btn_next_qr: "Հաջորդը՝ QR բացիկ →",
+        btn_next_order: "Հաջորդը՝ Պատվեր →",
+        btn_confirm: "Հաստատել պատվերը",
+        pay_step_kicker: "ՎՃԱՐՄԱՆ ԵՂԱՆԱԿ",
+        pay_step_title: "Ինչպե՞ս եք նախընտրում վճարել",
+        pay_card_title: "Բանկային քարտով",
+        pay_card_desc: "Քարտային վճարում (օնլայն հղումով կամ POS տերմինալով)",
+        pay_cash_title: "Կանխիկ՝ տեղում",
+        pay_cash_desc: "Վճարել կանխիկ՝ փունջը ստանալիս",
+        btn_finalize_order: "Ավարտել և ստանալ պատվերի քարտը →",
+        confirm_kicker: "ՊԱՏՎԵՐԻ ՀԱՍՏԱՏՈՒՄ",
+        confirm_status_badge: "Գրանցված է • phunj Ատելյե",
+        confirm_method_label: "Եղանակ",
+        confirm_payment_label: "Վճարում",
+        confirm_recipient_label: "Հեռախոս",
+        confirm_location_label: "Հասցե / Սրահ",
+        confirm_time_label: "Հստակ ժամ (24ժ)",
+        confirm_card_label: "QR բացիկի ID",
+        confirm_total_label: "Ընդհանուր",
+        confirm_composition_label: "Փնջի կազմը",
+        pickup_salon_address: "phunj Ատելյե, Կենտրոն, Երևան",
+        btn_copy_order: "Պատճենել պատվերը",
+        order_copied_msg: "Պատվերի տվյալները պատճենվեցին",
+        summary_label: "ԸՆԴՀԱՆՈՒՐ ԱՐԺԵՔ",
+        summary_salon: "Սրահ",
+        summary_wrap: "Փաթեթավորում",
+        summary_stems: "Կազմը",
+        summary_delivery: "Ստացում",
+        summary_none: "դեռ ընտրված չէ",
+        btn_reset: "Մաքրել"
+      },
+      ru: {
+        nav_atelier: "Ателье",
+        nav_bouquets: "Букеты",
+        nav_builder: "Собрать букет",
+        nav_collection: "Коллекция",
+        nav_contact: "Контакты",
+        card1_title: "Тихая Церемония",
+        card2_title: "Бордовая Линия",
+        card3_title: "Бархатный Шёпот",
+        builder_heading: "Собрать букет",
+        btn_close: "Закрыть ✕",
+        salon_badge: "Салон: <strong>phunj Ателье</strong> • Ереван",
+        step1_tab: "1. Основа и упаковка",
+        step2_tab: "2. Цветы и холст",
+        step3_tab: "3. QR открытка",
+        step4_tab: "4. Заказ и итог",
+        step1_title: "Выберите стиль упаковки",
+        step2_title: "Соберите цветы и зелень в упаковке",
+        cat_greenery: "Зелень и травы (Переплетены между цветами)",
+        cat_flowers: "Цветы поштучно (Распределены по букету)",
+        canvas_wrap_prefix: "УПАКОВКА",
+        empty_canvas_hint: "Добавьте зелень и цветы для сборки букета",
+        view_3d: "3D ракурс",
+        view_top: "Сверху",
+        view_front: "Спереди",
+        drag_hint: "Тяните фон для наклона 3D • Тяните цветок для перестановки",
+        step3_title: "QR видео/аудио открытка",
+        step3_desc: "Напишите пожелание или ссылку на аудио/видео для генерации живого QR-кода.",
+        msg_placeholder: "Напишите ваше поздравление...",
+        media_placeholder: "Ссылка на аудио / видео (https://...)",
+        card_id_prefix: "ID открытки",
+        qr_link_label: "ССЫЛКА НА ЖИВУЮ ОТКРЫТКУ",
+        btn_copy_link: "Копировать ссылку",
+        btn_download_qr: "Скачать QR (.svg)",
+        btn_preview_card: "Открыть открытку",
+        copied_msg: "Ссылка скопирована",
+        qr_downloaded_msg: "QR SVG сохранён",
+        default_card_note: "Живой букет, собранный с любовью в phunj Ателье.",
+        attached_link_label: "Прикреплённая ссылка",
+        step4_title: "Данные получателя и доставки",
+        delivery_method_label: "Способ получения",
+        deliv_yerevan_title: "Доставка по Еревану",
+        deliv_yerevan_desc: "Курьерская доставка в день заказа по Еревану",
+        deliv_pickup_title: "Самовывоз из салона",
+        deliv_free_label: "Бесплатно",
+        deliv_pickup_sub: "Бесплатно от 25,000 AMD",
+        pickup_unlocked_msg: "Бесплатный самовывоз доступен (букет {sub} ≥ 25,000 AMD).",
+        pickup_locked_msg: "Самовывоз бесплатен от 25,000 AMD (сейчас букет: {sub}, добавьте {rem} для бесплатного самовывоза; иначе +1,000 AMD).",
+        label_name: "Имя получателя или отправителя",
+        label_phone: "Армянский номер телефона (+374)",
+        hint_phone: "Формат: +374 XX XXXXXX (2-значный код оператора + 6 цифр)",
+        label_address: "Адрес доставки в Ереване",
+        label_time: "Точное время (24ч, 09:00 – 22:00)",
+        hint_time_24h: "24-часовой формат ЧЧ:ММ (напр. 09:00, 14:15, 20:00)",
+        name_placeholder: "Имя получателя или отправителя",
+        address_placeholder: "Адрес доставки в Ереване",
+        err_invalid_phone: "Введите корректный армянский номер на +374: 2-значный код оператора и 6 цифр (напр. +374 77 123456).",
+        err_missing_address: "Укажите адрес доставки в Ереване.",
+        err_invalid_time: "Введите точное 24-часовое время (ЧЧ:ММ) с 09:00 до 22:00 (напр. 18:30).",
+        btn_next_stems: "Далее: Цветы и зелень →",
+        btn_next_qr: "Далее: QR открытка →",
+        btn_next_order: "Далее: Оформление →",
+        btn_confirm: "Подтвердить заказ",
+        pay_step_kicker: "СПОСОБ ОПЛАТЫ",
+        pay_step_title: "Как вам удобнее оплатить?",
+        pay_card_title: "Банковской картой",
+        pay_card_desc: "Оплата картой (онлайн-ссылка или POS-терминал)",
+        pay_cash_title: "Наличными при получении",
+        pay_cash_desc: "Оплата наличными курьеру или в салоне",
+        btn_finalize_order: "Завершить и сформировать карточку заказа →",
+        confirm_kicker: "ПОДТВЕРЖДЕНИЕ ЗАКАЗА",
+        confirm_status_badge: "Записан • phunj Ателье",
+        confirm_method_label: "Способ",
+        confirm_payment_label: "Оплата",
+        confirm_recipient_label: "Телефон",
+        confirm_location_label: "Адрес / Салон",
+        confirm_time_label: "Точное время (24ч)",
+        confirm_card_label: "ID открытки",
+        confirm_total_label: "Итого",
+        confirm_composition_label: "Состав букета",
+        pickup_salon_address: "phunj Ателье, Центр, Ереван",
+        btn_copy_order: "Копировать заказ",
+        order_copied_msg: "Данные заказа скопированы",
+        summary_label: "ИТОГО ЗА БУКЕТ",
+        summary_salon: "Салон",
+        summary_wrap: "Упаковка",
+        summary_stems: "Состав",
+        summary_delivery: "Получение",
+        summary_none: "не выбрано",
+        btn_reset: "Сбросить"
+      }
+    };
+
+    /* ================= ARMENIAN PHONE (+374 XX XXXXXX) & STRICT 24H TIME VALIDATION ================= */
+    function formatArmenianPhone(input) {
+      let digits = input.value.replace(/\D/g, "");
+      if (!digits) {
+        input.value = "";
+        return;
+      }
+      if (!digits.startsWith("374")) {
+        if (digits.startsWith("0") && digits.length > 1) {
+          digits = "374" + digits.slice(1);
+        } else {
+          digits = "374" + digits;
+        }
+      }
+      digits = digits.slice(0, 11);
+      const p1 = digits.slice(0, 3);
+      const p2 = digits.slice(3, 5);
+      const p3 = digits.slice(5, 11);
+      let formatted = "+" + p1;
+      if (p2) formatted += " " + p2;
+      if (p3) formatted += " " + p3;
+      input.value = formatted;
+    }
+
+    function parseValidArmenianPhone(rawValue) {
+      const digits = (rawValue || "").replace(/\D/g, "");
+      if (!/^374\d{8}$/.test(digits)) return null;
+      const opCode = digits.slice(3, 5);
+      const subscriber = digits.slice(5, 11);
+      if (!VALID_AM_OPERATOR_CODES.has(opCode)) return null;
+      return `+374 ${opCode} ${subscriber}`;
+    }
+
+    function format24HourTimeInput(input) {
+      const raw = input.value;
+      if (/[a-zA-Zա-ֆԱ-Ֆа-яА-Я]/.test(raw)) return;
+      const digits = raw.replace(/\D/g, "").slice(0, 4);
+      if (digits.length <= 2) {
+        input.value = digits;
+      } else {
+        input.value = digits.slice(0, 2) + ":" + digits.slice(2);
+      }
+    }
+
+    function normalizeTo24HourTime(rawStr) {
+      const cleaned = (rawStr || "").trim();
+      if (!cleaned) return null;
+
+      // Handles 12h strings like "08:00 PM" or "8:30 am" and converts to 24h HH:MM
+      const ampmMatch = cleaned.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([aApP][mM])$/);
+      if (ampmMatch) {
+        let hour = Number(ampmMatch[1]);
+        const minute = Number(ampmMatch[2]);
+        const period = ampmMatch[3].toUpperCase();
+        if (hour < 1 || hour > 12 || minute < 0 || minute > 59) return null;
+        if (period === "AM") {
+          hour = hour === 12 ? 0 : hour;
+        } else {
+          hour = hour === 12 ? 12 : hour + 12;
+        }
+        return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+      }
+
+      // Handles 24h strings like "18:30", "09:00", or "9:05"
+      const h24Match = cleaned.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+      if (h24Match) {
+        const hour = Number(h24Match[1]);
+        const minute = Number(h24Match[2]);
+        if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+        return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+      }
+
+      return null;
+    }
+
+    function parseValid24HourTime(rawStr) {
+      const hhmm = normalizeTo24HourTime(rawStr);
+      if (!hhmm) return null;
+      const [hh, mm] = hhmm.split(":").map(Number);
+      const totalMins = hh * 60 + mm;
+      if (totalMins < 9 * 60 || totalMins > 22 * 60) return null;
+      return hhmm;
+    }
+
+    function sync24HourTimeInput(input) {
+      const normalized = parseValid24HourTime(input.value) || normalizeTo24HourTime(input.value);
+      if (normalized) {
+        input.value = normalized;
+      }
+    }
+
+    function getBouquetSubtotal() {
+      const stemsSum = stems.reduce((acc, s) => acc + s.price, 0);
+      return currentWrap.price + stemsSum;
+    }
+
+    function isPickupFree() {
+      return getBouquetSubtotal() >= PICKUP_FREE_THRESHOLD;
+    }
+
+    function getFulfillmentFee() {
+      if (deliveryMethod === "delivery") return DELIVERY_FEE;
+      return isPickupFree() ? 0 : PICKUP_SMALL_ORDER_FEE;
+    }
+
+    function getStemLabel(item) {
+      return (item.names && item.names[currentLang]) || item.names.en || item.name || "";
+    }
+
+    function getWrapLabel(wrap) {
+      return (wrap.i18n && wrap.i18n[currentLang]) || wrap.i18n.en;
+    }
+
+    const cutoutCache = {};
+    const cutoutListeners = {};
+
+    function expandCandidates(list) {
+      const out = [];
+      list.forEach(name => {
+        if (!out.includes(name)) out.push(name);
+        if (!out.includes("images/" + name)) out.push("images/" + name);
+      });
+      return out;
+    }
+
+    function cycleImgPath(img, list) {
+      const paths = expandCandidates(list);
+      const idx = Number(img.dataset.pathIdx || 0) + 1;
+      if (idx < paths.length) {
+        img.dataset.pathIdx = String(idx);
+        img.src = paths[idx];
+      }
+    }
+
+    function removeOuterBackground(imgEl) {
+      const w = imgEl.naturalWidth;
+      const h = imgEl.naturalHeight;
+      if (!w || !h) return null;
+
+      const maxDim = 520;
+      const scale = Math.min(1, maxDim / Math.max(w, h));
+      const cw = Math.max(1, Math.round(w * scale));
+      const ch = Math.max(1, Math.round(h * scale));
+
+      const off = document.createElement("canvas");
+      off.width = cw;
+      off.height = ch;
+      const ctx = off.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(imgEl, 0, 0, cw, ch);
+
+      let imgData;
+      try {
+        imgData = ctx.getImageData(0, 0, cw, ch);
+      } catch (e) {
+        return imgEl.src;
+      }
+
+      const d = imgData.data;
+      const total = cw * ch;
+      const visited = new Uint8Array(total);
+      const isBg = new Uint8Array(total);
+
+      let sumR = 0, sumG = 0, sumB = 0, borderCount = 0;
+      for (let x = 0; x < cw; x++) {
+        for (const y of [0, ch - 1]) {
+          const idx = (y * cw + x) * 4;
+          sumR += d[idx]; sumG += d[idx + 1]; sumB += d[idx + 2];
+          borderCount++;
+        }
+      }
+      for (let y = 1; y < ch - 1; y++) {
+        for (const x of [0, cw - 1]) {
+          const idx = (y * cw + x) * 4;
+          sumR += d[idx]; sumG += d[idx + 1]; sumB += d[idx + 2];
+          borderCount++;
+        }
+      }
+      const bgR = sumR / borderCount;
+      const bgG = sumG / borderCount;
+      const bgB = sumB / borderCount;
+
+      function pixelMatchesBg(pIdx) {
+        const i = pIdx * 4;
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const distFromBorder = Math.hypot(r - bgR, g - bgG, b - bgB);
+        const maxC = Math.max(r, g, b);
+        const minC = Math.min(r, g, b);
+        const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
+        const lum = (r + g + b) / 3;
+        return (distFromBorder < 42 && sat < 0.25) || (lum > 205 && sat < 0.14);
+      }
+
+      const queue = new Int32Array(total);
+      let head = 0, tail = 0;
+
+      function enqueue(pIdx) {
+        if (!visited[pIdx] && pixelMatchesBg(pIdx)) {
+          visited[pIdx] = 1;
+          isBg[pIdx] = 1;
+          queue[tail++] = pIdx;
+        }
+      }
+
+      for (let x = 0; x < cw; x++) {
+        enqueue(x);
+        enqueue((ch - 1) * cw + x);
+      }
+      for (let y = 0; y < ch; y++) {
+        enqueue(y * cw);
+        enqueue(y * cw + (cw - 1));
+      }
+
+      while (head < tail) {
+        const cur = queue[head++];
+        const x = cur % cw;
+        const y = (cur - x) / cw;
+        if (x > 0) enqueue(cur - 1);
+        if (x < cw - 1) enqueue(cur + 1);
+        if (y > 0) enqueue(cur - cw);
+        if (y < ch - 1) enqueue(cur + cw);
+      }
+
+      for (let p = 0; p < total; p++) {
+        if (isBg[p]) d[p * 4 + 3] = 0;
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      return off.toDataURL("image/png");
+    }
+
+    function getCutoutUrl(item, onReady) {
+      const key = item.key || item.names.en;
+      if (cutoutCache[key]) {
+        onReady(cutoutCache[key]);
+        return;
+      }
+      if (!cutoutListeners[key]) {
+        cutoutListeners[key] = [];
+        const paths = expandCandidates(item.candidates);
+        let pIdx = 0;
+        const loader = new Image();
+        loader.crossOrigin = "anonymous";
+
+        function tryLoad() {
+          if (pIdx >= paths.length) {
+            const list = cutoutListeners[key] || [];
+            cutoutListeners[key] = null;
+            list.forEach(fn => fn(paths[0]));
+            return;
+          }
+          loader.src = paths[pIdx++];
+        }
+
+        loader.onload = function () {
+          const processed = removeOuterBackground(loader) || loader.src;
+          cutoutCache[key] = processed;
+          const list = cutoutListeners[key] || [];
+          cutoutListeners[key] = null;
+          list.forEach(fn => fn(processed));
+        };
+
+        loader.onerror = function () {
+          tryLoad();
+        };
+
+        tryLoad();
+      }
+      cutoutListeners[key].push(onReady);
+    }
+
+    /* ================= DETERMINISTIC MATRIX QR GENERATOR ================= */
+    function generateQrMatrix(text) {
+      const size = 25;
+      const grid = Array.from({ length: size }, () => Array(size).fill(0));
+      const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+      function drawFinder(r0, c0) {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r, cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            reserved[rr][cc] = true;
+            const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            grid[rr][cc] = inBox && (border || center) ? 1 : 0;
+          }
+        }
+      }
+
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      for (let i = 8; i < size - 8; i++) {
+        reserved[6][i] = reserved[i][6] = true;
+        grid[6][i] = grid[i][6] = (i % 2 === 0) ? 1 : 0;
+      }
+
+      const bytes = new TextEncoder().encode(text || "phunj");
+      const bits = [];
+      for (let b of bytes) {
+        for (let shift = 7; shift >= 0; shift--) {
+          bits.push((b >> shift) & 1);
+        }
+      }
+
+      let bitIdx = 0;
+      let hashState = 2166136261 >>> 0;
+      for (let b of bytes) {
+        hashState ^= b;
+        hashState = Math.imul(hashState, 16777619) >>> 0;
+      }
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (reserved[r][c]) continue;
+          const streamBit = bits.length ? bits[bitIdx % bits.length] : 0;
+          const mix = ((hashState >>> ((r * 7 + c * 13) % 24)) ^ ((r + c) % 2)) & 1;
+          grid[r][c] = (streamBit ^ mix) ? 1 : 0;
+          bitIdx++;
+        }
+      }
+
+      return grid;
+    }
+
+    function buildQrSvgString(text) {
+      const grid = generateQrMatrix(text);
+      const n = grid.length;
+      let rects = "";
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (grid[r][c]) {
+            rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#26060c"/>`;
+          }
+        }
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#f4ede4"/>${rects}</svg>`;
+    }
+
+    let cardCode = "phj-8492";
+    let currentCardUrl = "";
+
+    function computeCardCode(msg, media) {
+      const raw = (msg + "|" + media).trim();
+      if (!raw) return "phj-8492";
+      let h = 1337;
+      for (let i = 0; i < raw.length; i++) {
+        h = (h * 31 + raw.charCodeAt(i)) % 9000;
+      }
+      return "phj-" + String(1000 + h);
+    }
+
+    function updateLiveQrCard() {
+      const msg = document.getElementById("qr-message").value;
+      const media = document.getElementById("qr-media-url").value.trim();
+      cardCode = computeCardCode(msg, media);
+
+      const prefix = i18n[currentLang].card_id_prefix;
+      document.getElementById("qr-id-preview").value = `${prefix}: ${cardCode}`;
+
+      const base = window.location.href.split("#")[0].split("?")[0];
+      const payload = encodeURIComponent(JSON.stringify({ id: cardCode, m: msg, u: media, l: currentLang }));
+      currentCardUrl = `${base}?card=${encodeURIComponent(cardCode)}#greeting=${payload}`;
+
+      document.getElementById("qr-url-display").textContent = currentCardUrl;
+      document.getElementById("qr-svg-container").innerHTML = buildQrSvgString(currentCardUrl);
+
+      document.getElementById("preview-card-code").textContent = cardCode;
+      document.getElementById("preview-card-text").textContent = msg.trim() || i18n[currentLang].default_card_note;
+      const mediaEl = document.getElementById("preview-card-media");
+      if (media) {
+        mediaEl.innerHTML = `<strong>${i18n[currentLang].attached_link_label}:</strong> <a href="${media}" target="_blank" rel="noopener" style="color:#3b0a14;">${media}</a>`;
+      } else {
+        mediaEl.textContent = "";
+      }
+    }
+
+    function copyQrLink() {
+      if (!currentCardUrl) updateLiveQrCard();
+      navigator.clipboard?.writeText(currentCardUrl).catch(() => {});
+      document.getElementById("qr-feedback").textContent = i18n[currentLang].copied_msg;
+    }
+
+    function downloadQrSvg() {
+      if (!currentCardUrl) updateLiveQrCard();
+      const svgText = buildQrSvgString(currentCardUrl);
+      const blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${cardCode}-qr.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("qr-feedback").textContent = i18n[currentLang].qr_downloaded_msg;
+    }
+
+    function toggleCardPreview() {
+      updateLiveQrCard();
+      document.getElementById("card-preview-box").classList.toggle("open");
+    }
+
+    /* ================= DELIVERY, PAYMENT & ORDER FLOW ================= */
+    function setDeliveryMethod(method) {
+      deliveryMethod = method;
+      document.getElementById("deliv-opt-delivery").classList.toggle("selected", method === "delivery");
+      document.getElementById("deliv-opt-pickup").classList.toggle("selected", method === "pickup");
+
+      const addrWrap = document.getElementById("address-field-wrap");
+      addrWrap.style.display = method === "pickup" ? "none" : "block";
+      document.getElementById("order-error").textContent = "";
+      updateSummary();
+    }
+
+    function selectPaymentMethod(method) {
+      paymentMethod = method;
+      document.getElementById("pay-opt-card").classList.toggle("selected", method === "card");
+      document.getElementById("pay-opt-cash").classList.toggle("selected", method === "cash");
+    }
+
+    function updatePickupRuleUi() {
+      const t = i18n[currentLang];
+      const subtotal = getBouquetSubtotal();
+      const free = isPickupFree();
+      const badgeEl = document.getElementById("pickup-price-badge");
+      const subEl = document.getElementById("pickup-sub-desc");
+      const statusEl = document.getElementById("pickup-threshold-status");
+
+      badgeEl.textContent = free ? t.deliv_free_label : `+${PICKUP_SMALL_ORDER_FEE.toLocaleString()} AMD`;
+      subEl.textContent = t.deliv_pickup_sub;
+
+      if (free) {
+        statusEl.textContent = t.pickup_unlocked_msg.replace("{sub}", subtotal.toLocaleString() + " AMD");
+      } else {
+        const rem = Math.max(0, PICKUP_FREE_THRESHOLD - subtotal);
+        statusEl.textContent = t.pickup_locked_msg
+          .replace("{sub}", subtotal.toLocaleString() + " AMD")
+          .replace("{rem}", rem.toLocaleString() + " AMD");
+      }
+    }
+
+    let currentWrap = WRAP_STYLES[0];
+    let stems = [];
+    let uidCounter = 1;
+    let dragState = null;
+
+    let rotX = -15;
+    let rotY = 12;
+    let orbitDrag = null;
+
+    function apply3DCamera() {
+      const stage = document.getElementById("bouquet-stage");
+      if (stage) {
+        stage.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
+      }
+    }
+
+    function setViewPreset(mode, btnEl) {
+      document.querySelectorAll(".view-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+
+      if (mode === "top") {
+        rotX = -34;
+        rotY = 8;
+      } else if (mode === "front") {
+        rotX = 0;
+        rotY = 0;
+      } else {
+        rotX = -15;
+        rotY = 12;
+      }
+      apply3DCamera();
+    }
+
+    function init3DOrbitControls() {
+      const viewport = document.getElementById("bouquet-viewport");
+      const stage = document.getElementById("bouquet-stage");
+
+      viewport.addEventListener("pointerdown", e => {
+        if (e.target.closest(".bouquet-stem-layer")) return;
+        viewport.setPointerCapture(e.pointerId);
+        stage.classList.add("orbiting");
+        orbitDrag = {
+          startX: e.clientX,
+          startY: e.clientY,
+          baseRotX: rotX,
+          baseRotY: rotY
+        };
+      });
+
+      viewport.addEventListener("pointermove", e => {
+        if (!orbitDrag) return;
+        const dx = e.clientX - orbitDrag.startX;
+        const dy = e.clientY - orbitDrag.startY;
+        rotY = Math.max(-36, Math.min(36, orbitDrag.baseRotY + dx * 0.25));
+        rotX = Math.max(-44, Math.min(12, orbitDrag.baseRotX - dy * 0.25));
+        apply3DCamera();
+      });
+
+      function stopOrbit() {
+        if (!orbitDrag) return;
+        orbitDrag = null;
+        stage.classList.remove("orbiting");
+      }
+
+      viewport.addEventListener("pointerup", stopOrbit);
+      viewport.addEventListener("pointercancel", stopOrbit);
+    }
+
+    function makeStemInstance(baseItem) {
+      return {
+        ...baseItem,
+        uid: "s-" + (uidCounter++)
+      };
+    }
+
+    function renderOptionCard(item, i) {
+      const encoded = encodeURIComponent(JSON.stringify(item.candidates));
+      return `
+        <div class="option-card" onclick="addStemByIndex(${i})">
+          <div class="stem-info">
+            <img
+              id="thumb-${i}"
+              class="stem-cutout-thumb"
+              data-cands="${encoded}"
+              src="${item.candidates[0]}"
+              onerror="cycleImgPath(this, JSON.parse(decodeURIComponent(this.dataset.cands)))"
+              alt="${getStemLabel(item)}"
+              loading="eager"
+              decoding="async"
+            />
+            <span>${getStemLabel(item)}</span>
+          </div>
+          <strong>+${item.price.toLocaleString()} AMD</strong>
+        </div>
+      `;
+    }
+
+    function rebuildCatalogTexts() {
+      const wrapEl = document.getElementById("wrap-catalog");
+      wrapEl.innerHTML = WRAP_STYLES.map((w, idx) => {
+        const lbl = getWrapLabel(w);
+        const isSel = currentWrap.id === w.id;
+        return `
+          <div class="option-card ${isSel ? "selected" : ""}" onclick="pickWrapByIndex(this, ${idx})">
+            <div class="wrap-meta">
+              <span>${lbl.name}</span>
+              <span class="wrap-sub">${lbl.desc}</span>
+            </div>
+            <strong>${w.price.toLocaleString()} AMD</strong>
+          </div>
+        `;
+      }).join("");
+
+      const greenEl = document.getElementById("greenery-catalog");
+      const flowerEl = document.getElementById("flowers-catalog");
+
+      greenEl.innerHTML = STEM_ITEMS
+        .map((item, i) => ({ item, i }))
+        .filter(x => x.item.type === "greenery")
+        .map(x => renderOptionCard(x.item, x.i))
+        .join("");
+
+      flowerEl.innerHTML = STEM_ITEMS
+        .map((item, i) => ({ item, i }))
+        .filter(x => x.item.type === "flower")
+        .map(x => renderOptionCard(x.item, x.i))
+        .join("");
+
+      STEM_ITEMS.forEach((item, i) => {
+        const key = item.key;
+        const thumbEl = document.getElementById("thumb-" + i);
+        if (cutoutCache[key] && thumbEl) {
+          thumbEl.src = cutoutCache[key];
+        } else {
+          getCutoutUrl(item, url => {
+            const el = document.getElementById("thumb-" + i);
+            if (el) el.src = url;
+          });
+        }
+      });
+    }
+
+    function initCatalog() {
+      rebuildCatalogTexts();
+      init3DOrbitControls();
+      updateLiveQrCard();
+      updateSummary();
+    }
+
+    function openBuilder() {
+      const sec = document.getElementById("builder-section");
+      sec.classList.add("open");
+      updateSummary();
+      sec.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function closeBuilder() {
+      document.getElementById("builder-section").classList.remove("open");
+    }
+
+    function showStep(n) {
+      document.querySelectorAll(".step-tab").forEach((tab, idx) => {
+        tab.classList.toggle("active", idx === n - 1);
+      });
+      document.querySelectorAll(".step-content").forEach((box, idx) => {
+        box.classList.toggle("active", idx === n - 1);
+      });
+      if (n === 3) updateLiveQrCard();
+      if (n === 4) updatePickupRuleUi();
+    }
+
+    function pickWrapByIndex(el, idx) {
+      document.querySelectorAll("#wrap-catalog .option-card").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+      currentWrap = WRAP_STYLES[idx];
+      updateSummary();
+    }
+
+    function addStemByIndex(idx) {
+      const base = STEM_ITEMS[idx];
+      const newStem = makeStemInstance(base);
+
+      if (stems.length === 0) {
+        stems.push(newStem);
+      } else if (base.type === "greenery") {
+        const greenCount = stems.filter(s => s.type === "greenery").length;
+        const targetPos = Math.min(
+          stems.length,
+          Math.max(0, Math.floor((greenCount + 0.5) * (stems.length / (greenCount + 1.5))))
+        );
+        stems.splice(targetPos, 0, newStem);
+      } else {
+        const insertAt = Math.min(stems.length, (stems.length * 2 + 1) % (stems.length + 1));
+        stems.splice(insertAt, 0, newStem);
+      }
+      updateSummary();
+    }
+
+    function removeOneStemByKey(key) {
+      const idx = stems.findIndex(s => s.key === key);
+      if (idx !== -1) {
+        stems.splice(idx, 1);
+        updateSummary();
+      }
+    }
+
+    function selectPresetByKey(presetKey, price, baseName) {
+      const names = PRESET_NAMES[presetKey] || { en: presetKey, hy: presetKey, ru: presetKey };
+      stems = [
+        makeStemInstance({
+          key: "preset_" + presetKey,
+          names,
+          price,
+          type: "flower",
+          candidates: [baseName, " -" + baseName]
+        })
+      ];
+      openBuilder();
+      showStep(2);
+      updateSummary();
+    }
+
+    function resetBuilder() {
+      currentWrap = WRAP_STYLES[0];
+      deliveryMethod = "delivery";
+      paymentMethod = "card";
+      setDeliveryMethod("delivery");
+      selectPaymentMethod("card");
+      rebuildCatalogTexts();
+      stems = [];
+      rotX = -15;
+      rotY = 12;
+      document.getElementById("order-error").textContent = "";
+      document.getElementById("payment-step-box").classList.remove("open");
+      document.getElementById("order-confirm-card").classList.remove("open");
+      updateSummary();
+    }
+
+    function ribbonBowSvg(ribbonColor, accentStroke) {
+      return `
+        <g transform="translate(155, 134)">
+          <path d="M-4,4 C-22,26 -34,46 -28,62 C-24,52 -16,34 -2,12 Z" fill="${ribbonColor}" stroke="${accentStroke}" stroke-width="0.9" opacity="0.95" />
+          <path d="M4,4 C22,26 34,46 28,62 C24,52 16,34 2,12 Z" fill="${ribbonColor}" stroke="${accentStroke}" stroke-width="0.9" opacity="0.95" />
+          <path d="M-3,0 C-26,-16 -38,6 -16,12 C-8,14 -4,6 -3,0 Z" fill="${ribbonColor}" stroke="${accentStroke}" stroke-width="0.9" />
+          <path d="M3,0 C26,-16 38,6 16,12 C8,14 4,6 3,0 Z" fill="${ribbonColor}" stroke="${accentStroke}" stroke-width="0.9" />
+          <rect x="-5" y="-5" width="10" height="11" rx="3" fill="${ribbonColor}" stroke="${accentStroke}" stroke-width="0.9" />
+        </g>
+      `;
+    }
+
+    function getWrapSvgs(styleId) {
+      switch (styleId) {
+        case "no-wrap":
+          return {
+            back: "",
+            front: `
+              <svg class="bouquet-wrap-front" viewBox="0 0 310 205" aria-hidden="true">
+                <path d="M126,133 Q155,141 184,133" fill="none" stroke="#efe5d6" stroke-width="5" stroke-linecap="round" />
+                ${ribbonBowSvg("#efe5d6", "#2c0810")}
+              </svg>
+            `
+          };
+        case "translucent":
+          return {
+            back: `
+              <svg class="bouquet-wrap-back" viewBox="0 0 310 295" aria-hidden="true">
+                <defs>
+                  <linearGradient id="frostBack" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f4ede4" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#e5d7c4" stop-opacity="0.12" />
+                  </linearGradient>
+                </defs>
+                <path d="M56,42 Q155,14 254,42 L188,284 L122,284 Z" fill="url(#frostBack)" stroke="rgba(244,237,228,0.55)" stroke-width="1.2" />
+              </svg>
+            `,
+            front: `
+              <svg class="bouquet-wrap-front" viewBox="0 0 310 205" aria-hidden="true">
+                <defs>
+                  <linearGradient id="frostFront" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f4ede4" stop-opacity="0.34" />
+                    <stop offset="100%" stop-color="#e5d7c4" stop-opacity="0.18" />
+                  </linearGradient>
+                </defs>
+                <path d="M68,52 Q155,74 242,52 L185,196 L125,196 Z" fill="url(#frostFront)" stroke="rgba(244,237,228,0.75)" stroke-width="1.3" />
+                ${ribbonBowSvg("#f4ede4", "#3b0a14")}
+              </svg>
+            `
+          };
+        case "half-open":
+          return {
+            back: `
+              <svg class="bouquet-wrap-back" viewBox="0 0 310 295" aria-hidden="true">
+                <defs>
+                  <linearGradient id="halfBack" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f3eadc" />
+                    <stop offset="100%" stop-color="#cfc0aa" />
+                  </linearGradient>
+                </defs>
+                <path d="M44,34 Q102,22 154,58 L184,284 L124,284 Z" fill="url(#halfBack)" stroke="rgba(244,237,228,0.4)" stroke-width="1" />
+              </svg>
+            `,
+            front: `
+              <svg class="bouquet-wrap-front" viewBox="0 0 310 205" aria-hidden="true">
+                <defs>
+                  <linearGradient id="halfFront" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f5ece0" />
+                    <stop offset="100%" stop-color="#d8c8b2" />
+                  </linearGradient>
+                </defs>
+                <path d="M56,42 Q142,64 236,96 L184,196 L126,196 Z" fill="url(#halfFront)" stroke="rgba(44,8,16,0.22)" stroke-width="1" />
+                ${ribbonBowSvg("#590d1e", "#f4ede4")}
+              </svg>
+            `
+          };
+        case "double-layer":
+          return {
+            back: `
+              <svg class="bouquet-wrap-back" viewBox="0 0 310 295" aria-hidden="true">
+                <defs>
+                  <linearGradient id="burgBack" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#6b1025" />
+                    <stop offset="100%" stop-color="#3a0612" />
+                  </linearGradient>
+                  <linearGradient id="creamInner" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f4ece0" />
+                    <stop offset="100%" stop-color="#d4c4ae" />
+                  </linearGradient>
+                </defs>
+                <path d="M36,42 Q155,8 274,42 L190,284 L120,284 Z" fill="url(#burgBack)" stroke="rgba(244,237,228,0.35)" stroke-width="1.1" />
+                <path d="M62,52 Q155,24 248,52 L184,284 L126,284 Z" fill="url(#creamInner)" stroke="rgba(44,8,16,0.18)" stroke-width="1" />
+              </svg>
+            `,
+            front: `
+              <svg class="bouquet-wrap-front" viewBox="0 0 310 205" aria-hidden="true">
+                <path d="M62,46 Q155,70 248,46 L185,196 L125,196 Z" fill="#efe5d6" />
+                <path d="M48,62 Q105,82 155,108 L125,196 L88,196 Z" fill="#590d1e" stroke="rgba(244,237,228,0.35)" stroke-width="1" />
+                <path d="M262,62 Q205,82 155,108 L185,196 L222,196 Z" fill="#430816" stroke="rgba(244,237,228,0.35)" stroke-width="1" />
+                ${ribbonBowSvg("#efe5d6", "#3b0a14")}
+              </svg>
+            `
+          };
+        case "burgundy-velvet":
+          return {
+            back: `
+              <svg class="bouquet-wrap-back" viewBox="0 0 310 295" aria-hidden="true">
+                <defs>
+                  <linearGradient id="velvetBack" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#6e1127" />
+                    <stop offset="55%" stop-color="#4c0919" />
+                    <stop offset="100%" stop-color="#2e040e" />
+                  </linearGradient>
+                </defs>
+                <path d="M46,40 Q155,12 264,40 L188,284 L122,284 Z" fill="url(#velvetBack)" stroke="rgba(244,237,228,0.35)" stroke-width="1.1" />
+              </svg>
+            `,
+            front: `
+              <svg class="bouquet-wrap-front" viewBox="0 0 310 205" aria-hidden="true">
+                <defs>
+                  <linearGradient id="velvetFront" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#681024" />
+                    <stop offset="100%" stop-color="#3c0613" />
+                  </linearGradient>
+                </defs>
+                <path d="M62,54 Q155,78 248,54 L185,196 L125,196 Z" fill="url(#velvetFront)" stroke="rgba(244,237,228,0.45)" stroke-width="1.2" />
+                ${ribbonBowSvg("#efe5d6", "#2c0810")}
+              </svg>
+            `
+          };
+        case "ceramic-vessel":
+          return {
+            back: `
+              <svg class="bouquet-wrap-back" viewBox="0 0 310 295" aria-hidden="true">
+                <ellipse cx="155" cy="158" rx="64" ry="13" fill="#6d5945" />
+              </svg>
+            `,
+            front: `
+              <svg class="bouquet-wrap-front" viewBox="0 0 310 205" aria-hidden="true">
+                <defs>
+                  <linearGradient id="clayGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#b69e84" />
+                    <stop offset="50%" stop-color="#d4c0a8" />
+                    <stop offset="100%" stop-color="#9b8268" />
+                  </linearGradient>
+                </defs>
+                <path d="M92,62 Q76,132 104,192 L206,192 Q234,132 218,62 Z" fill="url(#clayGrad)" stroke="rgba(244,237,228,0.45)" stroke-width="1.2" />
+                <ellipse cx="155" cy="62" rx="64" ry="10" fill="#dfd0be" stroke="rgba(44,8,16,0.22)" stroke-width="1" />
+                ${ribbonBowSvg("#efe5d6", "#3b0a14")}
+              </svg>
+            `
+          };
+        case "cream-linen":
+        default:
+          return {
+            back: `
+              <svg class="bouquet-wrap-back" viewBox="0 0 310 295" aria-hidden="true">
+                <defs>
+                  <linearGradient id="linenBack" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f3eadc" />
+                    <stop offset="100%" stop-color="#cbbba4" />
+                  </linearGradient>
+                </defs>
+                <path d="M46,42 Q155,14 264,42 L188,284 L122,284 Z" fill="url(#linenBack)" stroke="rgba(44,8,16,0.18)" stroke-width="1.1" />
+              </svg>
+            `,
+            front: `
+              <svg class="bouquet-wrap-front" viewBox="0 0 310 205" aria-hidden="true">
+                <defs>
+                  <linearGradient id="linenFront" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f5ede1" />
+                    <stop offset="100%" stop-color="#d8c9b4" />
+                  </linearGradient>
+                </defs>
+                <path d="M62,54 Q155,78 248,54 L185,196 L125,196 Z" fill="url(#linenFront)" stroke="rgba(44,8,16,0.22)" stroke-width="1.2" />
+                ${ribbonBowSvg("#3b0a14", "#efe5d6")}
+              </svg>
+            `
+          };
+      }
+    }
+
+    function computeStemTransform(index, total, item) {
+      const slot = total <= 1 ? 0 : (index / (total - 1)) * 2 - 1;
+      const wave = Math.sin(index * 2.39996) * 0.28;
+      const spreadPos = Math.max(-1, Math.min(1, slot * 0.86 + wave * 0.32));
+
+      const angle = spreadPos * 22;
+      const shiftX = spreadPos * 60;
+      const depthRow = index % 3;
+      const depthZ = depthRow === 0 ? -14 : (depthRow === 1 ? 2 : 16);
+      const tiltX = depthRow === 0 ? 8 : (depthRow === 2 ? -8 : 0);
+      const liftY = Math.abs(spreadPos) * 14 + depthRow * 9;
+      const scale = item.type === "greenery" ? 0.94 : (depthRow === 2 ? 1.03 : 0.97);
+      const z = 6 + index;
+
+      return {
+        shiftX,
+        liftY,
+        depthZ,
+        angle,
+        tiltX,
+        scale,
+        z,
+        css: `translateX(calc(-50% + ${shiftX.toFixed(1)}px)) translateY(${liftY.toFixed(1)}px) translateZ(${depthZ}px) rotateX(${tiltX}deg) rotateZ(${angle.toFixed(1)}deg) scale(${scale})`
+      };
+    }
+
+    function bindDragEvents(stage) {
+      const els = stage.querySelectorAll(".bouquet-stem-layer");
+      els.forEach(el => {
+        el.addEventListener("pointerdown", e => {
+          e.preventDefault();
+          e.stopPropagation();
+          const uid = el.dataset.uid;
+          const fromIdx = stems.findIndex(s => s.uid === uid);
+          if (fromIdx === -1) return;
+
+          el.setPointerCapture(e.pointerId);
+          el.classList.add("dragging");
+
+          dragState = {
+            uid,
+            fromIdx,
+            startX: e.clientX,
+            startY: e.clientY,
+            dx: 0,
+            dy: 0,
+            base: computeStemTransform(fromIdx, stems.length, stems[fromIdx]),
+            el
+          };
+        });
+
+        el.addEventListener("pointermove", e => {
+          if (!dragState || dragState.el !== el) return;
+          const dx = e.clientX - dragState.startX;
+          const dy = e.clientY - dragState.startY;
+          dragState.dx = dx;
+          dragState.dy = dy;
+
+          const tx = dragState.base.shiftX + dx;
+          const ty = dragState.base.liftY + dy;
+          el.style.transform = `translateX(calc(-50% + ${tx.toFixed(1)}px)) translateY(${ty.toFixed(1)}px) translateZ(34px) rotateZ(${(dragState.base.angle + dx * 0.08).toFixed(1)}deg) scale(1.08)`;
+        });
+
+        function finishDrag() {
+          if (!dragState || dragState.el !== el) return;
+          const { fromIdx, dx } = dragState;
+          dragState = null;
+          el.classList.remove("dragging");
+
+          if (stems.length > 1 && Math.abs(dx) > 18) {
+            const stepShift = Math.round(dx / 42);
+            const toIdx = Math.max(0, Math.min(stems.length - 1, fromIdx + stepShift));
+            if (toIdx !== fromIdx) {
+              const [moved] = stems.splice(fromIdx, 1);
+              stems.splice(toIdx, 0, moved);
+              updateSummary();
+              return;
+            }
+          }
+          renderVisualBouquet();
+        }
+
+        el.addEventListener("pointerup", finishDrag);
+        el.addEventListener("pointercancel", finishDrag);
+      });
+    }
+
+    function renderVisualBouquet() {
+      const stage = document.getElementById("bouquet-stage");
+      const wrapLayers = getWrapSvgs(currentWrap.id);
+
+      const count = stems.length;
+      const stemsHtml = stems.map((s, i) => {
+        const t = computeStemTransform(i, count, s);
+        const label = getStemLabel(s);
+        const src = cutoutCache[s.key] || s.candidates[0];
+
+        return `
+          <img
+            class="bouquet-stem-layer"
+            data-uid="${s.uid}"
+            data-stem-key="${s.key}"
+            src="${src}"
+            style="z-index:${t.z}; transform: ${t.css};"
+            alt="${label}"
+            draggable="false"
+          />
+        `;
+      }).join("");
+
+      stage.innerHTML = `<div class="bouquet-floor-shadow"></div>` + wrapLayers.back + stemsHtml + wrapLayers.front;
+      apply3DCamera();
+      bindDragEvents(stage);
+
+      stems.forEach(s => {
+        if (!cutoutCache[s.key]) {
+          getCutoutUrl(s, url => {
+            stage.querySelectorAll(`img[data-stem-key="${s.key}"]`).forEach(el => {
+              el.src = url;
+            });
+          });
+        }
+      });
+    }
+
+    function getGroupedStemsSummary() {
+      const t = i18n[currentLang];
+      const grouped = {};
+      stems.forEach(s => {
+        if (!grouped[s.key]) grouped[s.key] = { count: 0, item: s };
+        grouped[s.key].count += 1;
+      });
+      const keys = Object.keys(grouped);
+      return {
+        grouped,
+        keys,
+        text: keys.length
+          ? keys.map(k => `${getStemLabel(grouped[k].item)} ×${grouped[k].count}`).join(", ")
+          : t.summary_none
+      };
+    }
+
+    function calculateTotalAmount() {
+      return getBouquetSubtotal() + getFulfillmentFee();
+    }
+
+    function updateSummary() {
+      const t = i18n[currentLang];
+      const wrapLbl = getWrapLabel(currentWrap);
+      const total = calculateTotalAmount();
+      const fee = getFulfillmentFee();
+      const feeText = fee === 0 ? t.deliv_free_label : `+${fee.toLocaleString()} AMD`;
+      const delivLabel = deliveryMethod === "delivery"
+        ? `${t.deliv_yerevan_title} (${feeText})`
+        : `${t.deliv_pickup_title} (${feeText})`;
+
+      document.getElementById("total-price").textContent = total.toLocaleString() + " AMD";
+      document.getElementById("canvas-wrap-label").textContent = `${t.canvas_wrap_prefix}: ${wrapLbl.name.toUpperCase()}`;
+
+      const { grouped, keys, text: summaryList } = getGroupedStemsSummary();
+      const chipsEl = document.getElementById("selected-chips");
+
+      if (!keys.length) {
+        chipsEl.innerHTML = `<span style="font-size: 12.5px; opacity: 0.75;">${t.empty_canvas_hint}</span>`;
+      } else {
+        chipsEl.innerHTML = keys.map(k => {
+          const g = grouped[k];
+          const label = getStemLabel(g.item);
+          const itemIdx = STEM_ITEMS.findIndex(x => x.key === k);
+          const plusAction = itemIdx >= 0 ? `addStemByIndex(${itemIdx})` : "";
+          return `
+            <span class="stem-chip">
+              <span>${label} ×${g.count}</span>
+              <button class="chip-btn" onclick="removeOneStemByKey('${k.replace(/'/g, "\\'")}')">−</button>
+              ${plusAction ? `<button class="chip-btn" onclick="${plusAction}">+</button>` : ""}
+            </span>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("summary-details").innerHTML =
+        `${t.summary_salon}: phunj Atelier<br/>` +
+        `${t.summary_wrap}: ${wrapLbl.name} (${currentWrap.price.toLocaleString()} AMD)<br/>` +
+        `${t.summary_stems}: ${summaryList}<br/>` +
+        `${t.summary_delivery}: ${delivLabel}`;
+
+      updatePickupRuleUi();
+      renderVisualBouquet();
+    }
+
+    /* STEP 4A: Validate phone (+374 XX XXXXXX), address, and strict 24h time -> reveal Payment Step */
+    function proceedToPayment() {
+      const t = i18n[currentLang];
+      const errEl = document.getElementById("order-error");
+      const rawPhone = document.getElementById("cust-phone").value.trim();
+      const addrVal = document.getElementById("cust-address").value.trim();
+      const timeInput = document.getElementById("cust-time");
+      const rawTime = timeInput.value.trim();
+
+      const validPhone = parseValidArmenianPhone(rawPhone);
+      if (!validPhone) {
+        errEl.textContent = t.err_invalid_phone;
+        document.getElementById("payment-step-box").classList.remove("open");
+        document.getElementById("order-confirm-card").classList.remove("open");
+        return;
+      }
+
+      if (deliveryMethod === "delivery" && !addrVal) {
+        errEl.textContent = t.err_missing_address;
+        document.getElementById("payment-step-box").classList.remove("open");
+        document.getElementById("order-confirm-card").classList.remove("open");
+        return;
+      }
+
+      const validTime24 = parseValid24HourTime(rawTime);
+      if (!validTime24) {
+        errEl.textContent = t.err_invalid_time;
+        document.getElementById("payment-step-box").classList.remove("open");
+        document.getElementById("order-confirm-card").classList.remove("open");
+        return;
+      }
+
+      document.getElementById("cust-phone").value = validPhone;
+      timeInput.value = validTime24;
+      errEl.textContent = "";
+      document.getElementById("order-confirm-card").classList.remove("open");
+      const payBox = document.getElementById("payment-step-box");
+      payBox.classList.add("open");
+      payBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    /* STEP 4B: Generate final Order Confirmation Card after Payment Method is selected */
+    function finalizeOrderCard() {
+      const t = i18n[currentLang];
+      const nameVal = document.getElementById("cust-name").value.trim();
+      const validPhone = parseValidArmenianPhone(document.getElementById("cust-phone").value.trim());
+      const addrVal = document.getElementById("cust-address").value.trim();
+      const validTime24 = parseValid24HourTime(document.getElementById("cust-time").value.trim());
+
+      if (!validPhone || !validTime24 || (deliveryMethod === "delivery" && !addrVal)) {
+        proceedToPayment();
+        return;
+      }
+
+      updateLiveQrCard();
+
+      const orderCode = "ORD-" + Math.floor(1000 + Math.random() * 9000);
+      const wrapLbl = getWrapLabel(currentWrap).name;
+      const stemsText = getGroupedStemsSummary().text;
+      const totalText = calculateTotalAmount().toLocaleString() + " AMD";
+      const methodLabel = deliveryMethod === "delivery" ? t.deliv_yerevan_title : t.deliv_pickup_title;
+      const paymentLabel = paymentMethod === "card" ? t.pay_card_title : t.pay_cash_title;
+      const locationText = deliveryMethod === "delivery" ? addrVal : t.pickup_salon_address;
+      const contactText = nameVal ? `${nameVal} • ${validPhone}` : validPhone;
+
+      document.getElementById("confirm-order-number").textContent = orderCode;
+      document.getElementById("confirm-card-body").innerHTML = `
+        <div><strong>${t.confirm_method_label}:</strong> ${methodLabel}</div>
+        <div><strong>${t.confirm_payment_label}:</strong> ${paymentLabel}</div>
+        <div><strong>${t.confirm_recipient_label}:</strong> ${contactText}</div>
+        <div><strong>${t.confirm_time_label}:</strong> ${validTime24}</div>
+        <div><strong>${t.confirm_location_label}:</strong> ${locationText}</div>
+        <div><strong>${t.confirm_total_label}:</strong> ${totalText}</div>
+        <div><strong>${t.confirm_card_label}:</strong> ${cardCode}</div>
+        <div class="confirm-full-row">
+          <strong>${t.confirm_composition_label}:</strong> ${wrapLbl} • ${stemsText}
+        </div>
+      `;
+
+      lastReceiptText =
+        `phunj Atelier • ${orderCode}\n` +
+        `${t.confirm_method_label}: ${methodLabel}\n` +
+        `${t.confirm_payment_label}: ${paymentLabel}\n` +
+        `${t.confirm_recipient_label}: ${contactText}\n` +
+        `${t.confirm_location_label}: ${locationText}\n` +
+        `${t.confirm_time_label}: ${validTime24}\n` +
+        `${t.confirm_composition_label}: ${wrapLbl} | ${stemsText}\n` +
+        `${t.confirm_card_label}: ${cardCode}\n` +
+        `${t.confirm_total_label}: ${totalText}`;
+
+      document.getElementById("copy-order-feedback").textContent = "";
+      const cardEl = document.getElementById("order-confirm-card");
+      cardEl.classList.add("open");
+      cardEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function copyOrderReceipt() {
+      if (!lastReceiptText) return;
+      navigator.clipboard?.writeText(lastReceiptText).catch(() => {});
+      document.getElementById("copy-order-feedback").textContent = i18n[currentLang].order_copied_msg;
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.textContent.toLowerCase() === lang);
+      });
+
+      const dict = i18n[lang] || i18n.en;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) {
+          if (key === "salon_badge") {
+            el.innerHTML = dict[key];
+          } else {
+            el.textContent = dict[key];
+          }
+        }
+      });
+
+      document.getElementById("qr-message").placeholder = dict.msg_placeholder;
+      document.getElementById("qr-media-url").placeholder = dict.media_placeholder;
+      document.getElementById("cust-name").placeholder = dict.name_placeholder;
+      document.getElementById("cust-address").placeholder = dict.address_placeholder;
+      document.getElementById("qr-feedback").textContent = "";
+      document.getElementById("order-error").textContent = "";
+
+      rebuildCatalogTexts();
+      updateLiveQrCard();
+      updateSummary();
+    }
+
+    initCatalog();
+  </script>
+</body>
+</html>

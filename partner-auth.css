@@ -1,0 +1,194 @@
+/* Partner / Store Owner Modal & Navigation Styles */
+.partner-nav-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: inherit;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.partner-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: #fff;
+}
+
+.phunj-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.phunj-modal.open {
+  display: flex;
+}
+
+.phunj-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 8, 10, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.phunj-modal-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #f7f4ef;
+  color: #2b181b;
+  border-radius: 16px;
+  padding: 28px 26px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.phunj-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 26px;
+  cursor: pointer;
+  color: #4a0e17;
+}
+
+.phunj-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+  color: #7c2d38;
+}
+
+.phunj-modal-header h2 {
+  margin: 4px 0 16px;
+  font-weight: 500;
+  color: #3d0b13;
+}
+
+.phunj-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #ebe4da;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.phunj-tab {
+  border: none;
+  background: transparent;
+  padding: 9px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  color: #5c3a3f;
+}
+
+.phunj-tab.active {
+  background: #4a0e17;
+  color: #fff;
+}
+
+.phunj-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .phunj-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.phunj-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 13px;
+}
+
+.phunj-field label {
+  font-size: 0.82rem;
+  color: #4b3337;
+}
+
+.phunj-field input {
+  padding: 10px 12px;
+  border: 1px solid #d4c8bc;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 0.92rem;
+}
+
+.phunj-upload-box {
+  border: 1px dashed #9e7b80;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+  background: #fffcf8;
+}
+
+.phunj-upload-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0.84rem;
+}
+
+.phunj-upload-label small {
+  color: #7c2d38;
+  font-weight: 500;
+}
+
+.phunj-submit-btn {
+  width: 100%;
+  padding: 12px;
+  background: #4a0e17;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+.phunj-submit-btn:hover {
+  background: #631420;
+}
+
+.phunj-msg {
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+  color: #a61c2e;
+}
+
+.phunj-pending {
+  text-align: center;
+  padding: 16px 8px;
+}
+
+.phunj-pending-icon {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+
+.phunj-subnote {
+  font-size: 0.85rem;
+  color: #6b5357;
+  margin-bottom: 18px;
+}
+
+.hidden {
+  display: none !important;
+}

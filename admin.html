@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>phunj — Admin Panel</title>
+  <style>
+    :root {
+      --bg: #090b0a;
+      --panel: #101412;
+      --panel-2: #151b18;
+      --border: rgba(25, 255, 102, 0.22);
+      --border-soft: rgba(255, 255, 255, 0.1);
+      --green: #19ff66;
+      --green-dim: rgba(25, 255, 102, 0.14);
+      --text: #eef5f0;
+      --muted: #98aba0;
+      --warn: #ffb84d;
+      --danger: #ff4d67;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Login Gate */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 0 40px rgba(25, 255, 102, 0.08);
+    }
+
+    .brand-tag {
+      color: var(--green);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .auth-card h1 {
+      margin: 8px 0 6px;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+
+    .auth-card p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: #0b0e0c;
+      color: var(--text);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--green-dim);
+      color: var(--green);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      background: var(--green);
+      color: #061109;
+      font-weight: 600;
+    }
+
+    .btn-full { width: 100%; margin-top: 14px; }
+
+    .btn-approve {
+      border-color: rgba(25, 255, 102, 0.45);
+      background: rgba(25, 255, 102, 0.16);
+      color: var(--green);
+    }
+
+    .btn-reject {
+      border-color: rgba(255, 77, 103, 0.45);
+      background: rgba(255, 77, 103, 0.14);
+      color: var(--danger);
+    }
+    .btn-reject:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border-soft);
+      color: var(--muted);
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+    }
+
+    .error-text {
+      color: var(--danger);
+      font-size: 0.82rem;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    /* Topbar & Layout */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--panel);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn.active {
+      background: var(--green);
+      color: #061109;
+      font-weight: 600;
+    }
+
+    /* Store Cards */
+    .stores-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .store-card {
+      background: var(--panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .store-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .store-title {
+      margin: 0;
+      font-size: 1.15rem;
+      color: #fff;
+    }
+
+    .store-sub {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 4px;
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .badge-pending { background: rgba(255, 184, 77, 0.16); color: var(--warn); border: 1px solid rgba(255, 184, 77, 0.35); }
+    .badge-active { background: rgba(25, 255, 102, 0.16); color: var(--green); border: 1px solid rgba(25, 255, 102, 0.35); }
+    .badge-rejected { background: rgba(255, 77, 103, 0.16); color: var(--danger); border: 1px solid rgba(255, 77, 103, 0.35); }
+
+    .store-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px 18px;
+      margin: 16px 0;
+      font-size: 0.85rem;
+    }
+
+    .meta-item span {
+      color: var(--muted);
+      display: block;
+      font-size: 0.75rem;
+      margin-bottom: 2px;
+    }
+
+    .docs-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .doc-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .doc-box strong {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--green);
+      margin-bottom: 8px;
+    }
+
+    .doc-thumb {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid var(--border-soft);
+      background: #080a09;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .reject-reason-input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 88vh;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Admin Login Gate -->
+  <div id="adminAuthScreen" class="auth-screen">
+    <form class="auth-card" onsubmit="handleAdminLogin(event)">
+      <span class="brand-tag">phunj // root control</span>
+      <h1>Ադմին Մուտք</h1>
+      <p>Մուտքագրեք ադմինիստրատորի գաղտնաբառը՝ խանութների գրանցումներն ու փաստաթղթերը ստուգելու համար։</p>
+
+      <label for="adminPass">Գաղտնաբառ</label>
+      <input id="adminPass" type="password" required placeholder="••••••••••••" />
+      <div id="adminAuthError" class="error-text"></div>
+
+      <button type="submit" class="btn btn-full">Մուտք գործել</button>
+    </form>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="adminDashboard" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="dot"></span>
+        <strong>phunj admin</strong>
+        <span style="color: var(--muted); font-size: 0.82rem;">Store Verification &amp; KYC</span>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <a href="index.html" class="btn btn-ghost" style="text-decoration: none;">Գլխավոր կայք</a>
+        <button type="button" class="btn btn-ghost" onclick="logoutAdmin()">Ելք</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="toolbar">
+        <div class="filters">
+          <button type="button" class="btn filter-btn active" data-filter="pending" onclick="setFilter('pending', this)">Սպասման մեջ (Pending)</button>
+          <button type="button" class="btn filter-btn" data-filter="active" onclick="setFilter('active', this)">Հաստատված (Active)</button>
+          <button type="button" class="btn filter-btn" data-filter="rejected" onclick="setFilter('rejected', this)">Մերժված (Rejected)</button>
+          <button type="button" class="btn filter-btn" data-filter="all" onclick="setFilter('all', this)">Բոլորը</button>
+        </div>
+        <button type="button" class="btn" onclick="renderStores()">Թարմացնել ցանկը</button>
+      </div>
+
+      <div id="storesContainer" class="stores-grid"></div>
+    </main>
+  </div>
+
+  <!-- Fullscreen Document Preview -->
+  <div id="docLightbox" class="lightbox hidden" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Document preview" />
+  </div>
+
+  <script>
+    const PHUNJ_API = 'https://phunj-api.lianasmonyan5-1f8.workers.dev';
+let currentFilter = 'pending';
+let storesData = [];
+
+function getAdminSecret() {
+  return sessionStorage.getItem('phunj_admin_secret') || '';
+}
+
+async function handleAdminLogin(e) {
+  e.preventDefault();
+  const input = document.getElementById('adminPass');
+  const errEl = document.getElementById('adminAuthError');
+  const secret = input.value.trim();
+
+  errEl.textContent = 'Ստուգվում է...';
+
+  try {
+    const res = await fetch(`${PHUNJ_API}/api/admin/stores?status=pending`, {
+      headers: { 'X-Admin-Secret': secret }
+    });
+
+    if (!res.ok) {
+      errEl.textContent = 'Սխալ գաղտնաբառ։';
+      return;
+    }
+
+    const data = await res.json();
+    sessionStorage.setItem('phunj_admin_secret', secret);
+    storesData = data.stores || [];
+    errEl.textContent = '';
+    showDashboard();
+  } catch (err) {
+    errEl.textContent = 'Ցանցային սխալ՝ Worker API-ին միանալիս։';
+  }
+}
+
+function logoutAdmin() {
+  sessionStorage.removeItem('phunj_admin_secret');
+  document.getElementById('adminDashboard').classList.add('hidden');
+  document.getElementById('adminAuthScreen').classList.remove('hidden');
+  document.getElementById('adminPass').value = '';
+}
+
+function showDashboard() {
+  document.getElementById('adminAuthScreen').classList.add('hidden');
+  document.getElementById('adminDashboard').classList.remove('hidden');
+  renderStores();
+}
+
+function setFilter(filter, btnEl) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  fetchAndRenderStores();
+}
+
+async function fetchAndRenderStores() {
+  const secret = getAdminSecret();
+  if (!secret) return;
+
+  try {
+    const res = await fetch(`${PHUNJ_API}/api/admin/stores?status=${encodeURIComponent(currentFilter)}`, {
+      headers: { 'X-Admin-Secret': secret }
+    });
+    if (res.status === 401) {
+      logoutAdmin();
+      return;
+    }
+    const data = await res.json();
+    storesData = data.stores || [];
+    renderStores();
+  } catch (err) {
+    document.getElementById('storesContainer').innerHTML =
+      `<div class="store-card" style="color: var(--danger);">Չհաջողվեց բեռնել տվյալները։</div>`;
+  }
+}
+
+function badgeClass(status) {
+  if (status === 'active') return 'badge-active';
+  if (status === 'rejected') return 'badge-rejected';
+  return 'badge-pending';
+}
+
+function mediaUrl(path) {
+  if (!path) return '';
+  return path.startsWith('http') ? path : `${PHUNJ_API}${path}`;
+}
+
+function renderStores() {
+  const container = document.getElementById('storesContainer');
+
+  if (!storesData.length) {
+    container.innerHTML = `<div class="store-card" style="color: var(--muted);">Այս կարգավիճակով խանութներ չկան։</div>`;
+    return;
+  }
+
+  container.innerHTML = storesData.map(store => {
+    const licSrc = mediaUrl(store.licenseUrl);
+    const stSrc = mediaUrl(store.storePhotoUrl);
+    const createdShort = store.createdAt ? store.createdAt.replace('T', ' ').slice(0, 16) : '';
+
+    return `
+      <article class="store-card">
+        <div class="store-head">
+          <div>
+            <h2 class="store-title">${escapeHtml(store.storeName)}</h2>
+            <div class="store-sub">${escapeHtml(store.legalName)} · ՀՎՀՀ՝ ${escapeHtml(store.tin)} · Հայտը՝ ${escapeHtml(createdShort)}</div>
+          </div>
+          <span class="badge ${badgeClass(store.status)}">${store.status}</span>
+        </div>
+
+        <div class="store-meta">
+          <div class="meta-item"><span>Հասցե</span>${escapeHtml(store.address)}</div>
+          <div class="meta-item"><span>Հեռախոս</span>${escapeHtml(store.phone)}</div>
+          <div class="meta-item"><span>Էլ. փոստ (Login)</span>${escapeHtml(store.email)}</div>
+          <div class="meta-item"><span>Մերժման պատճառ</span>${store.rejectionReason ? escapeHtml(store.rejectionReason) : '—'}</div>
+        </div>
+
+        <div class="docs-row">
+          <div class="doc-box">
+            <strong>1. Պետռեգիստրի վկայական / Լիցենզիա</strong>
+            <img class="doc-thumb" src="${licSrc}" alt="License" onclick="openLightbox('${licSrc}')" />
+          </div>
+          <div class="doc-box">
+            <strong>2. Խանութի ցուցանակ և սրահ</strong>
+            <img class="doc-thumb" src="${stSrc}" alt="Storefront" onclick="openLightbox('${stSrc}')" />
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" class="btn btn-approve" onclick="updateStoreStatus('${store.id}', 'active')">Հաստատել (Approve)</button>
+          <input type="text" id="reason-${store.id}" class="reject-reason-input" placeholder="Մերժման պատճառ (եթե մերժում եք)..." value="${escapeHtml(store.rejectionReason || '')}" />
+          <button type="button" class="btn btn-reject" onclick="updateStoreStatus('${store.id}', 'rejected')">Մերժել (Reject)</button>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+async function updateStoreStatus(storeId, newStatus) {
+  const secret = getAdminSecret();
+  const reasonInput = document.getElementById(`reason-${storeId}`);
+  const reasonText = reasonInput ? reasonInput.value.trim() : '';
+
+  if (newStatus === 'rejected' && !reasonText) {
+    alert('Խնդրում ենք նշել մերժման պատճառը։');
+    return;
+  }
+
+  try {
+    const res = await fetch(`${PHUNJ_API}/api/admin/stores/${encodeURIComponent(storeId)}/review`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Secret': secret
+      },
+      body: JSON.stringify({ status: newStatus, rejectionReason: reasonText })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'Կարգավիճակի փոփոխման սխալ։');
+      return;
+    }
+
+    await fetchAndRenderStores();
+  } catch (err) {
+    alert('Ցանցային սխալ։');
+  }
+}
+
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('docLightbox').classList.remove('hidden');
+}
+
+function closeLightbox() {
+  document.getElementById('docLightbox').classList.add('hidden');
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+if (getAdminSecret()) {
+  showDashboard();
+  fetchAndRenderStores();
+}
+    const ADMIN_PASS_DEMO = 'phunj-admin-2026'; // Հետագայում կփոխարինենք Worker-ի ստուգմամբ
+    let currentFilter = 'pending';
+
+    // Փորձնական տվյալներ (մինչև Cloudflare Worker + D1 + R2 միացնելը)
+    let storesData = [
+      {
+        id: 'st_101',
+        storeName: 'Atelier Lumière',
+        legalName: '«Ատելյե Լյումիեր» ՍՊԸ',
+        tin: '02849123',
+        phone: '+374 91 445566',
+        email: 'hello@lumiereflowers.am',
+        address: 'Ք. Երևան, Թումանյան 26',
+        status: 'pending',
+        rejectionReason: '',
+        createdAt: '2026-12-08 02:15',
+        licenseImg: 'https://placehold.co/600x400/151b18/19ff66?text=State+Registry+Certificate',
+        storeImg: 'https://placehold.co/600x400/151b18/eef5f0?text=Storefront+Photo'
+      }
+    ];
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById('adminPass');
+      const errEl = document.getElementById('adminAuthError');
+
+      if (input.value === ADMIN_PASS_DEMO) {
+        sessionStorage.setItem('phunj_admin_auth', '1');
+        errEl.textContent = '';
+        showDashboard();
+      } else {
+        errEl.textContent = 'Սխալ գաղտնաբառ։';
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('phunj_admin_auth');
+      document.getElementById('adminDashboard').classList.add('hidden');
+      document.getElementById('adminAuthScreen').classList.remove('hidden');
+      document.getElementById('adminPass').value = '';
+    }
+
+    function showDashboard() {
+      document.getElementById('adminAuthScreen').classList.add('hidden');
+      document.getElementById('adminDashboard').classList.remove('hidden');
+      renderStores();
+    }
+
+    function setFilter(filter, btnEl) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderStores();
+    }
+
+    function badgeClass(status) {
+      if (status === 'active') return 'badge-active';
+      if (status === 'rejected') return 'badge-rejected';
+      return 'badge-pending';
+    }
+
+    function renderStores() {
+      const container = document.getElementById('storesContainer');
+      const list = currentFilter === 'all'
+        ? storesData
+        : storesData.filter(s => s.status === currentFilter);
+
+      if (!list.length) {
+        container.innerHTML = `<div class="store-card" style="color: var(--muted);">Այս կարգավիճակով խանութներ չկան։</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(store => `
+        <article class="store-card">
+          <div class="store-head">
+            <div>
+              <h2 class="store-title">${escapeHtml(store.storeName)}</h2>
+              <div class="store-sub">${escapeHtml(store.legalName)} · ՀՎՀՀ՝ ${escapeHtml(store.tin)} · Հայտը՝ ${escapeHtml(store.createdAt)}</div>
+            </div>
+            <span class="badge ${badgeClass(store.status)}">${store.status}</span>
+          </div>
+
+          <div class="store-meta">
+            <div class="meta-item"><span>Հասցե</span>${escapeHtml(store.address)}</div>
+            <div class="meta-item"><span>Հեռախոս</span>${escapeHtml(store.phone)}</div>
+            <div class="meta-item"><span>Էլ. փոստ (Login)</span>${escapeHtml(store.email)}</div>
+            <div class="meta-item"><span>Մերժման պատճառ</span>${store.rejectionReason ? escapeHtml(store.rejectionReason) : '—'}</div>
+          </div>
+
+          <div class="docs-row">
+            <div class="doc-box">
+              <strong>1. Պետռեգիստրի վկայական / Լիցենզիա</strong>
+              <img class="doc-thumb" src="${store.licenseImg}" alt="License" onclick="openLightbox('${store.licenseImg}')" />
+            </div>
+            <div class="doc-box">
+              <strong>2. Խանութի ցուցանակ և սրահ</strong>
+              <img class="doc-thumb" src="${store.storeImg}" alt="Storefront" onclick="openLightbox('${store.storeImg}')" />
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button type="button" class="btn btn-approve" onclick="updateStoreStatus('${store.id}', 'active')">Հաստատել (Approve)</button>
+            <input type="text" id="reason-${store.id}" class="reject-reason-input" placeholder="Մերժման պատճառ (եթե մերժում եք)..." value="${escapeHtml(store.rejectionReason || '')}" />
+            <button type="button" class="btn btn-reject" onclick="updateStoreStatus('${store.id}', 'rejected')">Մերժել (Reject)</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function updateStoreStatus(storeId, newStatus) {
+      const target = storesData.find(s => s.id === storeId);
+      if (!target) return;
+
+      const reasonInput = document.getElementById(`reason-${storeId}`);
+      const reasonText = reasonInput ? reasonInput.value.trim() : '';
+
+      if (newStatus === 'rejected' && !reasonText) {
+        alert('Խնդրում ենք նշել մերժման պատճառը։');
+        return;
+      }
+
+      target.status = newStatus;
+      target.rejectionReason = newStatus === 'rejected' ? reasonText : '';
+      renderStores();
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('docLightbox').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('docLightbox').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    if (sessionStorage.getItem('phunj_admin_auth') === '1') {
+      showDashboard();
+    }
+  </script>
+</body>
+</html>
