@@ -771,5 +771,23 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 
+
+<script>
+const phunjMediaStack = [];
+function pushPhunjMediaItem(name, src, kind) {
+  if (!src) return;
+  const idx = phunjMediaStack.findIndex(x => x.name === name && x.kind === kind);
+  const item = { name: name || "file", src, kind: kind || "media", addedAt: Date.now() };
+  if (idx >= 0) phunjMediaStack[idx] = item;
+  else phunjMediaStack.push(item);
+}
+function phunjSafeImgSrc(rawUrl, fallbackText) {
+  if (!rawUrl) return "https://placehold.co/600x400/151b18/19ff66?text=" + encodeURIComponent(fallbackText || "No+Image");
+  if (rawUrl.startsWith("http") || rawUrl.startsWith("data:") || rawUrl.startsWith("blob:")) return rawUrl;
+  const base = typeof PHUNJ_API !== "undefined" ? PHUNJ_API : "";
+  return rawUrl.startsWith("/") ? base + rawUrl : base + "/" + rawUrl;
+}
+</script>
+
 </body>
 </html>
