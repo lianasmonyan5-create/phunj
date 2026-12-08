@@ -3047,5 +3047,112 @@ async function handlePartnerLogin(e) {
   }
 </style>
 
+
+<script id="phunj-partner-modal-js">
+(function () {
+  const API_BASE = "https://phunj-api.lianasmonyan5-1f8.workers.dev";
+
+  window.openPartnerModal = function () {
+    const modal = document.getElementById("partnerModal");
+    if (!modal) return;
+    modal.style.display = "flex";
+    modal.classList.add("open");
+    if (typeof switchPartnerTab === "function") switchPartnerTab("login");
+  };
+
+  window.closePartnerModal = function () {
+    const modal = document.getElementById("partnerModal");
+    if (!modal) return;
+    modal.style.display = "none";
+    modal.classList.remove("open");
+  };
+
+  window.switchPartnerTab = function (tab) {
+    const loginForm = document.getElementById("partnerLoginForm");
+    const regForm = document.getElementById("partnerRegisterForm");
+    const pendingView = document.getElementById("partnerPendingView");
+    const tabsWrap = document.getElementById("partnerTabs");
+
+    if (pendingView) pendingView.style.display = "none";
+    if (tabsWrap) tabsWrap.style.display = "grid";
+
+    document.querySelectorAll("#partnerTabs button[data-tab]").forEach((btn) => {
+      const active = btn.getAttribute("data-tab") === tab;
+      btn.style.background = active ? "#f4ede4" : "rgba(255,255,255,0.08)";
+      btn.style.color = active ? "#26060c" : "#f4ede4";
+      btn.style.fontWeight = active ? "600" : "400";
+    });
+
+    if (tab === "register") {
+      if (loginForm) loginForm.style.display = "none";
+      if (regForm) regForm.style.display = "block";
+    } else {
+      if (regForm) regForm.style.display = "none";
+      if (loginForm) loginForm.style.display = "block";
+    }
+  };
+
+  window.previewFileName = function (input, targetId) {
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    el.textContent = input && input.files && input.files[0]
+      ? "Ընտրված է՝ " + input.files[0].name
+      : "Ֆայլ ընտրված չէ";
+  };
+
+  window.handlePartnerLogin = async function (e) {
+    e.preventDefault();
+    const msg = document.getElementById("loginStatusMsg");
+    if (msg) msg.textContent = "Մուտքի ստուգում...";
+    const fd = new FormData(e.target);
+    try {
+      const res = await fetch(API_BASE + "/api/partner/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          login: String(fd.get("login") || "").trim(),
+          password: String(fd.get("password") || "")
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (msg) msg.textContent = data.error || data.message || "Մուտքը մերժվեց (" + res.status + ")";
+        return;
+      }
+      if (data.token) localStorage.setItem("phunj_partner_token", data.token);
+      window.location.href = "partner.html";
+    } catch (err) {
+      if (msg) msg.textContent = "Կապի սխալ սերվերի հետ։";
+    }
+  };
+
+  window.handlePartnerRegister = async function (e) {
+    e.preventDefault();
+    const msg = document.getElementById("registerStatusMsg");
+    if (msg) msg.textContent = "Հայտի ուղարկում...";
+    const fd = new FormData(e.target);
+    try {
+      const res = await fetch(API_BASE + "/api/partner/register", {
+        method: "POST",
+        body: fd
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (msg) msg.textContent = data.error || data.message || "Գրանցման սխալ (" + res.status + ")";
+        return;
+      }
+      const regForm = document.getElementById("partnerRegisterForm");
+      const pendingView = document.getElementById("partnerPendingView");
+      const tabsWrap = document.getElementById("partnerTabs");
+      if (regForm) regForm.style.display = "none";
+      if (tabsWrap) tabsWrap.style.display = "none";
+      if (pendingView) pendingView.style.display = "block";
+    } catch (err) {
+      if (msg) msg.textContent = "Կապի սխալ հայտը ուղարկելիս։";
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
