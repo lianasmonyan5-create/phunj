@@ -3021,7 +3021,7 @@ async function handlePartnerLogin(e) {
       <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(255,210,125,0.16);color:#ffd27d;font-size:12px;font-weight:600;margin-bottom:10px;">
         Սպասման մեջ (Pending)
       </div>
-      <h3 style="margin:4px 0 8px;">Հայտն ուղարկված է ստուգման</h3>
+      <h3 style="margin:4px 0 8px;">Ձեր հայտը ուղարկված է, դուք սպասման մեջ եք</h3>
       <p style="margin:0 0 12px;font-size:14px;line-height:1.5;opacity:0.9;">
         Ձեր հայտը և կցված նկարները հաջողությամբ ուղարկվել են։ Այժմ հայտը գտնվում է ադմինիստրատորի ստուգման փուլում՝ հաստատումից հետո կկարողանաք մուտք գործել կաբինետ։
       </p>
@@ -3159,7 +3159,7 @@ async function handlePartnerLogin(e) {
         msg.textContent = data.error || data.message || ("Գրանցման սխալ (" + res.status + ")");
         return;
       }
-      msg.textContent = "";
+      msg.textContent = "Ձեր հայտը ուղարկված է, դուք սպասման մեջ եք։";
       const pendingView = document.getElementById("partnerPendingView");
       const tabsWrap = document.getElementById("partnerTabs");
       form.style.display = "none";
