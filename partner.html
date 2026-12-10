@@ -365,6 +365,12 @@
       <button type="button" class="tab-btn active" data-panel="catalog" onclick="switchPanel('catalog', this)">
         Ծաղիկներ և Փնջեր
       </button>
+      <button type="button" class="tab-btn" data-panel="orders" onclick="switchPanel('orders', this)">
+        Պատվերներ
+      </button>
+      <button type="button" class="tab-btn" data-panel="payouts" onclick="switchPanel('payouts', this)">
+        Եկամուտ և Վճարումներ
+      </button>
       <button type="button" class="tab-btn" data-panel="settings" onclick="switchPanel('settings', this)">
         Խանութի Հասցե և Տվյալներ
       </button>
@@ -409,6 +415,21 @@
       <div class="card">
         <h2>Խանութի ընթացիկ տեսականին (<span id="itemsCount">0</span>)</h2>
         <div id="itemsGrid" class="items-grid"></div>
+      </div>
+    </section>
+
+    <!-- PANEL: ORDERS -->
+    <section id="panel-orders" class="hidden">
+      <div class="card">
+        <h2>Ստացված պատվերներ</h2>
+        <div id="ordersList">Բեռնվում է...</div>
+      </div>
+    </section>
+
+    <section id="panel-payouts" class="hidden">
+      <div class="card">
+        <h2>Եկամուտ և Վճարումներ</h2>
+        <div id="payoutsSummary" class="grid-3" style="margin-top:12px;"></div>
       </div>
     </section>
 
@@ -525,6 +546,48 @@ async function loadPartnerData() {
     renderStoreHeader();
     renderItems();
   }
+}
+
+
+let partnerOrders = [];
+let payoutSummary = { totalOrders: 0, totalSales: 0, commissionAmount: 0, netPayout: 0 };
+
+async function loadPartnerOrders() {
+  const token = getToken();
+  try {
+    const res = await fetch(, {
+      headers: { Authorization:  }
+    });
+    const data = await res.json();
+    partnerOrders = data.orders || [];
+    payoutSummary = data.summary || payoutSummary;
+    renderOrders();
+    renderPayouts();
+  } catch (e) {}
+}
+
+function renderOrders() {
+  const box = document.getElementById('ordersList');
+    box.innerHTML = '<p style="color:var(--muted);">Առայժմ պատվերներ չկան։</p>';
+    return;
+  }
+  const labels = { new: 'Նոր', accepted: 'Ընդունված', ready: 'Պատրաստ է', delivered: 'Առաքված է', cancelled: 'Չեղարկված' };
+  box.innerHTML = partnerOrders.map(o => ).join('');
+}
+
+async function setOrderStatus(orderId, status) {
+  const token = getToken();
+  const res = await fetch(, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization:  },
+    body: JSON.stringify({ status })
+  });
+  if (res.ok) loadPartnerOrders();
+}
+
+function renderPayouts() {
+  const box = document.getElementById('payoutsSummary');
+  box.innerHTML = ;
 }
 
 function renderStoreHeader() {
