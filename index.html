@@ -1246,36 +1246,7 @@
   <script>
     const PHUNJ_API = 'https://phunj-api.lianasmonyan5-1f8.workers.dev';
 
-function openPartnerModal() {
-  document.getElementById('partnerModal').classList.add('open');
-  document.getElementById('loginStatusMsg').textContent = '';
-  switchPartnerTab('login');
-}
 
-function closePartnerModal() {
-  document.getElementById('partnerModal').classList.remove('open');
-}
-
-function switchPartnerTab(tab) {
-  const loginForm = document.getElementById('partnerLoginForm');
-  const regForm = document.getElementById('partnerRegisterForm');
-  const pendingView = document.getElementById('partnerPendingView');
-  const tabs = document.getElementById('partnerTabs');
-
-  tabs.classList.remove('hidden');
-  pendingView.classList.add('hidden');
-  document.querySelectorAll('.phunj-tab').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.tab === tab);
-  });
-
-  if (tab === 'login') {
-    loginForm.classList.remove('hidden');
-    regForm.classList.add('hidden');
-  } else {
-    loginForm.classList.add('hidden');
-    regForm.classList.remove('hidden');
-  }
-}
 
 function previewFileName(input, targetId) {
   const target = document.getElementById(targetId);
