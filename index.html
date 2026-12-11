@@ -613,6 +613,113 @@
       margin-top: 4px;
     }
 
+    @keyframes presetFloatIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .builder-presets-wrap {
+      margin-bottom: 22px;
+      padding: 14px 16px;
+      background: rgba(59, 10, 20, 0.36);
+      border: 1px solid rgba(244, 237, 228, 0.14);
+    }
+
+    .builder-presets-title {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #d8b98a;
+      margin-bottom: 12px;
+    }
+
+    .builder-presets-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      perspective: 800px;
+    }
+
+    .builder-preset-tile {
+      --rx: 0deg;
+      --ry: 0deg;
+      --sc: 1;
+      background: rgba(244, 237, 228, 0.05);
+      border: 1px solid rgba(244, 237, 228, 0.16);
+      padding: 8px;
+      text-align: left;
+      color: var(--cream);
+      cursor: pointer;
+      touch-action: pan-y;
+      transform: perspective(750px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--sc));
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.25s ease;
+      animation: presetFloatIn 0.45s ease both;
+    }
+
+    .builder-preset-tile.tilting {
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .builder-preset-tile:hover {
+      border-color: rgba(216, 185, 138, 0.55);
+      background: rgba(244, 237, 228, 0.09);
+    }
+
+    .builder-preset-img {
+      width: 100%;
+      height: 92px;
+      object-fit: cover;
+      display: block;
+      border-radius: 2px;
+    }
+
+    .builder-preset-name {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      line-height: 1.2;
+      margin-top: 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .builder-preset-shop {
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      color: #d8b98a;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .builder-preset-price {
+      font-size: 11.5px;
+      font-weight: 500;
+      margin-top: 3px;
+    }
+
+    @media (max-width: 980px) {
+      .builder-presets-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .builder-presets-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .builder-preset-img {
+        height: 84px;
+      }
+    }
+
     .stem-chip {
       display: inline-flex;
       align-items: center;
@@ -1140,6 +1247,53 @@
         <button class="step-tab" onclick="showStep(2)" data-i18n="step2_tab">2. Stems & Canvas</button>
         <button class="step-tab" onclick="showStep(3)" data-i18n="step3_tab">3. QR Greeting</button>
         <button class="step-tab" onclick="showStep(4)" data-i18n="step4_tab">4. Order & Summary</button>
+      </div>
+
+      <div class="builder-presets-wrap" id="builder-ready-bouquets">
+        <div class="builder-presets-title">Ready Bouquets • Touch &amp; Tilt</div>
+        <div class="builder-presets-strip">
+          <div class="builder-preset-tile" onclick="selectPresetByKey('quiet_ceremony', 46000, '3_2.jpg')">
+            <img class="builder-preset-img" src="bouquet-1.jpg" alt="Atelier Calla & Peony" loading="lazy" />
+            <div class="builder-preset-name">Atelier Calla &amp; Peony</div>
+            <div class="builder-preset-shop">phunj Atelier • Yerevan</div>
+            <div class="builder-preset-price">46,000 AMD</div>
+          </div>
+
+          <div class="builder-preset-tile" onclick="selectPresetByKey('crimson_line', 52000, '7.jpg')">
+            <img class="builder-preset-img" src="bouquet-2.jpg" alt="Babi Crimson Hydrangea" loading="lazy" />
+            <div class="builder-preset-name">Babi Crimson Hydrangea</div>
+            <div class="builder-preset-shop">BABI Flowers • Kentron</div>
+            <div class="builder-preset-price">52,000 AMD</div>
+          </div>
+
+          <div class="builder-preset-tile" onclick="selectPresetByKey('velvet_whisper', 58000, '9.jpg')">
+            <img class="builder-preset-img" src="bouquet-3.jpg" alt="Tvoy Buket Anthurium" loading="lazy" />
+            <div class="builder-preset-name">Tvoy Buket Anthurium</div>
+            <div class="builder-preset-shop">TVOY BUKET • Yerevan</div>
+            <div class="builder-preset-price">58,000 AMD</div>
+          </div>
+
+          <div class="builder-preset-tile" onclick="selectPresetByKey('quiet_ceremony', 44000, '3_2.jpg')">
+            <img class="builder-preset-img" src="bouquet-4.jpg" alt="Blush Mum & Carnation" loading="lazy" />
+            <div class="builder-preset-name">Blush Mum &amp; Carnation</div>
+            <div class="builder-preset-shop">phunj Atelier • Cascade</div>
+            <div class="builder-preset-price">44,000 AMD</div>
+          </div>
+
+          <div class="builder-preset-tile" onclick="selectPresetByKey('crimson_line', 49000, '7.jpg')">
+            <img class="builder-preset-img" src="bouquet-5.jpg" alt="Velvet Rose Ribbon Edit" loading="lazy" />
+            <div class="builder-preset-name">Velvet Rose Ribbon Edit</div>
+            <div class="builder-preset-shop">BABI Flowers • Yerevan</div>
+            <div class="builder-preset-price">49,000 AMD</div>
+          </div>
+
+          <div class="builder-preset-tile" onclick="selectPresetByKey('velvet_whisper', 61000, '9.jpg')">
+            <img class="builder-preset-img" src="bouquet-6.jpg" alt="Burgundy Berry Sculpt" loading="lazy" />
+            <div class="builder-preset-name">Burgundy Berry Sculpt</div>
+            <div class="builder-preset-shop">TVOY BUKET • Kentron</div>
+            <div class="builder-preset-price">61,000 AMD</div>
+          </div>
+        </div>
       </div>
 
       <div class="builder-grid">
@@ -3125,6 +3279,37 @@ async function handlePartnerLogin(e) {
     }
 
     initCatalog();
+    (function initPresetTilt() {
+      const tiles = document.querySelectorAll('.builder-preset-tile');
+      tiles.forEach((tile) => {
+        const applyTilt = (clientX, clientY) => {
+          const rect = tile.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const nx = (clientX - rect.left) / rect.width - 0.5;
+          const ny = (clientY - rect.top) / rect.height - 0.5;
+          const rotY = (nx * 22).toFixed(2);
+          const rotX = (-ny * 20).toFixed(2);
+          tile.classList.add('tilting');
+          tile.style.setProperty('--rx', `${rotX}deg`);
+          tile.style.setProperty('--ry', `${rotY}deg`);
+          tile.style.setProperty('--sc', '1.035');
+        };
+
+        const resetTilt = () => {
+          tile.classList.remove('tilting');
+          tile.style.setProperty('--rx', '0deg');
+          tile.style.setProperty('--ry', '0deg');
+          tile.style.setProperty('--sc', '1');
+        };
+
+        tile.addEventListener('pointermove', (e) => {
+          applyTilt(e.clientX, e.clientY);
+        });
+        tile.addEventListener('pointerleave', resetTilt);
+        tile.addEventListener('pointercancel', resetTilt);
+        tile.addEventListener('pointerup', resetTilt);
+      });
+    })();
   </script>
   
 
