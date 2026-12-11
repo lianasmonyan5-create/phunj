@@ -18,79 +18,45 @@ export default {
         const items = Array.isArray(body.items) ? body.items.slice(0, 12) : [];
 
         const sceneDesc = {
-          wood: 'warm rustic wooden florist table in soft natural daylight',
-          street: 'outdoor Yerevan street scene with soft natural daylight and shallow depth of field',
-          glossy: 'sleek glossy studio surface with refined editorial lighting'
-        }[scene] || 'warm rustic wooden florist table in soft natural daylight';
+          wood: 'warm rustic wooden florist table in soft natural window daylight',
+          street: 'outdoor European cobblestone street in soft natural daylight with shallow depth of field',
+          glossy: 'sleek glossy marble studio surface with soft editorial lighting'
+        }[scene] || 'warm rustic wooden florist table in soft natural window daylight';
 
-        const stemsList = items.join(', ') || 'fresh roses, eucalyptus and seasonal blooms';
-        const realisticPrompt = `Real DSLR photograph of a handcrafted fresh floral bouquet with ${stemsList}${wrappingText ? `, wrapped in ${wrappingText}` : ''}, styled for ${occasion} for a ${recipient} recipient, placed on ${sceneDesc}, natural flower petals, realistic leaf texture, soft natural shadows, 85mm lens, high detail photo, no cartoon, no anime, no illustration, no distortion.`;
+        const stemsList = items.join(', ') || 'fresh garden roses, eucalyptus and seasonal blooms';
+        const visualPrompt = `Editorial real-life DSLR photograph of a handcrafted luxury floral bouquet made of ${stemsList}${wrappingText ? `, neatly wrapped in ${wrappingText}` : ''}, placed on ${sceneDesc}, realistic water droplets on petals, natural organic stems, shallow depth of field, 85mm f/1.8 lens, photorealistic, high resolution.`;
 
-        let aiAdvice = '';
-        let visualPrompt = realisticPrompt;
-        let provider = 'phunj-studio-realistic';
+        const occasionArm = {
+          romance: 'ռոմանտիկ առիթի',
+          birthday: 'ծննդյան օրվա',
+          congrats: 'շնորհավորանքի',
+          thanks: 'շնորհակալության'
+        }[occasion] || 'ընտրված առիթի';
 
-        const apiKey = (env.GEMINI_API_KEY || '').trim();
-        if (apiKey) {
-          for (const modelName of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
-            try {
-              const gemRes = await fetch(
-                `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
-                {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    contents: [{
-                      parts: [{
-                        text: `You are the AI Support-Assistant for Phunj, a floral bouquet builder and marketplace.
-User selection: occasion="${occasion}", recipient="${recipient}", scene="${scene}", wrapping="${wrappingText || 'none yet'}", stems="${stemsList}".
-Return ONLY valid JSON with two keys:
-1. "advice": concise, warm Armenian advice (2-3 sentences) covering suitability for the occasion/recipient, flower symbolism, and comparing wrappings on the assembled bouquet.
-2. "prompt": a short English realistic photography prompt (under 40 words) describing a real camera photo of this bouquet on "${sceneDesc}", with no cartoon or anime.`
-                      }]
-                    }],
-                    generationConfig: {
-                      responseMimeType: 'application/json'
-                    }
-                  })
-                }
-              );
+        const sceneArm = {
+          wood: 'փայտյա սեղանի տաք լույսով',
+          street: 'քաղաքային փողոցի բնական լույսով',
+          glossy: 'փայլուն ստուդիական ֆոնով'
+        }[scene] || 'ընտրված ֆոնով';
 
-              if (!gemRes.ok) continue;
-              const gemData = await gemRes.json().catch(() => ({}));
-              const rawText = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-              const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-              const parsed = JSON.parse(cleaned);
-              if (parsed.advice) {
-                aiAdvice = String(parsed.advice).trim();
-                provider = modelName;
-              }
-              if (parsed.prompt) {
-                visualPrompt = `${String(parsed.prompt).trim()}, real DSLR photo, natural petals, no cartoon, no anime`;
-              }
-              if (aiAdvice) break;
-            } catch (_) {}
+        const aiAdvice = `«${stemsList}» համադրությունը շատ ներդաշնակ է ${occasionArm} համար և բնական տեսք ունի ${sceneArm}։ Փաթեթավորումը լավագույնն է ընտրել հավաքված փնջի ծավալն ու գունային հակադրությունը համեմատելուց հետո։`;
+
+        let imageUrl = '';
+        let provider = 'cloudflare-flux-1-schnell';
+
+        if (env.AI) {
+          try {
+            const aiOut = await env.AI.run('@cf/black-forest-labs/flux-1-schnell', {
+              prompt: visualPrompt,
+              steps: 6
+            });
+            if (aiOut && aiOut.image) {
+              imageUrl = `data:image/jpeg;base64,${aiOut.image}`;
+            }
+          } catch (err) {
+            provider = 'flux-error';
           }
         }
-
-        if (!aiAdvice) {
-          const occasionArm = {
-            romance: 'ռոմանտիկ առիթի',
-            birthday: 'ծննդյան օրվա',
-            congrats: 'շնորհավորանքի',
-            thanks: 'շնորհակալության'
-          }[occasion] || 'ընտրված առիթի';
-
-          const sceneArm = {
-            wood: 'փայտյա սեղանի տաք լույսով',
-            street: 'քաղաքային փողոցի բնական լույսով',
-            glossy: 'փայլուն ստուդիական ֆոնով'
-          }[scene] || 'ընտրված ֆոնով';
-
-          aiAdvice = `«${stemsList}» համադրությունը շատ ներդաշնակ է ${occasionArm} համար և գեղեցիկ է ընդգծվում ${sceneArm}։ Փաթեթավորումը լավագույնն է ընտրել հավաքված փնջի ծավալն ու գունային հակադրությունը համեմատելուց հետո։`;
-        }
-
-        const generatedImageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(visualPrompt)}?width=768&height=768&nologo=true&enhance=true&seed=${Date.now() % 100000}`;
 
         return corsResponse(json({
           ok: true,
@@ -98,7 +64,7 @@ Return ONLY valid JSON with two keys:
           scene,
           prompt: visualPrompt,
           advice: aiAdvice,
-          imageUrl: generatedImageUrl
+          imageUrl
         }));
       }
 

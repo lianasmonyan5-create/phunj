@@ -10,3 +10,6 @@ database_id = "00c947cb-60bf-490d-a4c1-37b438d42c34"
 [[r2_buckets]]
 binding = "MEDIA"
 bucket_name = "phunj-media"
+
+[ai]
+binding = "AI"
