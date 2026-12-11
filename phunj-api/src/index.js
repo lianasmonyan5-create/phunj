@@ -23,17 +23,16 @@ export default {
           glossy: 'sleek glossy studio surface with refined editorial lighting'
         }[scene] || 'warm rustic wooden florist table in soft natural daylight';
 
-        const stemsList = items.join(', ') || 'roses, eucalyptus and seasonal blooms';
-        const basePrompt = `Handcrafted floral bouquet featuring ${stemsList}${wrappingText ? `, wrapped in ${wrappingText}` : ''}, styled for ${occasion} for a ${recipient} recipient, photographed on ${sceneDesc}, realistic scale, natural shadows, 85mm lens, photorealistic.`;
+        const stemsList = items.join(', ') || 'fresh roses, eucalyptus and seasonal blooms';
+        const realisticPrompt = `Real DSLR photograph of a handcrafted fresh floral bouquet with ${stemsList}${wrappingText ? `, wrapped in ${wrappingText}` : ''}, styled for ${occasion} for a ${recipient} recipient, placed on ${sceneDesc}, natural flower petals, realistic leaf texture, soft natural shadows, 85mm lens, high detail photo, no cartoon, no anime, no illustration, no distortion.`;
 
         let aiAdvice = '';
-        let visualPrompt = basePrompt;
-        let provider = 'built-in-assistant';
+        let visualPrompt = realisticPrompt;
+        let provider = 'phunj-studio-realistic';
 
         const apiKey = (env.GEMINI_API_KEY || '').trim();
         if (apiKey) {
-          const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-          for (const modelName of models) {
+          for (const modelName of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
             try {
               const gemRes = await fetch(
                 `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -43,11 +42,11 @@ export default {
                   body: JSON.stringify({
                     contents: [{
                       parts: [{
-                        text: `You are the AI Support-Assistant for Phunj, a 3D floral bouquet builder and marketplace.
+                        text: `You are the AI Support-Assistant for Phunj, a floral bouquet builder and marketplace.
 User selection: occasion="${occasion}", recipient="${recipient}", scene="${scene}", wrapping="${wrappingText || 'none yet'}", stems="${stemsList}".
 Return ONLY valid JSON with two keys:
 1. "advice": concise, warm Armenian advice (2-3 sentences) covering suitability for the occasion/recipient, flower symbolism, and comparing wrappings on the assembled bouquet.
-2. "prompt": an English photorealistic photography prompt (under 45 words) describing this exact bouquet on "${sceneDesc}".`
+2. "prompt": a short English realistic photography prompt (under 40 words) describing a real camera photo of this bouquet on "${sceneDesc}", with no cartoon or anime.`
                       }]
                     }],
                     generationConfig: {
@@ -58,7 +57,6 @@ Return ONLY valid JSON with two keys:
               );
 
               if (!gemRes.ok) continue;
-
               const gemData = await gemRes.json().catch(() => ({}));
               const rawText = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
               const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
@@ -68,7 +66,7 @@ Return ONLY valid JSON with two keys:
                 provider = modelName;
               }
               if (parsed.prompt) {
-                visualPrompt = String(parsed.prompt).trim();
+                visualPrompt = `${String(parsed.prompt).trim()}, real DSLR photo, natural petals, no cartoon, no anime`;
               }
               if (aiAdvice) break;
             } catch (_) {}
@@ -76,10 +74,23 @@ Return ONLY valid JSON with two keys:
         }
 
         if (!aiAdvice) {
-          aiAdvice = `Ընտրված «${scene}» ֆոնի և «${occasion}» առիթի համար լավագույնն է համադրել ծաղիկների ծավալն ու երանգները և համեմատել տարբեր փաթեթավորումները հենց հավաքված փնջի վրա։`;
+          const occasionArm = {
+            romance: 'ռոմանտիկ առիթի',
+            birthday: 'ծննդյան օրվա',
+            congrats: 'շնորհավորանքի',
+            thanks: 'շնորհակալության'
+          }[occasion] || 'ընտրված առիթի';
+
+          const sceneArm = {
+            wood: 'փայտյա սեղանի տաք լույսով',
+            street: 'քաղաքային փողոցի բնական լույսով',
+            glossy: 'փայլուն ստուդիական ֆոնով'
+          }[scene] || 'ընտրված ֆոնով';
+
+          aiAdvice = `«${stemsList}» համադրությունը շատ ներդաշնակ է ${occasionArm} համար և գեղեցիկ է ընդգծվում ${sceneArm}։ Փաթեթավորումը լավագույնն է ընտրել հավաքված փնջի ծավալն ու գունային հակադրությունը համեմատելուց հետո։`;
         }
 
-        const generatedImageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(visualPrompt)}?width=768&height=768&nologo=true&seed=${Date.now() % 100000}`;
+        const generatedImageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(visualPrompt)}?width=768&height=768&nologo=true&enhance=true&seed=${Date.now() % 100000}`;
 
         return corsResponse(json({
           ok: true,
