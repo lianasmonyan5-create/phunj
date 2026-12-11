@@ -2228,6 +2228,7 @@ async function handlePartnerLogin(e) {
 
     let currentWrap = WRAP_STYLES[0];
     let stems = [];
+    let pendingSpringUid = null;
     let uidCounter = 1;
     let dragState = null;
 
@@ -2407,6 +2408,7 @@ async function handlePartnerLogin(e) {
     function addStemByIndex(idx) {
       const base = STEM_ITEMS[idx];
       const newStem = makeStemInstance(base);
+      pendingSpringUid = newStem.uid;
 
       if (stems.length === 0) {
         stems.push(newStem);
@@ -2736,6 +2738,9 @@ async function handlePartnerLogin(e) {
     let prevRenderedUids = new Set();
 
     function renderVisualBouquet(recentlyAddedUid = null) {
+      const targetUid = recentlyAddedUid ?? pendingSpringUid;
+      pendingSpringUid = null;
+
       const stage = document.getElementById("bouquet-stage");
       const wrapLayers = getWrapSvgs(currentWrap.id);
 
@@ -2748,9 +2753,7 @@ async function handlePartnerLogin(e) {
         const src = cutoutCache[s.key] || s.candidates[0];
 
         const uidStr = String(s.uid);
-        const isNew =
-          (recentlyAddedUid && uidStr === String(recentlyAddedUid)) ||
-          (!prevRenderedUids.has(uidStr) && prevRenderedUids.size > 0);
+        const isNew = Boolean(targetUid && uidStr === String(targetUid));
 
         const depthFactor = Math.max(-1, Math.min(1, ((t.z || 10) - 10) / 14));
         const blurPx = Math.round(11 + depthFactor * 5);
