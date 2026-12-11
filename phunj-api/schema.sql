@@ -27,3 +27,20 @@ CREATE TABLE IF NOT EXISTS store_items (
   created_at TEXT NOT NULL,
   FOREIGN KEY (store_id) REFERENCES stores(id)
 );
+
+CREATE TABLE IF NOT EXISTS orders (
+  id TEXT PRIMARY KEY,
+  store_id TEXT NOT NULL,
+  customer_name TEXT NOT NULL,
+  customer_phone TEXT NOT NULL,
+  delivery_type TEXT DEFAULT 'delivery',
+  address TEXT DEFAULT '',
+  delivery_time TEXT DEFAULT '',
+  card_message TEXT DEFAULT '',
+  bouquet_summary TEXT DEFAULT '',
+  total_amount INTEGER NOT NULL DEFAULT 0,
+  commission_rate REAL NOT NULL DEFAULT 0.10,
+  status TEXT NOT NULL DEFAULT 'new',
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (store_id) REFERENCES stores(id)
+);

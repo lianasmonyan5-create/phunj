@@ -73,6 +73,27 @@ export default {
         }
       }
 
+      if (pathname === '/api/partner/orders') {
+        const auth = await requireActivePartner(request, env);
+        if (request.method === 'GET') {
+          const rows = await env.DB.prepare('SELECT * FROM orders WHERE store_id = ? ORDER BY created_at DESC').bind(auth.store.id).all();
+          const orders = (rows.results || []).map(formatOrder);
+          const valid = orders.filter(o => o.status !== 'cancelled');
+          const totalSales = valid.reduce((a, b) => a + b.totalAmount, 0);
+          const commissionAmount = valid.reduce((a, b) => a + Math.round(b.totalAmount * b.commissionRate), 0);
+          return corsResponse(json({ orders, summary: { totalOrders: valid.length, totalSales, commissionAmount, netPayout: totalSales - commissionAmount } }));
+        }
+      }
+      if (pathname.startsWith('/api/partner/orders/')) {
+        const auth = await requireActivePartner(request, env);
+        const orderId = decodeURIComponent(pathname.replace('/api/partner/orders/', ''));
+        if (request.method === 'PATCH') {
+          const body = await request.json();
+          const allowed = ['new', 'accepted', 'ready', 'delivered', 'cancelled'];
+          await env.DB.prepare('UPDATE orders SET status = ? WHERE id = ? AND store_id = ?').bind(body.status, orderId, auth.store.id).run();
+          return corsResponse(json({ ok: true, status: body.status }));
+        }
+      }
       if (pathname.startsWith('/api/admin/')) {
         if (!isAdmin(request, env)) {
           return corsResponse(json({ error: 'Unauthorized admin' }, 401));
@@ -433,4 +454,8 @@ function corsResponse(response) {
     statusText: response.statusText,
     headers
   });
+}
+
+function formatOrder(o) {
+  return { id: o.id, storeId: o.store_id, customerName: o.customer_name, customerPhone: o.customer_phone, deliveryType: o.delivery_type || 'delivery', address: o.address || '', deliveryTime: o.delivery_time || '', cardMessage: o.card_message || '', bouquetSummary: o.bouquet_summary || '', totalAmount: Number(o.total_amount || 0), commissionRate: Number(o.commission_rate ?? 0.10), status: o.status || 'new', createdAt: o.created_at };
 }
