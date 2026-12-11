@@ -20,12 +20,12 @@ export default {
 
         const sceneDesc = {
           wood: 'warm rustic wooden florist table in soft natural window daylight',
-          street: 'outdoor European street scene in soft natural daylight with shallow depth of field',
+          street: 'outdoor European cobblestone street in soft natural daylight with shallow depth of field',
           glossy: 'sleek glossy studio surface with refined natural editorial lighting'
         }[scene] || 'warm rustic wooden florist table in soft natural window daylight';
 
-        const stemsList = items.join(', ') || 'exact flowers in the reference image';
-        const visualPrompt = `Real DSLR photograph of this exact floral bouquet (${stemsList})${wrappingText ? `, wrapped in ${wrappingText}` : ''}, keeping the exact flower types, quantities, and arrangement from the reference image, placed on ${sceneDesc}, realistic petals, natural lighting, crisp depth of field, 85mm lens, photorealistic, not a cutout.`;
+        const stemsList = items.join(', ') || 'exact flowers shown in the input bouquet image';
+        const visualPrompt = `Transform this exact floral bouquet (${stemsList})${wrappingText ? `, wrapped in ${wrappingText}` : ''} into a real DSLR photograph placed on ${sceneDesc}. Keep the exact flower types, stem counts, colors, and arrangement from the input image without adding random extra flowers. Natural flower petals, authentic foliage texture, realistic shadows, 85mm lens, photorealistic.`;
 
         const occasionArm = {
           romance: 'ռոմանտիկ առիթի',
@@ -40,35 +40,49 @@ export default {
           glossy: 'փայլուն ֆոնով'
         }[scene] || 'ընտրված ֆոնով';
 
-        const aiAdvice = `Ընտրված բաղադրիչները (${stemsList}) ներդաշնակ են ${occasionArm} համար՝ ${sceneArm}։ Առավել ռեալիստիկ տեսքի համար օգտագործվում է բարձրակարգ Image-to-Image մոդել (FAL_KEY) հավաքված փնջի նկարի հիման վրա։`;
+        const aiAdvice = `Հավաքված «${stemsList}» փունջը պահպանված է իր բաղադրիչներով՝ ${occasionArm} և ${sceneArm}։ Ռեալիստիկ ֆոտո-ռենդերի համար օգտագործվում է OpenAI gpt-image-1՝ հավաքված փնջի նկարի հիման վրա։`;
 
         let imageUrl = sourceImage;
-        let provider = sourceImage ? 'source-bouquet-awaiting-img2img-key' : 'missing-source-image';
+        let provider = sourceImage ? 'source-bouquet-awaiting-openai-key' : 'missing-source-image';
 
-        const falKey = (env.FAL_KEY || '').trim();
-        if (falKey && sourceImage) {
+        const openaiKey = (env.OPENAI_API_KEY || '').trim();
+        if (openaiKey && sourceImage && sourceImage.startsWith('data:image/')) {
           try {
-            const falRes = await fetch('https://fal.run/fal-ai/flux/dev/image-to-image', {
+            const commaIdx = sourceImage.indexOf(',');
+            const mimeMatch = sourceImage.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
+            const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+            const b64 = commaIdx !== -1 ? sourceImage.slice(commaIdx + 1) : '';
+            const binStr = atob(b64);
+            const bytes = new Uint8Array(binStr.length);
+            for (let i = 0; i < binStr.length; i++) {
+              bytes[i] = binStr.charCodeAt(i);
+            }
+
+            const ext = mimeType.includes('png') ? 'png' : 'jpg';
+            const form = new FormData();
+            form.append('model', 'gpt-image-1');
+            form.append('image', new Blob([bytes], { type: mimeType }), `bouquet.${ext}`);
+            form.append('prompt', visualPrompt);
+            form.append('size', '1024x1024');
+            form.append('quality', 'medium');
+
+            const oaiRes = await fetch('https://api.openai.com/v1/images/edits', {
               method: 'POST',
               headers: {
-                'Authorization': `Key ${falKey}`,
-                'Content-Type': 'application/json'
+                'Authorization': `Bearer ${openaiKey}`
               },
-              body: JSON.stringify({
-                image_url: sourceImage,
-                prompt: visualPrompt,
-                strength: 0.65,
-                num_inference_steps: 28,
-                guidance_scale: 3.5,
-                enable_safety_checker: true
-              })
+              body: form
             });
-            if (falRes.ok) {
-              const falData = await falRes.json().catch(() => ({}));
-              const outUrl = falData?.images?.[0]?.url || '';
-              if (outUrl) {
-                imageUrl = outUrl;
-                provider = 'fal-flux-img2img';
+
+            if (oaiRes.ok) {
+              const oaiData = await oaiRes.json().catch(() => ({}));
+              const firstItem = oaiData?.data?.[0] || {};
+              if (firstItem.b64_json) {
+                imageUrl = `data:image/png;base64,${firstItem.b64_json}`;
+                provider = 'openai-gpt-image-1';
+              } else if (firstItem.url) {
+                imageUrl = firstItem.url;
+                provider = 'openai-gpt-image-1';
               }
             }
           } catch (_) {}
