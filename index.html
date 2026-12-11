@@ -1466,6 +1466,7 @@
               </select>
 
               <button type="button" class="ghost-btn" onclick="runSupportAssistant()">Թարմացնել AI խորհուրդը</button>
+              <button type="button" class="action-btn" id="ai-gen-btn" onclick="generateAiPreview()" style="padding: 9px 14px; font-size: 12px;">Գեներացնել AI Preview</button>
             </div>
 
             <div class="ai-scene-preview scene-wood" id="ai-scene-box">
@@ -3754,6 +3755,56 @@ async function handlePartnerLogin(e) {
           .slice(0, 4)
           .map((m) => `<span class="ai-symbol-chip">${m}</span>`)
           .join("");
+      }
+    }
+
+
+    async function generateAiPreview() {
+      const btn = document.getElementById("ai-gen-btn");
+      const out = document.getElementById("ai-advice-output");
+      const occ = (document.getElementById("ai-occasion") || {}).value || "romance";
+      const rec = (document.getElementById("ai-recipient") || {}).value || "young";
+      const items = Array.from(document.querySelectorAll("#selected-chips .chip, #selected-chips span"))
+        .map((el) => (el.textContent || "").trim())
+        .filter(Boolean);
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Մշակվում է...";
+      }
+      if (out) {
+        out.textContent = "AI Support-Assistant-ը վերլուծում է փունջը և ընտրված միջավայրը...";
+      }
+
+      try {
+        const baseUrl = (typeof PHUNJ_API === "string" && PHUNJ_API) ? PHUNJ_API : "https://phunj-api.lianasmonyan5-1f8.workers.dev";
+        const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/ai-preview`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            occasion: occ,
+            recipient: rec,
+            scene: currentAiScene,
+            items
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.advice) {
+          if (out) {
+            out.textContent = data.prompt
+              ? `${data.advice} (Scene prompt: ${data.prompt})`
+              : data.advice;
+          }
+        } else {
+          runSupportAssistant();
+        }
+      } catch (_) {
+        runSupportAssistant();
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Գեներացնել AI Preview";
+        }
       }
     }
 

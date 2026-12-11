@@ -8,6 +8,67 @@ export default {
     }
 
     try {
+
+      if (request.method === 'POST' && pathname === '/api/ai-preview') {
+        const body = await request.json().catch(() => ({}));
+        const occasion = String(body.occasion || 'romance');
+        const recipient = String(body.recipient || 'young');
+        const scene = String(body.scene || 'wood');
+        const items = Array.isArray(body.items) ? body.items.slice(0, 12) : [];
+
+        const sceneDesc = {
+          wood: 'warm wooden florist table in natural daylight',
+          street: 'outdoor Yerevan street scene with natural soft daylight and architectural background',
+          glossy: 'sleek glossy studio surface with crisp editorial highlights'
+        }[scene] || 'warm wooden florist table in natural daylight';
+
+        const promptText = `Handcrafted floral bouquet (${items.join(', ') || 'roses and eucalyptus'}) styled for ${occasion} for a ${recipient} recipient, photographed on a ${sceneDesc}, realistic proportions, natural depth of field.`;
+
+        let aiAdvice = '';
+        let imageUrl = '';
+        let provider = 'built-in-assistant';
+
+        if (env.GEMINI_API_KEY) {
+          try {
+            const gemRes = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{
+                    parts: [{
+                      text: `You are Phunj floral Support-Assistant. Respond concisely in Armenian (2-3 sentences): give tailored bouquet styling & symbolism advice for occasion="${occasion}", recipient="${recipient}", scene="${scene}", stems="${items.join(', ') || 'classic stems'}".`
+                    }]
+                  }]
+                })
+              }
+            );
+            if (gemRes.ok) {
+              const gemData = await gemRes.json().catch(() => ({}));
+              const txt = gemData?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (txt) {
+                aiAdvice = txt.trim();
+                provider = 'gemini';
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (!aiAdvice) {
+          aiAdvice = `Ընտրված «${scene}» ֆոնի և «${occasion}» առիթի համար խորհուրդ է տրվում պահել հստակ գունային ռիթմ և համեմատել տարբեր փաթեթավորումները հենց հավաքված փնջի վրա։`;
+        }
+
+        return corsResponse(json({
+          ok: true,
+          provider,
+          scene,
+          prompt: promptText,
+          advice: aiAdvice,
+          imageUrl
+        }));
+      }
+
       if (request.method === 'GET' && pathname.startsWith('/api/media/')) {
         const key = decodeURIComponent(pathname.replace('/api/media/', ''));
         const obj = await env.MEDIA.get(key);
