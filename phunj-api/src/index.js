@@ -14,18 +14,20 @@ export default {
         const occasion = String(body.occasion || 'romance');
         const recipient = String(body.recipient || 'young');
         const scene = String(body.scene || 'wood');
+        const wrappingText = String(body.wrapping || '').replace(/^WRAPPING:\s*/i, '').trim();
         const items = Array.isArray(body.items) ? body.items.slice(0, 12) : [];
 
         const sceneDesc = {
-          wood: 'warm wooden florist table in natural daylight',
-          street: 'outdoor Yerevan street scene with natural soft daylight and architectural background',
-          glossy: 'sleek glossy studio surface with crisp editorial highlights'
-        }[scene] || 'warm wooden florist table in natural daylight';
+          wood: 'warm rustic wooden florist table in soft natural daylight',
+          street: 'outdoor Yerevan street scene with soft natural daylight and shallow depth of field',
+          glossy: 'sleek glossy studio surface with refined editorial lighting'
+        }[scene] || 'warm rustic wooden florist table in soft natural daylight';
 
-        const promptText = `Handcrafted floral bouquet (${items.join(', ') || 'roses and eucalyptus'}) styled for ${occasion} for a ${recipient} recipient, photographed on a ${sceneDesc}, realistic proportions, natural depth of field.`;
+        const stemsList = items.join(', ') || 'roses, eucalyptus and seasonal blooms';
+        const basePrompt = `Handcrafted floral bouquet featuring ${stemsList}${wrappingText ? `, wrapped in ${wrappingText}` : ''}, styled for ${occasion} for a ${recipient} recipient, photographed on ${sceneDesc}, realistic scale, natural shadows, 85mm lens, photorealistic.`;
 
         let aiAdvice = '';
-        let imageUrl = '';
+        let visualPrompt = basePrompt;
         let provider = 'built-in-assistant';
 
         if (env.GEMINI_API_KEY) {
@@ -38,36 +40,47 @@ export default {
                 body: JSON.stringify({
                   contents: [{
                     parts: [{
-                      text: `You are Phunj floral Support-Assistant. Respond concisely in Armenian (2-3 sentences): give tailored bouquet styling & symbolism advice for occasion="${occasion}", recipient="${recipient}", scene="${scene}", stems="${items.join(', ') || 'classic stems'}".`
+                      text: `You are the AI Support-Assistant for Phunj, a 3D floral bouquet builder and marketplace.
+User selection: occasion="${occasion}", recipient="${recipient}", scene="${scene}", wrapping="${wrappingText || 'none yet'}", stems="${stemsList}".
+Return ONLY valid JSON with two keys:
+1. "advice": concise, warm Armenian advice (2-3 sentences) covering suitability for the occasion/recipient, flower symbolism, and comparing wrappings on the assembled bouquet.
+2. "prompt": an English photorealistic photography prompt (under 45 words) describing this exact bouquet on "${sceneDesc}".`
                     }]
-                  }]
+                  }],
+                  generationConfig: {
+                    responseMimeType: 'application/json'
+                  }
                 })
               }
             );
+
             if (gemRes.ok) {
               const gemData = await gemRes.json().catch(() => ({}));
-              const txt = gemData?.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (txt) {
-                aiAdvice = txt.trim();
-                provider = 'gemini';
+              const rawText = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+              const parsed = JSON.parse(cleaned);
+              if (parsed.advice) {
+                aiAdvice = String(parsed.advice).trim();
+                provider = 'gemini-2.5-flash';
+              }
+              if (parsed.prompt) {
+                visualPrompt = String(parsed.prompt).trim();
               }
             }
           } catch (_) {}
         }
 
         if (!aiAdvice) {
-          aiAdvice = `Ընտրված «${scene}» ֆոնի և «${occasion}» առիթի համար խորհուրդ է տրվում պահել հստակ գունային ռիթմ և համեմատել տարբեր փաթեթավորումները հենց հավաքված փնջի վրա։`;
+          aiAdvice = `Ընտրված «${scene}» ֆոնի և «${occasion}» առիթի համար լավագույնն է համադրել ծաղիկների ծավալն ու երանգները և համեմատել տարբեր փաթեթավորումները հենց հավաքված փնջի վրա։`;
         }
 
-        const wrappingText = String(body.wrapping || '').replace(/^WRAPPING:\s*/i, '').trim();
-        const fullVisualPrompt = `${promptText}${wrappingText ? ` Wrapped in ${wrappingText}.` : ''} Luxury florist editorial photography, 8k, photorealistic.`;
-        const generatedImageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(fullVisualPrompt)}?width=768&height=768&nologo=true&seed=${Date.now() % 100000}`;
+        const generatedImageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(visualPrompt)}?width=768&height=768&nologo=true&seed=${Date.now() % 100000}`;
 
         return corsResponse(json({
           ok: true,
           provider,
           scene,
-          prompt: fullVisualPrompt,
+          prompt: visualPrompt,
           advice: aiAdvice,
           imageUrl: generatedImageUrl
         }));
