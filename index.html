@@ -32,6 +32,10 @@
       -webkit-text-size-adjust: 100%;
     }
 
+    html, body {
+      overflow-x: clip;
+    }
+
     body {
       background-color: var(--burgundy-dark);
       color: var(--cream);
@@ -927,6 +931,43 @@
 
       .qr-box {
         margin: 0 auto;
+      }
+
+      .navbar {
+        gap: 8px;
+        padding: 12px 16px;
+      }
+
+      .nav-btn {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .lang-switch {
+        gap: 4px;
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .navbar {
+        padding: 10px 12px;
+      }
+
+      .brand-logo span {
+        font-size: 18px;
+      }
+
+      .nav-btn {
+        padding: 6px 10px;
+        font-size: 11.5px;
+      }
+
+      .lang-btn {
+        padding: 4px 5px;
       }
     }
   </style>
