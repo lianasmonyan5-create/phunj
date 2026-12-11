@@ -817,6 +817,15 @@
       font-size: 12px;
       cursor: pointer;
       letter-spacing: 0.04em;
+      transition: background-color 0.2s ease, transform 0.18s ease, opacity 0.2s ease;
+    }
+
+    .action-btn:hover {
+      opacity: 0.92;
+    }
+
+    .action-btn:active {
+      transform: scale(0.985);
     }
 
     .summary-box {
@@ -921,12 +930,27 @@
 
       .cards-grid,
       .builder-grid,
-      .steps-bar,
       .options-list,
       .qr-card-studio,
       .delivery-toggle-grid,
       .confirm-grid {
         grid-template-columns: 1fr;
+      }
+
+      .steps-bar {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+
+      .step-tab {
+        padding: 11px 12px;
+        font-size: 12px;
+      }
+
+      .action-btn {
+        min-height: 44px;
+        padding: 12px 18px;
       }
 
       .qr-box {
