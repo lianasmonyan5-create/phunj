@@ -16,15 +16,16 @@ export default {
         const scene = String(body.scene || 'wood');
         const wrappingText = String(body.wrapping || '').replace(/^WRAPPING:\s*/i, '').trim();
         const items = Array.isArray(body.items) ? body.items.slice(0, 12) : [];
+        const sourceImage = typeof body.sourceImage === 'string' ? body.sourceImage.trim() : '';
 
         const sceneDesc = {
           wood: 'warm rustic wooden florist table in soft natural window daylight',
-          street: 'outdoor European cobblestone street in soft natural daylight with shallow depth of field',
-          glossy: 'sleek glossy marble studio surface with soft editorial lighting'
+          street: 'outdoor European street scene in soft natural daylight with shallow depth of field',
+          glossy: 'sleek glossy studio surface with refined natural lighting'
         }[scene] || 'warm rustic wooden florist table in soft natural window daylight';
 
-        const stemsList = items.join(', ') || 'fresh garden roses, eucalyptus and seasonal blooms';
-        const visualPrompt = `Editorial real-life DSLR photograph of a handcrafted luxury floral bouquet made of ${stemsList}${wrappingText ? `, neatly wrapped in ${wrappingText}` : ''}, placed on ${sceneDesc}, realistic water droplets on petals, natural organic stems, shallow depth of field, 85mm f/1.8 lens, photorealistic, high resolution.`;
+        const stemsList = items.length ? items.join(', ') : 'exact flowers from the input image';
+        const visualPrompt = `Real photograph of this exact floral bouquet (${stemsList})${wrappingText ? ` with ${wrappingText}` : ''}, keeping the exact flower arrangement, colors, and count from the source photo, placed on ${sceneDesc}, realistic lighting and shadows, 85mm lens, photorealistic, no extra random flowers.`;
 
         const occasionArm = {
           romance: 'ռոմանտիկ առիթի',
@@ -34,27 +35,40 @@ export default {
         }[occasion] || 'ընտրված առիթի';
 
         const sceneArm = {
-          wood: 'փայտյա սեղանի տաք լույսով',
-          street: 'քաղաքային փողոցի բնական լույսով',
-          glossy: 'փայլուն ստուդիական ֆոնով'
+          wood: 'փայտյա սեղանի ֆոնով',
+          street: 'փողոցային ֆոնով',
+          glossy: 'փայլուն ֆոնով'
         }[scene] || 'ընտրված ֆոնով';
 
-        const aiAdvice = `«${stemsList}» համադրությունը շատ ներդաշնակ է ${occasionArm} համար և բնական տեսք ունի ${sceneArm}։ Փաթեթավորումը լավագույնն է ընտրել հավաքված փնջի ծավալն ու գունային հակադրությունը համեմատելուց հետո։`;
+        const stemsArm = items.length ? items.join(', ') : 'հավաքված բաղադրիչները';
+        const aiAdvice = `Հավաքված «${stemsArm}» փունջը պահպանված է իր բաղադրիչներով՝ ${occasionArm} և ${sceneArm}։ Փաթեթավորումը լավագույնն է համադրել հենց հավաքված փնջի ծավալի վրա։`;
 
-        let imageUrl = '';
-        let provider = 'cloudflare-flux-1-schnell';
+        let imageUrl = sourceImage || '';
+        let provider = sourceImage ? 'source-bouquet-exact' : 'no-source-image';
 
-        if (env.AI) {
+        const cleanB64 = sourceImage.startsWith('data:image/')
+          ? sourceImage.slice(sourceImage.indexOf(',') + 1)
+          : '';
+
+        if (env.AI && cleanB64) {
           try {
-            const aiOut = await env.AI.run('@cf/black-forest-labs/flux-1-schnell', {
+            const aiOut = await env.AI.run('@cf/runwayml/stable-diffusion-v1-5-img2img', {
               prompt: visualPrompt,
-              steps: 6
+              image_b64: cleanB64,
+              strength: 0.42,
+              guidance: 7.5,
+              num_steps: 20
             });
-            if (aiOut && aiOut.image) {
+            if (aiOut && typeof aiOut === 'string') {
+              imageUrl = `data:image/jpeg;base64,${aiOut}`;
+              provider = 'cf-img2img';
+            } else if (aiOut && aiOut.image) {
               imageUrl = `data:image/jpeg;base64,${aiOut.image}`;
+              provider = 'cf-img2img';
             }
-          } catch (err) {
-            provider = 'flux-error';
+          } catch (_) {
+            imageUrl = sourceImage;
+            provider = 'source-bouquet-exact';
           }
         }
 

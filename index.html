@@ -3862,7 +3862,41 @@ async function handlePartnerLogin(e) {
       if (summary) summary.scrollIntoView({ behavior: "smooth" });
     }
 
-    async function generateAiPreview() {
+    
+      async function captureCurrentBouquetDataUrl() {
+        const box = document.getElementById('canvas-box');
+        if (!box) return '';
+        const imgs = Array.from(box.querySelectorAll('img')).filter(img => img.src && getComputedStyle(img).display !== 'none' && getComputedStyle(img).visibility !== 'hidden');
+        if (!imgs.length) return '';
+        const w = 512, h = 512;
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#140c0f';
+        ctx.fillRect(0, 0, w, h);
+        for (const img of imgs) {
+          try {
+            if (!img.complete) await new Promise(res => { img.onload = res; img.onerror = res; setTimeout(res, 600); });
+            if (!img.naturalWidth || !img.naturalHeight) continue;
+            const rBox = box.getBoundingClientRect();
+            const rImg = img.getBoundingClientRect();
+            if (!rBox.width || !rBox.height || !rImg.width || !rImg.height) continue;
+            const dx = ((rImg.left - rBox.left) / rBox.width) * w;
+            const dy = ((rImg.top - rBox.top) / rBox.height) * h;
+            const dw = (rImg.width / rBox.width) * w;
+            const dh = (rImg.height / rBox.height) * h;
+            ctx.drawImage(img, dx, dy, dw, dh);
+          } catch (_) {}
+        }
+        try {
+          return c.toDataURL('image/jpeg', 0.82);
+        } catch (_) {
+          return imgs[0].src || '';
+        }
+      }
+
+async function generateAiPreview() {
       const btn = document.getElementById("ai-gen-btn");
       const out = document.getElementById("ai-advice-output");
       const occ = (document.getElementById("ai-occasion") || {}).value || "romance";
@@ -3889,6 +3923,7 @@ async function handlePartnerLogin(e) {
           headers: { "Content-Type": "application/json" },
           signal: controller.signal,
           body: JSON.stringify({
+          sourceImage: await captureCurrentBouquetDataUrl(),
             occasion: occ,
             recipient: rec,
             scene: currentAiScene,
