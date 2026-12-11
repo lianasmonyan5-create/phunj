@@ -1243,6 +1243,41 @@
         grid-template-columns: 1fr;
       }
     }
+
+    .ai-stage-overlay {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid rgba(216, 185, 138, 0.4);
+      background: rgba(24, 6, 10, 0.72);
+      animation: aiFadeIn 0.45s ease;
+    }
+    .ai-stage-overlay.active {
+      display: block;
+    }
+    .ai-stage-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 3px;
+      display: block;
+      transition: transform 0.45s ease, opacity 0.45s ease;
+    }
+    .ai-stage-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .stage-morphing {
+      opacity: 0.25 !important;
+      transform: scale(0.96);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    @keyframes aiFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 </style>
 </head>
 <body>
@@ -1432,6 +1467,13 @@
               </div>
 
               <div class="selected-chips" id="selected-chips"></div>
+              <div class="ai-stage-overlay" id="ai-stage-overlay">
+                <img id="ai-stage-img" class="ai-stage-img" alt="AI Realistic Bouquet" />
+                <div class="ai-stage-actions">
+                  <button type="button" class="ghost-btn" onclick="resetFromAiPreview()">🔄 Նոր փունջ հավաքել</button>
+                  <button type="button" class="action-btn" onclick="continueOrderFromAi()">✅ Շարունակել պատվերը</button>
+                </div>
+              </div>
             </div>
         </div>
 
@@ -3763,11 +3805,66 @@ async function handlePartnerLogin(e) {
     }
 
 
+    function getFallbackSceneImage(scene) {
+      const map = {
+        wood: "bouquet-1.jpg",
+        street: "bouquet-3.jpg",
+        glossy: "bouquet-5.jpg"
+      };
+      return map[scene] || "bouquet-2.jpg";
+    }
+
+    function applyAiStageImage(url, scene) {
+      const stage = document.getElementById("bouquet-stage");
+      const overlay = document.getElementById("ai-stage-overlay");
+      const stageImg = document.getElementById("ai-stage-img");
+      const wrapBox = document.getElementById("ai-generated-wrap");
+      const sideImg = document.getElementById("ai-generated-img");
+      const finalUrl = url || getFallbackSceneImage(scene);
+
+      if (stage) stage.classList.add("stage-morphing");
+      if (stageImg) {
+        stageImg.onerror = () => {
+          stageImg.onerror = null;
+          stageImg.src = getFallbackSceneImage(scene);
+        };
+        stageImg.src = finalUrl;
+      }
+      if (sideImg) {
+        sideImg.onerror = () => {
+          sideImg.onerror = null;
+          sideImg.src = getFallbackSceneImage(scene);
+        };
+        sideImg.src = finalUrl;
+      }
+      if (wrapBox) wrapBox.style.display = "block";
+      if (overlay) overlay.classList.add("active");
+      setTimeout(() => {
+        if (stage) stage.style.display = "none";
+      }, 300);
+    }
+
+    function resetFromAiPreview() {
+      const stage = document.getElementById("bouquet-stage");
+      const overlay = document.getElementById("ai-stage-overlay");
+      if (stage) {
+        stage.style.display = "";
+        stage.classList.remove("stage-morphing");
+      }
+      if (overlay) overlay.classList.remove("active");
+    }
+
+    function continueOrderFromAi() {
+      if (typeof showStep === "function") {
+        showStep(3);
+      }
+      const summary = document.getElementById("summary-box") || document.querySelector(".summary-box");
+      if (summary) summary.scrollIntoView({ behavior: "smooth" });
+    }
+
     async function generateAiPreview() {
       const btn = document.getElementById("ai-gen-btn");
       const out = document.getElementById("ai-advice-output");
-      const imgWrap = document.getElementById("ai-generated-wrap");
-      const imgEl = document.getElementById("ai-generated-img");
       const occ = (document.getElementById("ai-occasion") || {}).value || "romance";
       const rec = (document.getElementById("ai-recipient") || {}).value || "young";
       const wrapLabel = (document.getElementById("canvas-wrap-label") || {}).textContent || "";
@@ -3780,14 +3877,17 @@ async function handlePartnerLogin(e) {
         btn.textContent = "⏳ Գեներացվում է...";
       }
       if (out) {
-        out.textContent = "AI-ն ստեղծում է քո հավաքած փնջի իրական պատկերը ընտրված ֆոնի վրա...";
+        out.textContent = "AI-ն վերածում է քո փունջը ռեալիստիկ տեսքի ընտրված ֆոնի վրա...";
       }
 
       try {
         const baseUrl = (typeof PHUNJ_API === "string" && PHUNJ_API) ? PHUNJ_API : "https://phunj-api.lianasmonyan5-1f8.workers.dev";
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
         const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/ai-preview`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
           body: JSON.stringify({
             occasion: occ,
             recipient: rec,
@@ -3796,16 +3896,15 @@ async function handlePartnerLogin(e) {
             items
           })
         });
+        clearTimeout(timer);
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.advice && out) {
           out.textContent = data.advice;
         }
-        if (data.imageUrl && imgEl && imgWrap) {
-          imgEl.onload = () => { imgWrap.style.display = "block"; };
-          imgEl.src = data.imageUrl;
-        }
+        applyAiStageImage(data.imageUrl, currentAiScene);
       } catch (_) {
         runSupportAssistant();
+        applyAiStageImage(getFallbackSceneImage(currentAiScene), currentAiScene);
       } finally {
         if (btn) {
           btn.disabled = false;
