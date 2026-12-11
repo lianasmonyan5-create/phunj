@@ -581,6 +581,38 @@
       padding-top: 4px;
     }
 
+    .builder-left-stage {
+      position: sticky;
+      top: 84px;
+    }
+
+    .builder-left-stage .canvas-preview {
+      margin-top: 0;
+      padding: 22px;
+    }
+
+    .builder-left-stage .bouquet-3d-viewport {
+      width: min(490px, 100%);
+      height: 450px;
+    }
+
+    .preset-shop-label {
+      display: block;
+      font-size: 11.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #d8b98a;
+      margin-top: 4px;
+    }
+
+    .preset-price-tag {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--cream);
+      margin-top: 4px;
+    }
+
     .stem-chip {
       display: inline-flex;
       align-items: center;
@@ -1031,31 +1063,61 @@
     <button class="hero-hotspot" onclick="openBuilder()" aria-label="Build Your Bouquet"></button>
   </section>
 
-  <!-- MIDDLE 3 CARDS SHOWCASE -->
+  <!-- READY BOUQUET EXAMPLES WITH PRICE & SHOP -->
   <section class="curated-section" id="bouquets">
     <div class="cards-grid">
-      <div class="flora-card" onclick="selectPresetByKey('quiet_ceremony', 38000, '3_2.jpg')">
+      <div class="flora-card" onclick="selectPresetByKey('quiet_ceremony', 46000, '3_2.jpg')">
         <div class="flora-card-img-wrap">
-          <img src="3.jpg" onerror="cycleImgPath(this, ['3.jpg', ' -3.jpg'])" decoding="async" loading="eager" alt="Quiet Ceremony" />
+          <img src="3.jpg" onerror="cycleImgPath(this, ['3.jpg', ' -3.jpg'])" decoding="async" loading="eager" alt="Atelier Calla & Peony" />
         </div>
-        <h3 class="flora-card-title" data-i18n="card1_title">Quiet Ceremony</h3>
-        <span class="flora-card-meta">38,000 AMD</span>
+        <h3 class="flora-card-title">Atelier Calla &amp; Peony</h3>
+        <span class="preset-shop-label">phunj Atelier • Yerevan</span>
+        <span class="preset-price-tag">46,000 AMD</span>
       </div>
 
-      <div class="flora-card" onclick="selectPresetByKey('crimson_line', 42000, '7.jpg')">
+      <div class="flora-card" onclick="selectPresetByKey('crimson_line', 52000, '7.jpg')">
         <div class="flora-card-img-wrap">
-          <img src="4.jpg" onerror="cycleImgPath(this, ['4.jpg', ' -4.jpg'])" decoding="async" loading="eager" alt="Crimson Line" />
+          <img src="4.jpg" onerror="cycleImgPath(this, ['4.jpg', ' -4.jpg'])" decoding="async" loading="eager" alt="Babi Crimson Hydrangea" />
         </div>
-        <h3 class="flora-card-title" data-i18n="card2_title">Crimson Line</h3>
-        <span class="flora-card-meta">42,000 AMD</span>
+        <h3 class="flora-card-title">Babi Crimson Hydrangea</h3>
+        <span class="preset-shop-label">BABI Flowers • Kentron</span>
+        <span class="preset-price-tag">52,000 AMD</span>
       </div>
 
-      <div class="flora-card" onclick="selectPresetByKey('velvet_whisper', 29000, '9.jpg')">
+      <div class="flora-card" onclick="selectPresetByKey('velvet_whisper', 58000, '9.jpg')">
         <div class="flora-card-img-wrap">
-          <img src="6.jpg" onerror="cycleImgPath(this, ['6.jpg', ' -6.jpg'])" decoding="async" loading="eager" alt="Velvet Whisper" />
+          <img src="6.jpg" onerror="cycleImgPath(this, ['6.jpg', ' -6.jpg'])" decoding="async" loading="eager" alt="Tvoy Buket Anthurium" />
         </div>
-        <h3 class="flora-card-title" data-i18n="card3_title">Velvet Whisper</h3>
-        <span class="flora-card-meta">29,000 AMD</span>
+        <h3 class="flora-card-title">Tvoy Buket Anthurium</h3>
+        <span class="preset-shop-label">TVOY BUKET • Yerevan</span>
+        <span class="preset-price-tag">58,000 AMD</span>
+      </div>
+
+      <div class="flora-card" onclick="selectPresetByKey('quiet_ceremony', 44000, '3_2.jpg')">
+        <div class="flora-card-img-wrap">
+          <img src="3.jpg" onerror="cycleImgPath(this, ['3.jpg', ' -3.jpg'])" decoding="async" loading="eager" alt="Blush Mum & Carnation" />
+        </div>
+        <h3 class="flora-card-title">Blush Mum &amp; Carnation</h3>
+        <span class="preset-shop-label">phunj Atelier • Cascade</span>
+        <span class="preset-price-tag">44,000 AMD</span>
+      </div>
+
+      <div class="flora-card" onclick="selectPresetByKey('crimson_line', 49000, '7.jpg')">
+        <div class="flora-card-img-wrap">
+          <img src="4.jpg" onerror="cycleImgPath(this, ['4.jpg', ' -4.jpg'])" decoding="async" loading="eager" alt="Velvet Rose Ribbon Edit" />
+        </div>
+        <h3 class="flora-card-title">Velvet Rose Ribbon Edit</h3>
+        <span class="preset-shop-label">BABI Flowers • Yerevan</span>
+        <span class="preset-price-tag">49,000 AMD</span>
+      </div>
+
+      <div class="flora-card" onclick="selectPresetByKey('velvet_whisper', 61000, '9.jpg')">
+        <div class="flora-card-img-wrap">
+          <img src="6.jpg" onerror="cycleImgPath(this, ['6.jpg', ' -6.jpg'])" decoding="async" loading="eager" alt="Burgundy Berry Sculpt" />
+        </div>
+        <h3 class="flora-card-title">Burgundy Berry Sculpt</h3>
+        <span class="preset-shop-label">TVOY BUKET • Kentron</span>
+        <span class="preset-price-tag">61,000 AMD</span>
       </div>
     </div>
   </section>
@@ -1081,27 +1143,8 @@
       </div>
 
       <div class="builder-grid">
-        <div class="builder-panel">
-          <!-- STEP 1 -->
-          <div class="step-content active" id="step-1">
-            <h3 data-i18n="step1_title">Choose Wrapping Style</h3>
-            <div class="options-list" id="wrap-catalog"></div>
-            <div style="margin-top: 20px;">
-              <button class="action-btn" onclick="showStep(2)" data-i18n="btn_next_stems">Next: Add Flowers & Greenery →</button>
-            </div>
-          </div>
-
-          <!-- STEP 2 -->
-          <div class="step-content" id="step-2">
-            <h3 data-i18n="step2_title">Assemble Stems & Greenery in Wrapping</h3>
-
-            <div class="category-label" data-i18n="cat_greenery">Greenery & Grass Stems (Woven Between Flowers)</div>
-            <div class="options-list" id="greenery-catalog"></div>
-
-            <div class="category-label" data-i18n="cat_flowers">Individual Flowers (Distributed Across Bouquet)</div>
-            <div class="options-list" id="flowers-catalog"></div>
-
-            <!-- 3D Interactive Wrapped Bouquet Canvas -->
+        <div class="builder-left-stage">
+          <!-- 3D Interactive Wrapped Bouquet Canvas -->
             <div class="canvas-preview" id="canvas-box">
               <div class="canvas-header-bar">
                 <div style="font-size: 11px; letter-spacing: 0.1em; opacity: 0.72;" id="canvas-wrap-label">
@@ -1127,6 +1170,29 @@
 
               <div class="selected-chips" id="selected-chips"></div>
             </div>
+        </div>
+
+        <div class="builder-panel">
+
+          <!-- STEP 1 -->
+          <div class="step-content active" id="step-1">
+            <h3 data-i18n="step1_title">Choose Wrapping Style</h3>
+            <div class="options-list" id="wrap-catalog"></div>
+            <div style="margin-top: 20px;">
+              <button class="action-btn" onclick="showStep(2)" data-i18n="btn_next_stems">Next: Add Flowers & Greenery →</button>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="step-content" id="step-2">
+            <h3 data-i18n="step2_title">Assemble Stems & Greenery in Wrapping</h3>
+
+            <div class="category-label" data-i18n="cat_greenery">Greenery & Grass Stems (Woven Between Flowers)</div>
+            <div class="options-list" id="greenery-catalog"></div>
+
+            <div class="category-label" data-i18n="cat_flowers">Individual Flowers (Distributed Across Bouquet)</div>
+            <div class="options-list" id="flowers-catalog"></div>
+
 
             <div style="margin-top: 18px;">
               <button class="action-btn" onclick="showStep(3)" data-i18n="btn_next_qr">Next: QR Greeting →</button>
@@ -1298,13 +1364,16 @@
           </div>
         </div>
 
-        <!-- SUMMARY SIDEBAR -->
+
+          <div style="margin-top: 24px;">
+            <!-- SUMMARY SIDEBAR -->
         <div class="summary-box">
           <div style="font-size: 12px; letter-spacing: 0.08em; opacity: 0.75;" data-i18n="summary_label">BOUQUET SUMMARY</div>
           <div class="summary-total" id="total-price">6,000 AMD</div>
           <p id="summary-details" style="font-size: 13px; line-height: 1.75; opacity: 0.9;"></p>
           <div style="margin-top: 20px; display: flex; gap: 10px;">
             <button class="ghost-btn" onclick="resetBuilder()" data-i18n="btn_reset">Reset</button>
+          </div>
           </div>
         </div>
       </div>
