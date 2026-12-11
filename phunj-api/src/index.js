@@ -107,7 +107,7 @@ export default {
 
         const oaiData = await oaiRes.json().catch(() => ({}));
         if (!oaiRes.ok) {
-          const errMsg = oaiData?.error?.message || `OpenAI HTTP ${oaiRes.status}`;
+          const errMsg = oaiData?.error?.message || (typeof oaiData?.error === 'string' ? oaiData.error : '') || JSON.stringify(oaiData).slice(0, 300) || `OpenAI HTTP ${oaiRes.status}`;
           return corsResponse(json({
             ok: false,
             error: errMsg
