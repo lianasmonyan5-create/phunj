@@ -1134,7 +1134,116 @@
         padding: 4px 5px;
       }
     }
-  </style>
+  
+    .ai-studio-box {
+      margin-top: 22px;
+      padding: 18px;
+      background: rgba(59, 10, 20, 0.44);
+      border: 1px solid rgba(216, 185, 138, 0.28);
+    }
+
+    .ai-studio-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .ai-studio-kicker {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #d8b98a;
+    }
+
+    .ai-bg-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ai-bg-btn {
+      background: rgba(244, 237, 228, 0.06);
+      color: var(--cream);
+      border: 1px solid rgba(244, 237, 228, 0.22);
+      padding: 6px 11px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .ai-bg-btn.active {
+      background: var(--cream);
+      color: var(--burgundy-deep);
+      border-color: var(--cream);
+      font-weight: 600;
+    }
+
+    .ai-assistant-controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .ai-select {
+      width: 100%;
+      background: rgba(34, 4, 10, 0.72);
+      color: var(--cream);
+      border: 1px solid rgba(244, 237, 228, 0.22);
+      padding: 9px 10px;
+      font-size: 12.5px;
+    }
+
+    .ai-scene-preview {
+      margin-top: 12px;
+      padding: 16px;
+      border: 1px solid rgba(244, 237, 228, 0.18);
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .ai-scene-preview.scene-wood {
+      background: radial-gradient(circle at 50% 25%, rgba(216, 185, 138, 0.14), rgba(46, 22, 12, 0.88));
+    }
+
+    .ai-scene-preview.scene-street {
+      background: radial-gradient(circle at 50% 20%, rgba(244, 237, 228, 0.14), rgba(24, 28, 34, 0.9));
+    }
+
+    .ai-scene-preview.scene-glossy {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(59, 10, 20, 0.86) 55%, rgba(16, 4, 8, 0.95));
+    }
+
+    .ai-advice-text {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--cream);
+      opacity: 0.94;
+    }
+
+    .ai-symbol-list {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ai-symbol-chip {
+      font-size: 11px;
+      padding: 4px 9px;
+      background: rgba(244, 237, 228, 0.08);
+      border: 1px solid rgba(244, 237, 228, 0.16);
+      color: #f3e4cb;
+    }
+
+    @media (max-width: 720px) {
+      .ai-assistant-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+</style>
 </head>
 <body>
 
@@ -1327,6 +1436,49 @@
         </div>
 
         <div class="builder-panel">
+          <div class="ai-studio-box" id="ai-studio-panel">
+            <div class="ai-studio-header">
+              <div>
+                <div class="ai-studio-kicker">AI BOUQUET STUDIO &amp; SUPPORT ASSISTANT</div>
+                <div style="font-family: var(--font-serif); font-size: 22px; margin-top: 2px;">
+                  Խելացի խորհրդատու և իրական միջավայրի Preview
+                </div>
+              </div>
+              <div class="ai-bg-pills" role="group" aria-label="AI Scene Background">
+                <button type="button" class="ai-bg-btn active" data-scene="wood" onclick="setAiScene('wood', this)">Փայտյա ֆոն</button>
+                <button type="button" class="ai-bg-btn" data-scene="street" onclick="setAiScene('street', this)">Փողոցային ֆոն</button>
+                <button type="button" class="ai-bg-btn" data-scene="glossy" onclick="setAiScene('glossy', this)">Փայլուն ֆոն</button>
+              </div>
+            </div>
+
+            <div class="ai-assistant-controls">
+              <select id="ai-occasion" class="ai-select" onchange="runSupportAssistant()">
+                <option value="romance">Առիթ՝ Ռոմանտիկ / Սեր</option>
+                <option value="birthday">Առիթ՝ Ծննդյան օր</option>
+                <option value="gratitude">Առիթ՝ Շնորհակալություն / Հարգանք</option>
+                <option value="celebration">Առիթ՝ Տոն / Կարևոր իրադարձություն</option>
+              </select>
+
+              <select id="ai-recipient" class="ai-select" onchange="runSupportAssistant()">
+                <option value="young">Ստացող՝ Երիտասարդ / Ակտիվ</option>
+                <option value="classic">Ստացող՝ Դասական / Նրբաճաշակ</option>
+                <option value="bold">Ստացող՝ Թամամ տարբերվող / Համարձակ</option>
+              </select>
+
+              <button type="button" class="ghost-btn" onclick="runSupportAssistant()">Թարմացնել AI խորհուրդը</button>
+            </div>
+
+            <div class="ai-scene-preview scene-wood" id="ai-scene-box">
+              <div id="ai-scene-caption" style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #d8b98a; margin-bottom: 6px;">
+                PREVIEW MODE: WOODEN ATELIER SURFACE • REAL-LIFE SCALE
+              </div>
+              <p class="ai-advice-text" id="ai-advice-output">
+                Ընտրիր ծաղիկներ ու փաթեթավորում՝ տեսնելու համար, թե ինչպես է փունջը համադրվում ընտրված ֆոնի հետ և ինչ են խորհրդանշում ծաղիկները։
+              </p>
+              <div class="ai-symbol-list" id="ai-symbol-chips"></div>
+            </div>
+          </div>
+
 
           <!-- STEP 1 -->
           <div class="step-content active" id="step-1">
@@ -3526,6 +3678,92 @@ async function handlePartnerLogin(e) {
     }
   };
 })();
+
+    const FLOWER_MEANINGS = {
+      rose: "Վարդ՝ նրբություն, ջերմություն և սիրո խորհրդանիշ",
+      peony: "Պիոն՝ բարեկեցություն, երջանկություն և լիարժեքություն",
+      calla: "Կալլա՝ մաքրություն, արժանապատվություն և էլեգանտություն",
+      anthurium: "Անտուրիում՝ ժամանակակից բնավորություն և վառ էներգիա",
+      hydrangea: "Հորտենզիա՝ անկեղծ երախտագիտություն և ծավալուն ներդաշնակություն",
+      lily: "Շուշան՝ լույս, նրբագեղություն և նոր սկիզբ",
+      eucalyptus: "Էվկալիպտ՝ թարմություն, հավասարակշռություն և բնական շունչ"
+    };
+
+    const OCCASION_ADVICE = {
+      romance: "Ռոմանտիկ առիթի համար լավագույնս աշխատում են մեղմ կամ խորը գույնային անցումները, փափուկ փաթեթավորումը և հավասարակշռված ծավալը։",
+      birthday: "Ծննդյան փնջում կարևոր է կենդանի ակցենտը՝ թող փունջը լինի արտահայտիչ, բայց չծանրաբեռնվի ավելորդ դետալներով։",
+      gratitude: "Շնորհակալության և հարգանքի դեպքում առավել տպավորիչ են մաքուր գծերը, բնական կանաչեղենը և զուսպ ֆակտուրաները։",
+      celebration: "Տոնական առիթի համար ընդգծիր կենտրոնական ծաղիկները և փորձիր տարբեր փաթեթավորումներ հենց հավաքված փնջի վրա։"
+    };
+
+    const RECIPIENT_ADVICE = {
+      young: "Երիտասարդ ստացողի համար սազում են թեթև, շարժուն կոմպոզիցիաներն ու ժամանակակից կոնտրաստները։",
+      classic: "Դասական ճաշակի դեպքում հաղթում են ներդաշնակ երանգներն ու մաքուր համաչափությունը։",
+      bold: "Համարձակ կերպարի համար արժե ընտրել արտահայտիչ ուրվագիծ և հագեցած երանգներ։"
+    };
+
+    let currentAiScene = "wood";
+
+    function setAiScene(scene, btnEl) {
+      currentAiScene = scene;
+      document.querySelectorAll(".ai-bg-btn").forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+
+      const box = document.getElementById("ai-scene-box");
+      const cap = document.getElementById("ai-scene-caption");
+      if (box) {
+        box.classList.remove("scene-wood", "scene-street", "scene-glossy");
+        box.classList.add(`scene-${scene}`);
+      }
+      const labels = {
+        wood: "PREVIEW MODE: WOODEN ATELIER SURFACE • REAL-LIFE SCALE",
+        street: "PREVIEW MODE: OUTDOOR STREET LIGHT • REAL-LIFE SCALE",
+        glossy: "PREVIEW MODE: GLOSSY EDITORIAL SURFACE • REAL-LIFE SCALE"
+      };
+      if (cap) cap.textContent = labels[scene] || labels.wood;
+      runSupportAssistant();
+    }
+
+    function runSupportAssistant() {
+      const occ = (document.getElementById("ai-occasion") || {}).value || "romance";
+      const rec = (document.getElementById("ai-recipient") || {}).value || "young";
+      const out = document.getElementById("ai-advice-output");
+      const chipsWrap = document.getElementById("ai-symbol-chips");
+
+      const gatheredText = Array.from(document.querySelectorAll("#selected-chips .chip, #selected-chips span, #summary-details"))
+        .map((el) => (el.textContent || "").toLowerCase())
+        .join(" ");
+
+      const matchedSymbols = [];
+      Object.keys(FLOWER_MEANINGS).forEach((key) => {
+        if (gatheredText.includes(key)) {
+          matchedSymbols.push(FLOWER_MEANINGS[key]);
+        }
+      });
+
+      if (!matchedSymbols.length) {
+        matchedSymbols.push(FLOWER_MEANINGS.rose, FLOWER_MEANINGS.eucalyptus);
+      }
+
+      if (out) {
+        out.textContent = `${OCCASION_ADVICE[occ] || ""} ${RECIPIENT_ADVICE[rec] || ""}`.trim();
+      }
+
+      if (chipsWrap) {
+        chipsWrap.innerHTML = matchedSymbols
+          .slice(0, 4)
+          .map((m) => `<span class="ai-symbol-chip">${m}</span>`)
+          .join("");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      runSupportAssistant();
+      const builderSec = document.getElementById("builder-section");
+      if (builderSec) {
+        builderSec.addEventListener("click", () => setTimeout(runSupportAssistant, 60));
+      }
+    });
 </script>
 
 </body>
