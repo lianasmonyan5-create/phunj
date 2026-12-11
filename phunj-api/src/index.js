@@ -30,44 +30,49 @@ export default {
         let visualPrompt = basePrompt;
         let provider = 'built-in-assistant';
 
-        if (env.GEMINI_API_KEY) {
-          try {
-            const gemRes = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
-              {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  contents: [{
-                    parts: [{
-                      text: `You are the AI Support-Assistant for Phunj, a 3D floral bouquet builder and marketplace.
+        const apiKey = (env.GEMINI_API_KEY || '').trim();
+        if (apiKey) {
+          const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+          for (const modelName of models) {
+            try {
+              const gemRes = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    contents: [{
+                      parts: [{
+                        text: `You are the AI Support-Assistant for Phunj, a 3D floral bouquet builder and marketplace.
 User selection: occasion="${occasion}", recipient="${recipient}", scene="${scene}", wrapping="${wrappingText || 'none yet'}", stems="${stemsList}".
 Return ONLY valid JSON with two keys:
 1. "advice": concise, warm Armenian advice (2-3 sentences) covering suitability for the occasion/recipient, flower symbolism, and comparing wrappings on the assembled bouquet.
 2. "prompt": an English photorealistic photography prompt (under 45 words) describing this exact bouquet on "${sceneDesc}".`
-                    }]
-                  }],
-                  generationConfig: {
-                    responseMimeType: 'application/json'
-                  }
-                })
-              }
-            );
+                      }]
+                    }],
+                    generationConfig: {
+                      responseMimeType: 'application/json'
+                    }
+                  })
+                }
+              );
 
-            if (gemRes.ok) {
+              if (!gemRes.ok) continue;
+
               const gemData = await gemRes.json().catch(() => ({}));
               const rawText = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
               const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
               const parsed = JSON.parse(cleaned);
               if (parsed.advice) {
                 aiAdvice = String(parsed.advice).trim();
-                provider = 'gemini-2.5-flash';
+                provider = modelName;
               }
               if (parsed.prompt) {
                 visualPrompt = String(parsed.prompt).trim();
               }
-            }
-          } catch (_) {}
+              if (aiAdvice) break;
+            } catch (_) {}
+          }
         }
 
         if (!aiAdvice) {
