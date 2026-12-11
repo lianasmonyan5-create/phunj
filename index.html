@@ -1176,7 +1176,7 @@
 
     .ai-bg-btn.active {
       background: var(--cream);
-      color: var(--burgundy-deep);
+      color: #3b0a14 !important;
       border-color: var(--cream);
       font-weight: 600;
     }
@@ -1477,6 +1477,10 @@
                 Ընտրիր ծաղիկներ ու փաթեթավորում՝ տեսնելու համար, թե ինչպես է փունջը համադրվում ընտրված ֆոնի հետ և ինչ են խորհրդանշում ծաղիկները։
               </p>
               <div class="ai-symbol-list" id="ai-symbol-chips"></div>
+              <div id="ai-generated-wrap" style="display:none; margin-top: 14px; border: 1px solid rgba(216,185,138,0.35); padding: 10px; background: rgba(0,0,0,0.28);">
+                <div style="font-size: 11px; letter-spacing: 0.08em; color: #d8b98a; margin-bottom: 8px; text-transform: uppercase;">AI REAL-LIFE RENDER</div>
+                <img id="ai-generated-img" alt="AI Generated Bouquet Preview" style="width: 100%; max-height: 340px; object-fit: cover; display: block; border-radius: 2px;" />
+              </div>
             </div>
           </div>
 
@@ -3762,18 +3766,21 @@ async function handlePartnerLogin(e) {
     async function generateAiPreview() {
       const btn = document.getElementById("ai-gen-btn");
       const out = document.getElementById("ai-advice-output");
+      const imgWrap = document.getElementById("ai-generated-wrap");
+      const imgEl = document.getElementById("ai-generated-img");
       const occ = (document.getElementById("ai-occasion") || {}).value || "romance";
       const rec = (document.getElementById("ai-recipient") || {}).value || "young";
+      const wrapLabel = (document.getElementById("canvas-wrap-label") || {}).textContent || "";
       const items = Array.from(document.querySelectorAll("#selected-chips .chip, #selected-chips span"))
-        .map((el) => (el.textContent || "").trim())
+        .map((el) => (el.textContent || "").replace(/[+-]\s*\d+/g, "").trim())
         .filter(Boolean);
 
       if (btn) {
         btn.disabled = true;
-        btn.textContent = "Մշակվում է...";
+        btn.textContent = "⏳ Գեներացվում է...";
       }
       if (out) {
-        out.textContent = "AI Support-Assistant-ը վերլուծում է փունջը և ընտրված միջավայրը...";
+        out.textContent = "AI-ն ստեղծում է քո հավաքած փնջի իրական պատկերը ընտրված ֆոնի վրա...";
       }
 
       try {
@@ -3785,25 +3792,24 @@ async function handlePartnerLogin(e) {
             occasion: occ,
             recipient: rec,
             scene: currentAiScene,
+            wrapping: wrapLabel,
             items
           })
         });
         const data = await res.json().catch(() => ({}));
-        if (res.ok && data.advice) {
-          if (out) {
-            out.textContent = data.prompt
-              ? `${data.advice} (Scene prompt: ${data.prompt})`
-              : data.advice;
-          }
-        } else {
-          runSupportAssistant();
+        if (res.ok && data.advice && out) {
+          out.textContent = data.advice;
+        }
+        if (data.imageUrl && imgEl && imgWrap) {
+          imgEl.onload = () => { imgWrap.style.display = "block"; };
+          imgEl.src = data.imageUrl;
         }
       } catch (_) {
         runSupportAssistant();
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = "Գեներացնել AI Preview";
+          btn.textContent = "✨ Գեներացնել AI Preview";
         }
       }
     }

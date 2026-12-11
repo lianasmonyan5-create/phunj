@@ -59,13 +59,17 @@ export default {
           aiAdvice = `Ընտրված «${scene}» ֆոնի և «${occasion}» առիթի համար խորհուրդ է տրվում պահել հստակ գունային ռիթմ և համեմատել տարբեր փաթեթավորումները հենց հավաքված փնջի վրա։`;
         }
 
+        const wrappingText = String(body.wrapping || '').replace(/^WRAPPING:\s*/i, '').trim();
+        const fullVisualPrompt = `${promptText}${wrappingText ? ` Wrapped in ${wrappingText}.` : ''} Luxury florist editorial photography, 8k, photorealistic.`;
+        const generatedImageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(fullVisualPrompt)}?width=768&height=768&nologo=true&seed=${Date.now() % 100000}`;
+
         return corsResponse(json({
           ok: true,
           provider,
           scene,
-          prompt: promptText,
+          prompt: fullVisualPrompt,
           advice: aiAdvice,
-          imageUrl
+          imageUrl: generatedImageUrl
         }));
       }
 
