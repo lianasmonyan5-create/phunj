@@ -19,109 +19,95 @@ export default {
         const sourceImage = typeof body.sourceImage === 'string' ? body.sourceImage.trim() : '';
 
         const sceneDesc = {
-          wood: 'a warm rustic natural oak florist table next to a sunlit window with soft natural shadows',
+          wood: 'a warm rustic natural oak florist wooden table near a sunlit window with soft natural shadows',
           street: 'an outdoor cobblestone European street café table in soft afternoon daylight with creamy bokeh background',
           glossy: 'a sleek glossy white-and-cream marble studio surface with soft diffused editorial lighting'
-        }[scene] || 'a warm rustic natural oak florist table next to a sunlit window with soft natural shadows';
+        }[scene] || 'a warm rustic natural oak florist wooden table near a sunlit window with soft natural shadows';
 
-        const stemsList = items.join(', ') || 'exact flowers shown in the reference bouquet';
-        const visualPrompt = [
-          'Convert this exact digital bouquet mockup into an ultra-realistic, real-life DSLR photograph.',
-          `CRITICAL RULE: Keep the EXACT flower species, exact stem counts, exact colors, and spatial arrangement shown in the input image (${stemsList})${wrappingText ? `, wrapped neatly in ${wrappingText}` : ''}. Do NOT add any extra random flowers or change flower types.`,
-          `Place the bouquet naturally resting on ${sceneDesc}.`,
-          'Render realistic organic flower petals, natural stem textures, subtle moisture, authentic contact shadows, 85mm f/1.8 lens, true candid florist photography.'
-        ].join(' ');
+        const stemsList = items.join(', ') || '3 crimson roses and eucalyptus greenery';
+        const wrapDesc = wrappingText ? `neatly wrapped in ${wrappingText}` : 'tied cleanly with a natural florist ribbon';
 
-        const openaiKey = (env.OPENAI_API_KEY || '').trim();
-        if (!openaiKey) {
-          return corsResponse(json({
-            ok: false,
-            error: 'OPENAI_API_KEY is not configured in Cloudflare Worker secrets yet.'
-          }, 400));
-        }
+        let visualPrompt = `Authentic candid DSLR photograph of a hand-crafted florist bouquet containing ${stemsList}, ${wrapDesc}, resting naturally on ${sceneDesc}. Exact flower species and stem counts, realistic organic petals with subtle dew, natural stems, soft directional daylight, 85mm f/1.8 lens, true real-life photography, no artificial CGI look.`;
 
-        if (!sourceImage || !sourceImage.startsWith('data:image/')) {
-          return corsResponse(json({
-            ok: false,
-            error: 'No assembled bouquet image received from canvas.'
-          }, 400));
-        }
+        const occasionArm = {
+          romance: 'ռոմանտիկ առիթի',
+          birthday: 'ծննդյան օրվա',
+          congrats: 'շնորհավորանքի',
+          thanks: 'շնորհակալության'
+        }[occasion] || 'ընտրված առիթի';
 
-        let aiAdvice = '';
-        try {
-          const chatRes = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${openaiKey}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              model: 'gpt-4o-mini',
-              messages: [
-                {
-                  role: 'system',
-                  content: 'You are a professional florist assistant for Phunj. Reply ONLY in warm, concise Armenian (2-3 sentences).'
-                },
-                {
-                  role: 'user',
-                  content: `Bouquet stems: ${stemsList}. Wrapping: ${wrappingText || 'none yet'}. Occasion: ${occasion}. Recipient: ${recipient}. Background: ${scene}. Give brief advice on this exact flower combination and how it looks on the chosen background.`
+        const sceneArm = {
+          wood: 'տաք փայտյա սեղանի ֆոնին',
+          street: 'քաղաքային փողոցի բնական լույսի ներքո',
+          glossy: 'փայլուն ստուդիական մակերեսի վրա'
+        }[scene] || 'ընտրված ֆոնին';
+
+        let aiAdvice = `Ընտրված «${stemsList}» համադրությունը շատ ներդաշնակ է ${occasionArm} համար և գեղեցիկ է ընդգծվում ${sceneArm}։`;
+
+        const geminiKey = (env.GEMINI_API_KEY || '').trim();
+        if (geminiKey) {
+          try {
+            const gemRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [{
+                    text: `You are an expert florist stylist for Phunj.
+Given this bouquet:
+- Flowers & exact counts: ${stemsList}
+- Wrapping: ${wrappingText || 'natural ribbon'}
+- Occasion: ${occasion}
+- Recipient: ${recipient}
+- Scene background: ${sceneDesc}
+
+Return ONLY valid JSON with two keys:
+1. "advice": 2 concise, warm sentences in Armenian giving floral styling advice for this exact bouquet and scene.
+2. "prompt": a single detailed English DSLR photography prompt (max 75 words) describing ONLY those exact flowers and stem counts (${stemsList}), ${wrapDesc}, resting on ${sceneDesc}, photorealistic 85mm lens, natural shadows.`
+                  }]
+                }],
+                generationConfig: {
+                  responseMimeType: 'application/json',
+                  temperature: 0.4
                 }
-              ],
-              max_tokens: 180
-            })
-          });
-          if (chatRes.ok) {
-            const chatData = await chatRes.json().catch(() => ({}));
-            aiAdvice = (chatData?.choices?.[0]?.message?.content || '').trim();
+              })
+            });
+            if (gemRes.ok) {
+              const gemData = await gemRes.json().catch(() => ({}));
+              const rawText = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              if (rawText) {
+                const parsed = JSON.parse(rawText);
+                if (parsed.advice) aiAdvice = String(parsed.advice).trim();
+                if (parsed.prompt) visualPrompt = String(parsed.prompt).trim();
+              }
+            }
+          } catch (_) {}
+        }
+
+        let imageUrl = sourceImage;
+        let provider = sourceImage ? 'source-bouquet-fallback' : 'missing-ai';
+
+        if (env.AI) {
+          try {
+            const aiResult = await env.AI.run('@cf/black-forest-labs/flux-1-schnell', {
+              prompt: visualPrompt,
+              steps: 6
+            });
+            if (aiResult && aiResult.image) {
+              imageUrl = `data:image/jpeg;base64,${aiResult.image}`;
+              provider = geminiKey ? 'gemini-2.5-flash+cf-flux-1-schnell' : 'cf-flux-1-schnell';
+            }
+          } catch (err) {
+            return corsResponse(json({
+              ok: false,
+              error: `Cloudflare FLUX error: ${err?.message || String(err)}`
+            }, 502));
           }
-        } catch (_) {}
-
-        if (!aiAdvice) {
-          aiAdvice = `Հավաքված «${stemsList}» փունջը պահպանված է իր ճշգրիտ բաղադրիչներով և ներդաշնակ է ընտրված ֆոնի վրա։`;
         }
-
-        const commaIdx = sourceImage.indexOf(',');
-        const mimeMatch = sourceImage.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
-        const mimeType = mimeMatch ? mimeMatch[1] : 'image/png';
-        const b64 = commaIdx !== -1 ? sourceImage.slice(commaIdx + 1) : '';
-        const binStr = atob(b64);
-        const bytes = new Uint8Array(binStr.length);
-        for (let i = 0; i < binStr.length; i++) {
-          bytes[i] = binStr.charCodeAt(i);
-        }
-
-        const form = new FormData();
-        form.append('model', 'gpt-image-1');
-        form.append('image', new Blob([bytes], { type: mimeType }), 'bouquet.png');
-        form.append('prompt', visualPrompt);
-        form.append('size', '1024x1024');
-        form.append('quality', 'high');
-
-        const oaiRes = await fetch('https://api.openai.com/v1/images/edits', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${openaiKey}`
-          },
-          body: form
-        });
-
-        const oaiData = await oaiRes.json().catch(() => ({}));
-        if (!oaiRes.ok) {
-          const errMsg = oaiData?.error?.message || (typeof oaiData?.error === 'string' ? oaiData.error : '') || JSON.stringify(oaiData).slice(0, 300) || `OpenAI HTTP ${oaiRes.status}`;
-          return corsResponse(json({
-            ok: false,
-            error: errMsg
-          }, 502));
-        }
-
-        const firstItem = oaiData?.data?.[0] || {};
-        const imageUrl = firstItem.b64_json
-          ? `data:image/png;base64,${firstItem.b64_json}`
-          : (firstItem.url || '');
 
         return corsResponse(json({
           ok: true,
-          provider: 'openai-gpt-image-1-high',
+          provider,
           scene,
           prompt: visualPrompt,
           advice: aiAdvice,
