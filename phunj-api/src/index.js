@@ -21,11 +21,11 @@ export default {
         const sceneDesc = {
           wood: 'warm rustic wooden florist table in soft natural window daylight',
           street: 'outdoor European street scene in soft natural daylight with shallow depth of field',
-          glossy: 'sleek glossy studio surface with refined natural lighting'
+          glossy: 'sleek glossy studio surface with refined natural editorial lighting'
         }[scene] || 'warm rustic wooden florist table in soft natural window daylight';
 
-        const stemsList = items.length ? items.join(', ') : 'exact flowers from the input image';
-        const visualPrompt = `Real photograph of this exact floral bouquet (${stemsList})${wrappingText ? ` with ${wrappingText}` : ''}, keeping the exact flower arrangement, colors, and count from the source photo, placed on ${sceneDesc}, realistic lighting and shadows, 85mm lens, photorealistic, no extra random flowers.`;
+        const stemsList = items.join(', ') || 'exact flowers in the reference image';
+        const visualPrompt = `Real DSLR photograph of this exact floral bouquet (${stemsList})${wrappingText ? `, wrapped in ${wrappingText}` : ''}, keeping the exact flower types, quantities, and arrangement from the reference image, placed on ${sceneDesc}, realistic petals, natural lighting, crisp depth of field, 85mm lens, photorealistic, not a cutout.`;
 
         const occasionArm = {
           romance: 'ռոմանտիկ առիթի',
@@ -35,41 +35,43 @@ export default {
         }[occasion] || 'ընտրված առիթի';
 
         const sceneArm = {
-          wood: 'փայտյա սեղանի ֆոնով',
+          wood: 'փայտյա ֆոնով',
           street: 'փողոցային ֆոնով',
           glossy: 'փայլուն ֆոնով'
         }[scene] || 'ընտրված ֆոնով';
 
-        const stemsArm = items.length ? items.join(', ') : 'հավաքված բաղադրիչները';
-        const aiAdvice = `Հավաքված «${stemsArm}» փունջը պահպանված է իր բաղադրիչներով՝ ${occasionArm} և ${sceneArm}։ Փաթեթավորումը լավագույնն է համադրել հենց հավաքված փնջի ծավալի վրա։`;
+        const aiAdvice = `Ընտրված բաղադրիչները (${stemsList}) ներդաշնակ են ${occasionArm} համար՝ ${sceneArm}։ Առավել ռեալիստիկ տեսքի համար օգտագործվում է բարձրակարգ Image-to-Image մոդել (FAL_KEY) հավաքված փնջի նկարի հիման վրա։`;
 
-        let imageUrl = sourceImage || '';
-        let provider = sourceImage ? 'source-bouquet-exact' : 'no-source-image';
+        let imageUrl = sourceImage;
+        let provider = sourceImage ? 'source-bouquet-awaiting-img2img-key' : 'missing-source-image';
 
-        const cleanB64 = sourceImage.startsWith('data:image/')
-          ? sourceImage.slice(sourceImage.indexOf(',') + 1)
-          : '';
-
-        if (env.AI && cleanB64) {
+        const falKey = (env.FAL_KEY || '').trim();
+        if (falKey && sourceImage) {
           try {
-            const aiOut = await env.AI.run('@cf/runwayml/stable-diffusion-v1-5-img2img', {
-              prompt: visualPrompt,
-              image_b64: cleanB64,
-              strength: 0.42,
-              guidance: 7.5,
-              num_steps: 20
+            const falRes = await fetch('https://fal.run/fal-ai/flux/dev/image-to-image', {
+              method: 'POST',
+              headers: {
+                'Authorization': `Key ${falKey}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                image_url: sourceImage,
+                prompt: visualPrompt,
+                strength: 0.65,
+                num_inference_steps: 28,
+                guidance_scale: 3.5,
+                enable_safety_checker: true
+              })
             });
-            if (aiOut && typeof aiOut === 'string') {
-              imageUrl = `data:image/jpeg;base64,${aiOut}`;
-              provider = 'cf-img2img';
-            } else if (aiOut && aiOut.image) {
-              imageUrl = `data:image/jpeg;base64,${aiOut.image}`;
-              provider = 'cf-img2img';
+            if (falRes.ok) {
+              const falData = await falRes.json().catch(() => ({}));
+              const outUrl = falData?.images?.[0]?.url || '';
+              if (outUrl) {
+                imageUrl = outUrl;
+                provider = 'fal-flux-img2img';
+              }
             }
-          } catch (_) {
-            imageUrl = sourceImage;
-            provider = 'source-bouquet-exact';
-          }
+          } catch (_) {}
         }
 
         return corsResponse(json({
