@@ -503,6 +503,20 @@
       filter: drop-shadow(0 14px 22px rgba(244, 237, 228, 0.55));
     }
 
+    @keyframes stemSpringIn {
+      0% {
+        opacity: 0.25;
+        filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.25)) brightness(0.85);
+      }
+      100% {
+        opacity: 1;
+      }
+    }
+
+    .bouquet-stem-layer.stem-pop-in {
+      animation: stemSpringIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
     .bouquet-wrap-front {
       position: absolute;
       left: 50%;
@@ -2719,28 +2733,45 @@ async function handlePartnerLogin(e) {
       });
     }
 
-    function renderVisualBouquet() {
+    let prevRenderedUids = new Set();
+
+    function renderVisualBouquet(recentlyAddedUid = null) {
       const stage = document.getElementById("bouquet-stage");
       const wrapLayers = getWrapSvgs(currentWrap.id);
 
       const count = stems.length;
+      const nextUids = new Set(stems.map(s => String(s.uid)));
+
       const stemsHtml = stems.map((s, i) => {
         const t = computeStemTransform(i, count, s);
         const label = getStemLabel(s);
         const src = cutoutCache[s.key] || s.candidates[0];
 
+        const uidStr = String(s.uid);
+        const isNew =
+          (recentlyAddedUid && uidStr === String(recentlyAddedUid)) ||
+          (!prevRenderedUids.has(uidStr) && prevRenderedUids.size > 0);
+
+        const depthFactor = Math.max(-1, Math.min(1, ((t.z || 10) - 10) / 14));
+        const blurPx = Math.round(11 + depthFactor * 5);
+        const offsetYpx = Math.round(6 + depthFactor * 4);
+        const brightnessVal = (1 + depthFactor * 0.05).toFixed(2);
+        const depthFilter = `brightness(${brightnessVal}) drop-shadow(0 ${offsetYpx}px ${blurPx}px rgba(0, 0, 0, 0.5))`;
+
         return `
           <img
-            class="bouquet-stem-layer"
+            class="bouquet-stem-layer${isNew ? " stem-pop-in" : ""}"
             data-uid="${s.uid}"
             data-stem-key="${s.key}"
             src="${src}"
-            style="z-index:${t.z}; transform: ${t.css};"
+            style="z-index:${t.z}; transform:${t.css}; filter:${depthFilter};"
             alt="${label}"
             draggable="false"
           />
         `;
       }).join("");
+
+      prevRenderedUids = nextUids;
 
       stage.innerHTML = `<div class="bouquet-floor-shadow"></div>` + wrapLayers.back + stemsHtml + wrapLayers.front;
       apply3DCamera();
