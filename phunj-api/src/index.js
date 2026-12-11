@@ -15,82 +15,113 @@ export default {
         const recipient = String(body.recipient || 'young');
         const scene = String(body.scene || 'wood');
         const wrappingText = String(body.wrapping || '').replace(/^WRAPPING:\s*/i, '').trim();
-        const items = Array.isArray(body.items) ? body.items.slice(0, 12) : [];
+        const items = Array.isArray(body.items) ? body.items.slice(0, 15) : [];
         const sourceImage = typeof body.sourceImage === 'string' ? body.sourceImage.trim() : '';
 
         const sceneDesc = {
-          wood: 'warm rustic wooden florist table in soft natural window daylight',
-          street: 'outdoor European cobblestone street in soft natural daylight with shallow depth of field',
-          glossy: 'sleek glossy studio surface with refined natural editorial lighting'
-        }[scene] || 'warm rustic wooden florist table in soft natural window daylight';
+          wood: 'a warm rustic natural oak florist table next to a sunlit window with soft natural shadows',
+          street: 'an outdoor cobblestone European street café table in soft afternoon daylight with creamy bokeh background',
+          glossy: 'a sleek glossy white-and-cream marble studio surface with soft diffused editorial lighting'
+        }[scene] || 'a warm rustic natural oak florist table next to a sunlit window with soft natural shadows';
 
-        const stemsList = items.join(', ') || 'exact flowers shown in the input bouquet image';
-        const visualPrompt = `Transform this exact floral bouquet (${stemsList})${wrappingText ? `, wrapped in ${wrappingText}` : ''} into a real DSLR photograph placed on ${sceneDesc}. Keep the exact flower types, stem counts, colors, and arrangement from the input image without adding random extra flowers. Natural flower petals, authentic foliage texture, realistic shadows, 85mm lens, photorealistic.`;
-
-        const occasionArm = {
-          romance: 'ռոմանտիկ առիթի',
-          birthday: 'ծննդյան օրվա',
-          congrats: 'շնորհավորանքի',
-          thanks: 'շնորհակալության'
-        }[occasion] || 'ընտրված առիթի';
-
-        const sceneArm = {
-          wood: 'փայտյա ֆոնով',
-          street: 'փողոցային ֆոնով',
-          glossy: 'փայլուն ֆոնով'
-        }[scene] || 'ընտրված ֆոնով';
-
-        const aiAdvice = `Հավաքված «${stemsList}» փունջը պահպանված է իր բաղադրիչներով՝ ${occasionArm} և ${sceneArm}։ Ռեալիստիկ ֆոտո-ռենդերի համար օգտագործվում է OpenAI gpt-image-1՝ հավաքված փնջի նկարի հիման վրա։`;
-
-        let imageUrl = sourceImage;
-        let provider = sourceImage ? 'source-bouquet-awaiting-openai-key' : 'missing-source-image';
+        const stemsList = items.join(', ') || 'exact flowers shown in the reference bouquet';
+        const visualPrompt = [
+          'Convert this exact digital bouquet mockup into an ultra-realistic, real-life DSLR photograph.',
+          `CRITICAL RULE: Keep the EXACT flower species, exact stem counts, exact colors, and spatial arrangement shown in the input image (${stemsList})${wrappingText ? `, wrapped neatly in ${wrappingText}` : ''}. Do NOT add any extra random flowers or change flower types.`,
+          `Place the bouquet naturally resting on ${sceneDesc}.`,
+          'Render realistic organic flower petals, natural stem textures, subtle moisture, authentic contact shadows, 85mm f/1.8 lens, true candid florist photography.'
+        ].join(' ');
 
         const openaiKey = (env.OPENAI_API_KEY || '').trim();
-        if (openaiKey && sourceImage && sourceImage.startsWith('data:image/')) {
-          try {
-            const commaIdx = sourceImage.indexOf(',');
-            const mimeMatch = sourceImage.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
-            const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-            const b64 = commaIdx !== -1 ? sourceImage.slice(commaIdx + 1) : '';
-            const binStr = atob(b64);
-            const bytes = new Uint8Array(binStr.length);
-            for (let i = 0; i < binStr.length; i++) {
-              bytes[i] = binStr.charCodeAt(i);
-            }
-
-            const ext = mimeType.includes('png') ? 'png' : 'jpg';
-            const form = new FormData();
-            form.append('model', 'gpt-image-1');
-            form.append('image', new Blob([bytes], { type: mimeType }), `bouquet.${ext}`);
-            form.append('prompt', visualPrompt);
-            form.append('size', '1024x1024');
-            form.append('quality', 'medium');
-
-            const oaiRes = await fetch('https://api.openai.com/v1/images/edits', {
-              method: 'POST',
-              headers: {
-                'Authorization': `Bearer ${openaiKey}`
-              },
-              body: form
-            });
-
-            if (oaiRes.ok) {
-              const oaiData = await oaiRes.json().catch(() => ({}));
-              const firstItem = oaiData?.data?.[0] || {};
-              if (firstItem.b64_json) {
-                imageUrl = `data:image/png;base64,${firstItem.b64_json}`;
-                provider = 'openai-gpt-image-1';
-              } else if (firstItem.url) {
-                imageUrl = firstItem.url;
-                provider = 'openai-gpt-image-1';
-              }
-            }
-          } catch (_) {}
+        if (!openaiKey) {
+          return corsResponse(json({
+            ok: false,
+            error: 'OPENAI_API_KEY is not configured in Cloudflare Worker secrets yet.'
+          }, 400));
         }
+
+        if (!sourceImage || !sourceImage.startsWith('data:image/')) {
+          return corsResponse(json({
+            ok: false,
+            error: 'No assembled bouquet image received from canvas.'
+          }, 400));
+        }
+
+        let aiAdvice = '';
+        try {
+          const chatRes = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${openaiKey}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              model: 'gpt-4o-mini',
+              messages: [
+                {
+                  role: 'system',
+                  content: 'You are a professional florist assistant for Phunj. Reply ONLY in warm, concise Armenian (2-3 sentences).'
+                },
+                {
+                  role: 'user',
+                  content: `Bouquet stems: ${stemsList}. Wrapping: ${wrappingText || 'none yet'}. Occasion: ${occasion}. Recipient: ${recipient}. Background: ${scene}. Give brief advice on this exact flower combination and how it looks on the chosen background.`
+                }
+              ],
+              max_tokens: 180
+            })
+          });
+          if (chatRes.ok) {
+            const chatData = await chatRes.json().catch(() => ({}));
+            aiAdvice = (chatData?.choices?.[0]?.message?.content || '').trim();
+          }
+        } catch (_) {}
+
+        if (!aiAdvice) {
+          aiAdvice = `Հավաքված «${stemsList}» փունջը պահպանված է իր ճշգրիտ բաղադրիչներով և ներդաշնակ է ընտրված ֆոնի վրա։`;
+        }
+
+        const commaIdx = sourceImage.indexOf(',');
+        const mimeMatch = sourceImage.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
+        const mimeType = mimeMatch ? mimeMatch[1] : 'image/png';
+        const b64 = commaIdx !== -1 ? sourceImage.slice(commaIdx + 1) : '';
+        const binStr = atob(b64);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) {
+          bytes[i] = binStr.charCodeAt(i);
+        }
+
+        const form = new FormData();
+        form.append('model', 'gpt-image-1');
+        form.append('image', new Blob([bytes], { type: mimeType }), 'bouquet.png');
+        form.append('prompt', visualPrompt);
+        form.append('size', '1024x1024');
+        form.append('quality', 'high');
+
+        const oaiRes = await fetch('https://api.openai.com/v1/images/edits', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${openaiKey}`
+          },
+          body: form
+        });
+
+        const oaiData = await oaiRes.json().catch(() => ({}));
+        if (!oaiRes.ok) {
+          const errMsg = oaiData?.error?.message || `OpenAI HTTP ${oaiRes.status}`;
+          return corsResponse(json({
+            ok: false,
+            error: errMsg
+          }, 502));
+        }
+
+        const firstItem = oaiData?.data?.[0] || {};
+        const imageUrl = firstItem.b64_json
+          ? `data:image/png;base64,${firstItem.b64_json}`
+          : (firstItem.url || '');
 
         return corsResponse(json({
           ok: true,
-          provider,
+          provider: 'openai-gpt-image-1-high',
           scene,
           prompt: visualPrompt,
           advice: aiAdvice,

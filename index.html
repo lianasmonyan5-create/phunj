@@ -3868,16 +3868,16 @@ async function handlePartnerLogin(e) {
         if (!box) return '';
         const imgs = Array.from(box.querySelectorAll('img')).filter(img => img.src && getComputedStyle(img).display !== 'none' && getComputedStyle(img).visibility !== 'hidden');
         if (!imgs.length) return '';
-        const w = 512, h = 512;
+        const w = 768, h = 768;
         const c = document.createElement('canvas');
         c.width = w;
         c.height = h;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = '#140c0f';
+        ctx.fillStyle = '#f6f3ee';
         ctx.fillRect(0, 0, w, h);
         for (const img of imgs) {
           try {
-            if (!img.complete) await new Promise(res => { img.onload = res; img.onerror = res; setTimeout(res, 600); });
+            if (!img.complete) await new Promise(res => { img.onload = res; img.onerror = res; setTimeout(res, 800); });
             if (!img.naturalWidth || !img.naturalHeight) continue;
             const rBox = box.getBoundingClientRect();
             const rImg = img.getBoundingClientRect();
@@ -3890,7 +3890,7 @@ async function handlePartnerLogin(e) {
           } catch (_) {}
         }
         try {
-          return c.toDataURL('image/jpeg', 0.82);
+          return c.toDataURL('image/png');
         } catch (_) {
           return imgs[0].src || '';
         }
