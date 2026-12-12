@@ -743,7 +743,7 @@ function renderItems() {
 
   grid.innerHTML = itemsList.map(item => `
     <article class="item-card">
-      <img src="${resolveMediaUrl(item.photoUrl)}" alt="${escapeHtml(item.name)}" />
+      <img src="${typeof resolveMediaUrl === 'function' ? resolveMediaUrl(item.photoUrl || item.photo || '') : (item.photoUrl || item.photo || '')}" alt="${escapeHtml(item.name)}" />
       <div class="item-body">
         <div>
           <div class="item-cat">${escapeHtml(item.category)}</div>
@@ -881,64 +881,6 @@ loadPartnerData();
       };
       reader.readAsDataURL(file);
     }
-
-    function handleAddItem(e) {
-      e.preventDefault();
-      const name = document.getElementById('itemName').value.trim();
-      const category = document.getElementById('itemCategory').value;
-      const price = Number(document.getElementById('itemPrice').value);
-
-      if (!name || !price || !uploadedPhotoDataUrl) return;
-
-      itemsList.unshift({
-        id: 'itm_' + Date.now(),
-        name,
-        category,
-        price,
-        photo: uploadedPhotoDataUrl
-      });
-
-      saveState();
-      renderItems();
-
-      e.target.reset();
-      uploadedPhotoDataUrl = '';
-      document.getElementById('newItemPreview').src = 'https://placehold.co/200x200/f1ebe2/4a0e17?text=phunj';
-
-      const toast = document.getElementById('catalogToast');
-      toast.textContent = 'Ավելացվեց ցանկում։';
-      setTimeout(() => { toast.textContent = ''; }, 2500);
-    }
-
-    function editItemPrice(id) {
-      const item = itemsList.find(x => x.id === id);
-      if (!item) return;
-
-      const nextPrice = prompt(`Նոր գինը (AMD)՝ «${item.name}» համար:`, item.price);
-      if (nextPrice === null) return;
-
-      const parsed = Number(nextPrice);
-      if (!Number.isFinite(parsed) || parsed <= 0) return;
-
-      item.price = parsed;
-      saveState();
-      renderItems();
-    }
-
-    function deleteItem(id) {
-      itemsList = itemsList.filter(x => x.id !== id);
-      saveState();
-      renderItems();
-    }
-
-    function renderItems() {
-      const grid = document.getElementById('itemsGrid');
-      document.getElementById('itemsCount').textContent = itemsList.length;
-
-      if (!itemsList.length) {
-        grid.innerHTML = `<p style="color: var(--muted);">Դեռ ծաղիկներ կամ փնջեր ավելացված չեն։</p>`;
-        return;
-      }
 
       grid.innerHTML = itemsList.map(item => `
         <article class="item-card">
