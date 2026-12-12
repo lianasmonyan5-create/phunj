@@ -833,23 +833,6 @@ loadPartnerData();
       reader.readAsDataURL(file);
     }
 
-      grid.innerHTML = itemsList.map(item => `
-        <article class="item-card">
-          <img src="${item.photo}" alt="${escapeHtml(item.name)}" />
-          <div class="item-body">
-            <div>
-              <div class="item-cat">${escapeHtml(item.category)}</div>
-              <h3 class="item-title">${escapeHtml(item.name)}</h3>
-              <div class="item-price">${Number(item.price).toLocaleString()} AMD</div>
-            </div>
-            <div class="item-actions">
-              <button type="button" class="btn-sm" onclick="editItemPrice('${item.id}')">Փոխել գինը</button>
-              <button type="button" class="btn-sm danger" onclick="deleteItem('${item.id}')">Ջնջել</button>
-            </div>
-          </div>
-        </article>
-      `).join('');
-    }
 
     function handleSaveStoreSettings(e) {
       e.preventDefault();
