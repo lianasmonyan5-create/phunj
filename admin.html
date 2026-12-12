@@ -454,9 +454,148 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function setStoreFilter(status, btnEl) {
+  currentFilter = status || 'pending';
+  document.querySelectorAll('[data-filter], .filter-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  fetchAndRenderStores(currentFilter);
+}
+
+async function fetchAndRenderStores(status = currentFilter) {
+  currentFilter = status || 'pending';
+  const container = document.getElementById('storesContainer');
+  const secret = getAdminSecret();
+  if (!secret) {
+    logoutAdmin();
+    return;
+  }
+  if (container) {
+    container.innerHTML = '<div style="opacity:0.75;padding:16px;">Բեռնվում են խանութների տվյալները բազայից...</div>';
+  }
+  try {
+    const q = encodeURIComponent(currentFilter);
+    const res = await fetch(`${PHUNJ_API}/api/admin/stores?status=${q}`, {
+      headers: { 'X-Admin-Secret': secret }
+    });
+    if (res.status === 401 || res.status === 403) {
+      logoutAdmin();
+      return;
+    }
+    const data = await res.json().catch(() => ({}));
+    storesData = Array.isArray(data.stores) ? data.stores : [];
+    window.storesData = storesData;
+    renderStores();
+    if (typeof loadPhunjSales === 'function') loadPhunjSales();
+  } catch (err) {
+    if (container) {
+      container.innerHTML = `<div style="color:#ff6b6b;padding:16px;">Սխալ բազայից բեռնելիս՝ ${escapeHtml(err.message || String(err))}</div>`;
+    }
+  }
+}
+
+async function reviewStore(storeId, decision) {
+  const secret = getAdminSecret();
+  if (!secret) {
+    logoutAdmin();
+    return;
+  }
+  let rejectionReason = '';
+  if (decision === 'rejected') {
+    const inputEl = document.getElementById(`rejectReason-${storeId}`);
+    rejectionReason = (inputEl ? inputEl.value : '').trim() || prompt('Մերժման պատճառը')?.trim() || '';
+    if (!rejectionReason) {
+      alert('Մերժելու համար նշիր պատճառը։');
+      return;
+    }
+  }
+  try {
+    const res = await fetch(`${PHUNJ_API}/api/admin/stores/${encodeURIComponent(storeId)}/review`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Secret': secret
+      },
+      body: JSON.stringify({ status: decision, rejectionReason })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      alert(data.error || 'Չհաջողվեց թարմացնել կարգավիճակը։');
+      return;
+    }
+    await fetchAndRenderStores(currentFilter);
+  } catch (err) {
+    alert('Ցանցային սխալ՝ կարգավիճակը պահպանելիս։');
+  }
+}
+
+function renderStores() {
+  const container = document.getElementById('storesContainer');
+  if (!container) return;
+  window.storesData = storesData;
+
+  if (!Array.isArray(storesData) || !storesData.length) {
+    container.innerHTML = `<div style="opacity:0.75;padding:18px;border:1px dashed rgba(244,237,228,0.2);border-radius:12px;">Այս կարգավիճակով (${escapeHtml(currentFilter)}) խանութներ չկան։</div>`;
+    return;
+  }
+
+  container.innerHTML = storesData.map(s => {
+    const id = escapeHtml(s.id);
+    const name = escapeHtml(s.store_name || s.storeName || 'Անանուն խանութ');
+    const email = escapeHtml(s.email || '');
+    const phone = escapeHtml(s.phone || '');
+    const address = escapeHtml(s.address || '');
+    const status = escapeHtml(s.status || 'pending');
+    const reason = escapeHtml(s.rejection_reason || '');
+    const licSrc = typeof phunjSafeImgSrc === 'function'
+      ? phunjSafeImgSrc(s.licenseUrl, 'License')
+      : (s.licenseUrl || '');
+    const photoSrc = typeof phunjSafeImgSrc === 'function'
+      ? phunjSafeImgSrc(s.storePhotoUrl, 'Store')
+      : (s.storePhotoUrl || '');
+
+    return `
+      <div class="store-card" style="border:1px solid rgba(244,237,228,0.16);border-radius:14px;padding:16px;background:rgba(255,255,255,0.02);display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="font-size:16px;">${name}</strong>
+          <span style="padding:3px 10px;border-radius:999px;font-size:12px;border:1px solid rgba(25,255,102,0.35);">${status}</span>
+        </div>
+        <div style="font-size:13px;opacity:0.85;">
+          ${email ? `<div>Email: ${email}</div>` : ''}
+          ${phone ? `<div>Հեռ․: ${phone}</div>` : ''}
+          ${address ? `<div>Հասցե: ${address}</div>` : ''}
+          ${reason ? `<div style="color:#ff8a8a;margin-top:4px;">Պատճառ՝ ${reason}</div>` : ''}
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          ${s.license_key ? `<button type="button" onclick="openLightbox('${escapeHtml(licSrc)}')" style="padding:6px 10px;border-radius:8px;cursor:pointer;">Լիցենզիա</button>` : ''}
+          ${s.store_photo_key ? `<button type="button" onclick="openLightbox('${escapeHtml(photoSrc)}')" style="padding:6px 10px;border-radius:8px;cursor:pointer;">Սրահի նկար</button>` : ''}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+          <button type="button" onclick="reviewStore('${id}', 'active')" style="padding:7px 14px;border-radius:8px;background:#19ff66;color:#0b110d;font-weight:700;border:none;cursor:pointer;">Հաստատել (Active)</button>
+          <input id="rejectReason-${id}" type="text" placeholder="Մերժման պատճառ..." value="${reason}" style="flex:1;min-width:140px;padding:6px 10px;border-radius:8px;border:1px solid rgba(244,237,228,0.2);background:rgba(0,0,0,0.25);color:#fff;" />
+          <button type="button" onclick="reviewStore('${id}', 'rejected')" style="padding:7px 14px;border-radius:8px;background:#ff5c5c;color:#fff;font-weight:700;border:none;cursor:pointer;">Մերժել</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Wire status filter buttons automatically if present
+document.addEventListener('DOMContentLoaded', () => {
+  const buttons = Array.from(document.querySelectorAll('button'));
+  buttons.forEach(btn => {
+    const t = (btn.textContent || '').toLowerCase();
+    if (t.includes('pending') || t.includes('սպասման')) btn.addEventListener('click', () => setStoreFilter('pending', btn));
+    else if (t.includes('active') || t.includes('հաստատված')) btn.addEventListener('click', () => setStoreFilter('active', btn));
+    else if (t.includes('rejected') || t.includes('մերժված')) btn.addEventListener('click', () => setStoreFilter('rejected', btn));
+    else if (t.includes('բոլոր') || t.includes('all')) btn.addEventListener('click', () => setStoreFilter('all', btn));
+  });
+});
+
 if (getAdminSecret()) {
   showDashboard();
   fetchAndRenderStores();
+} else if (sessionStorage.getItem('phunj_admin_auth') === '1') {
+  showDashboard();
 }
     function openLightbox(src) {
       document.getElementById('lightboxImg').src = src;
