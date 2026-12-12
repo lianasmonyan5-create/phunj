@@ -15,7 +15,7 @@ export default {
         const recipient = String(body.recipient || 'young');
         const scene = String(body.scene || 'wood');
         const wrappingText = String(body.wrapping || '').replace(/^WRAPPING:\s*/i, '').trim();
-        const items = Array.isArray(body.items) ? body.items.slice(0, 15) : [];
+        const items = Array.isArray(body.items) ? body.items.map(x => String(x).trim()).filter(Boolean).slice(0, 20) : [];
         const sourceImage = typeof body.sourceImage === 'string' ? body.sourceImage.trim() : '';
 
         const sceneDesc = {
@@ -24,51 +24,55 @@ export default {
           glossy: 'a sleek glossy white-and-cream marble studio surface with soft diffused editorial lighting'
         }[scene] || 'a warm rustic natural oak florist wooden table near a sunlit window with soft natural shadows';
 
-        const stemsList = items.join(', ') || '3 crimson roses and eucalyptus greenery';
-        const wrapDesc = wrappingText ? `neatly wrapped in ${wrappingText}` : 'tied cleanly with a natural florist ribbon';
+        const stemsList = items.join(', ') || 'exact stems shown in the bouquet preview';
+        const wrapDesc = wrappingText ? `wrapped in ${wrappingText}` : 'tied cleanly with a natural ribbon';
+        const onlyGreenery = items.length > 0 && items.every(i => /eucalyptus|grass|fern|ruscus|gypsophila|greenery|leaf|leaves/i.test(i));
 
-        let visualPrompt = `Authentic candid DSLR photograph of a hand-crafted florist bouquet containing ${stemsList}, ${wrapDesc}, resting naturally on ${sceneDesc}. Exact flower species and stem counts, realistic organic petals with subtle dew, natural stems, soft directional daylight, 85mm f/1.8 lens, true real-life photography, no artificial CGI look.`;
+        let visualPrompt = `Candid real-life DSLR photograph of a florist bouquet made strictly and ONLY of: ${stemsList}, ${wrapDesc}, resting on ${sceneDesc}. ${onlyGreenery ? 'Pure foliage and greenery bouquet ONLY, completely free of roses, lilies, tulips, or blooming flowers.' : `Exact count and species: ${stemsList}, no extra unrequested flowers.`} Natural organic textures, soft directional daylight, 85mm f/1.8 lens, photorealistic.`;
 
-        const occasionArm = {
-          romance: 'ռոմանտիկ առիթի',
-          birthday: 'ծննդյան օրվա',
-          congrats: 'շնորհավորանքի',
-          thanks: 'շնորհակալության'
-        }[occasion] || 'ընտրված առիթի';
-
-        const sceneArm = {
-          wood: 'տաք փայտյա սեղանի ֆոնին',
-          street: 'քաղաքային փողոցի բնական լույսի ներքո',
-          glossy: 'փայլուն ստուդիական մակերեսի վրա'
-        }[scene] || 'ընտրված ֆոնին';
-
-        let aiAdvice = `Ընտրված «${stemsList}» համադրությունը շատ ներդաշնակ է ${occasionArm} համար և գեղեցիկ է ընդգծվում ${sceneArm}։`;
+        let aiAdvice = `Հավաքված «${stemsList}» փունջը պահպանված է իր ճշգրիտ քանակով և ներդաշնակ է ընտրված ֆոնի վրա։`;
 
         const geminiKey = (env.GEMINI_API_KEY || '').trim();
         if (geminiKey) {
           try {
+            const parts = [{
+              text: `You are an expert florist visual director for Phunj.
+Look at the attached 3D bouquet layout image (if provided) AND the exact selected items list below:
+- Selected items & exact counts: ${stemsList}
+- Wrapping: ${wrappingText || 'natural ribbon'}
+- Occasion: ${occasion}
+- Recipient: ${recipient}
+- Background scene: ${sceneDesc}
+
+STRICT RULES:
+1. Count and respect the EXACT items and quantities (${stemsList}). If only greenery/eucalyptus is listed, there MUST be ZERO flowers (no roses, no lilies, no tulips) in the prompt!
+2. Match the bouquet shape, tilt, and stem arrangement visible in the attached preview image.
+3. Return ONLY valid JSON with keys:
+   - "advice": 2 warm, concise sentences in Armenian specifically mentioning the selected items (${stemsList}).
+   - "prompt": a precise English DSLR photography prompt (max 80 words) describing ONLY ${stemsList}, ${wrapDesc}, matching the visual layout of the image on ${sceneDesc}.`
+            }];
+
+            if (sourceImage && sourceImage.startsWith('data:image/')) {
+              const commaIdx = sourceImage.indexOf(',');
+              const mimeMatch = sourceImage.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
+              if (commaIdx !== -1 && mimeMatch) {
+                parts.push({
+                  inlineData: {
+                    mimeType: mimeMatch[1],
+                    data: sourceImage.slice(commaIdx + 1)
+                  }
+                });
+              }
+            }
+
             const gemRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                contents: [{
-                  parts: [{
-                    text: `You are an expert florist stylist for Phunj.
-Given this bouquet:
-- Flowers & exact counts: ${stemsList}
-- Wrapping: ${wrappingText || 'natural ribbon'}
-- Occasion: ${occasion}
-- Recipient: ${recipient}
-- Scene background: ${sceneDesc}
-
-Return ONLY valid JSON with two keys:
-1. "advice": 2 concise, warm sentences in Armenian giving floral styling advice for this exact bouquet and scene.
-2. "prompt": a single detailed English DSLR photography prompt (max 75 words) describing ONLY those exact flowers and stem counts (${stemsList}), ${wrapDesc}, resting on ${sceneDesc}, photorealistic 85mm lens, natural shadows.`
-                  }]
-                }],
+                contents: [{ parts }],
                 generationConfig: {
                   responseMimeType: 'application/json',
-                  temperature: 0.4
+                  temperature: 0.2
                 }
               })
             });
@@ -91,11 +95,11 @@ Return ONLY valid JSON with two keys:
           try {
             const aiResult = await env.AI.run('@cf/black-forest-labs/flux-1-schnell', {
               prompt: visualPrompt,
-              steps: 6
+              steps: 8
             });
             if (aiResult && aiResult.image) {
               imageUrl = `data:image/jpeg;base64,${aiResult.image}`;
-              provider = geminiKey ? 'gemini-2.5-flash+cf-flux-1-schnell' : 'cf-flux-1-schnell';
+              provider = 'gemini-2.5-flash-vision+cf-flux-1-schnell';
             }
           } catch (err) {
             return corsResponse(json({
@@ -108,6 +112,7 @@ Return ONLY valid JSON with two keys:
         return corsResponse(json({
           ok: true,
           provider,
+          items,
           scene,
           prompt: visualPrompt,
           advice: aiAdvice,

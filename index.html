@@ -3863,6 +3863,28 @@ async function handlePartnerLogin(e) {
     }
 
     
+      function getExactSelectedItemsForAI() {
+        const result = [];
+        try {
+          if (typeof state !== 'undefined' && state && Array.isArray(state.stems) && state.stems.length) {
+            const counts = new Map();
+            for (const s of state.stems) {
+              const label = (s.name || s.title || s.label || s.id || '').trim();
+              if (!label) continue;
+              counts.set(label, (counts.get(label) || 0) + 1);
+            }
+            for (const [k, v] of counts.entries()) result.push(`${k} x${v}`);
+          }
+        } catch (_) {}
+        if (!result.length) {
+          document.querySelectorAll('#stem-pills .stem-pill, .stem-pill, [data-stem-id]').forEach(el => {
+            const txt = (el.textContent || '').replace(/[−–—\-+×]/g, ' ').replace(/\s+/g, ' ').trim();
+            const m = txt.match(/^(.+?)\s+(\d+)$/);
+            if (m && Number(m[2]) > 0) result.push(`${m[1].trim()} x${m[2]}`);
+          });
+        }
+        return result;
+      }
       async function captureCurrentBouquetDataUrl() {
         const box = document.getElementById('canvas-box');
         if (!box) return '';
