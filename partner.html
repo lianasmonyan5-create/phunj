@@ -623,17 +623,7 @@ function switchPanel(panelName, btnEl) {
 
   document.getElementById('panel-catalog').classList.toggle('hidden', panelName !== 'catalog');
   document.getElementById('panel-settings').classList.toggle('hidden', panelName !== 'settings');
-}
-
-function handleItemPhotoChange(e) {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
-  uploadedPhotoFile = file;
-
-  const reader = new FileReader();
-  reader.onload = function (ev) {
-    document.getElementById('newItemPreview').src = ev.target.result;
-  };
+};
   reader.readAsDataURL(file);
 }
 
@@ -644,7 +634,13 @@ async function handleAddItem(e) {
   const price = Number(document.getElementById('itemPrice').value);
   const toast = document.getElementById('catalogToast');
 
-  if (!name || price <= 0 || !uploadedPhotoFile) return;
+  const fileInput = document.getElementById('itemPhotoFile');
+  const fileToUpload = uploadedPhotoFile || (fileInput && fileInput.files && fileInput.files[0]) || null;
+  if (!name || !Number.isFinite(price) || price <= 0 || !fileToUpload) {
+    toast.style.color = '#9e1b2d';
+    toast.textContent = 'Լրացրու անվանումը, գինը և ընտրիր նկարը։';
+    return;
+  }
 
   const token = getToken();
   if (!token) {
@@ -657,7 +653,7 @@ async function handleAddItem(e) {
   fd.append('name', name);
   fd.append('category', category);
   fd.append('price', String(price));
-  fd.append('photoFile', uploadedPhotoFile);
+  fd.append('photoFile', fileToUpload);
 
   try {
     const res = await fetch(`${PHUNJ_API}/api/partner/items`, {
@@ -731,15 +727,6 @@ async function deleteItem(id) {
     renderItems();
   }
 }
-
-function renderItems() {
-  const grid = document.getElementById('itemsGrid');
-  document.getElementById('itemsCount').textContent = itemsList.length;
-
-  if (!itemsList.length) {
-    grid.innerHTML = `<p style="color: var(--muted);">Դեռ ծաղիկներ կամ փնջեր ավելացված չեն։</p>`;
-    return;
-  }
 
   grid.innerHTML = itemsList.map(item => `
     <article class="item-card">
