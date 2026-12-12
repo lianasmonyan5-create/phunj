@@ -11,78 +11,96 @@ export default {
 
       if (request.method === 'POST' && pathname === '/api/ai-preview') {
         const body = await request.json().catch(() => ({}));
-        const occasion = String(body.occasion || 'romance');
-        const recipient = String(body.recipient || 'young');
-        const scene = String(body.scene || 'wood');
+        const occasion = String(body.occasion || 'romance').trim();
+        const recipient = String(body.recipient || 'young').trim();
+        const scene = ['wood', 'street', 'glossy'].includes(String(body.scene || '').trim())
+          ? String(body.scene).trim()
+          : 'wood';
         const wrappingText = String(body.wrapping || '').replace(/^WRAPPING:\s*/i, '').trim();
-        const items = Array.isArray(body.items) ? body.items.map(x => String(x).trim()).filter(Boolean).slice(0, 20) : [];
+        const items = Array.isArray(body.items)
+          ? body.items.map(x => String(x).trim()).filter(Boolean).slice(0, 20)
+          : [];
         const sourceImage = typeof body.sourceImage === 'string' ? body.sourceImage.trim() : '';
 
-        const sceneDesc = {
+        const sceneDescriptions = {
           wood: 'a warm rustic natural oak florist wooden table near a sunlit window with soft natural shadows',
           street: 'an outdoor cobblestone European street café table in soft afternoon daylight with creamy bokeh background',
           glossy: 'a sleek glossy white-and-cream marble studio surface with soft diffused editorial lighting'
-        }[scene] || 'a warm rustic natural oak florist wooden table near a sunlit window with soft natural shadows';
+        };
+        const sceneDesc = sceneDescriptions[scene];
 
-        const stemsList = items.join(', ') || 'exact stems shown in the bouquet preview';
-        const wrapDesc = wrappingText ? `wrapped in ${wrappingText}` : 'tied cleanly with a natural ribbon';
-        const onlyGreenery = items.length > 0 && items.every(i => /eucalyptus|grass|fern|ruscus|gypsophila|greenery|leaf|leaves/i.test(i));
+        const stemsSummary = items.length ? items.join(', ') : 'exact stems from the reference bouquet';
+        const wrapSummary = wrappingText ? `wrapped in ${wrappingText}` : 'tied neatly with a natural florist ribbon';
+        const onlyGreenery = items.length > 0 && items.every(item =>
+          /(eucalyptus|grass|fern|ruscus|gypsophila|greenery|leaf|leaves)/i.test(item)
+        );
 
-        let visualPrompt = `Candid real-life DSLR photograph of a florist bouquet made strictly and ONLY of: ${stemsList}, ${wrapDesc}, resting on ${sceneDesc}. ${onlyGreenery ? 'Pure foliage and greenery bouquet ONLY, completely free of roses, lilies, tulips, or blooming flowers.' : `Exact count and species: ${stemsList}, no extra unrequested flowers.`} Natural organic textures, soft directional daylight, 85mm f/1.8 lens, photorealistic.`;
+        let visualPrompt = [
+          `Candid real-life DSLR photograph of a florist bouquet containing strictly: ${stemsSummary}, ${wrapSummary}.`,
+          `Placed naturally on ${sceneDesc}.`,
+          onlyGreenery
+            ? 'Strictly foliage and greenery stems only; zero blooming flowers, no roses, no lilies, no extra unrequested stems.'
+            : 'Preserve exact stem counts, flower types, and natural proportions without adding extra random flowers.',
+          'Natural organic petal and leaf texture, soft directional light, authentic shadows, 85mm f/1.8 lens.'
+        ].join(' ');
 
-        let aiAdvice = `Հավաքված «${stemsList}» փունջը պահպանված է իր ճշգրիտ քանակով և ներդաշնակ է ընտրված ֆոնի վրա։`;
+        let advice = `Ընտրված «${stemsSummary}» բաղադրությունը ներկայացված է իր ճշգրիտ քանակով և համադրված է ընտրված ֆոնի հետ։`;
+        let usedGemini = false;
 
         const geminiKey = (env.GEMINI_API_KEY || '').trim();
         if (geminiKey) {
-          try {
-            const parts = [{
-              text: `You are an expert florist visual director for Phunj.
-Look at the attached 3D bouquet layout image (if provided) AND the exact selected items list below:
-- Selected items & exact counts: ${stemsList}
-- Wrapping: ${wrappingText || 'natural ribbon'}
-- Occasion: ${occasion}
-- Recipient: ${recipient}
-- Background scene: ${sceneDesc}
+          const parts = [{
+            text: [
+              'You are a floral design assistant for the Phunj web application.',
+              'Analyze the provided reference bouquet image (if present) and the exact selected items list.',
+              `Selected items & counts: ${stemsSummary}`,
+              `Wrapping: ${wrappingText || 'none specified'}`,
+              `Occasion: ${occasion}`,
+              `Recipient: ${recipient}`,
+              `Target scene: ${sceneDesc}`,
+              'Rules:',
+              '1. Respect exact item names and counts strictly. If only foliage/greenery is selected, explicitly forbid flowers/roses/lilies.',
+              '2. Keep the visual layout aligned with the reference bouquet image.',
+              '3. Return ONLY valid JSON with keys "advice" (2 concise sentences in Armenian) and "prompt" (1 English photography prompt up to 80 words).'
+            ].join('\n')
+          }];
 
-STRICT RULES:
-1. Count and respect the EXACT items and quantities (${stemsList}). If only greenery/eucalyptus is listed, there MUST be ZERO flowers (no roses, no lilies, no tulips) in the prompt!
-2. Match the bouquet shape, tilt, and stem arrangement visible in the attached preview image.
-3. Return ONLY valid JSON with keys:
-   - "advice": 2 warm, concise sentences in Armenian specifically mentioning the selected items (${stemsList}).
-   - "prompt": a precise English DSLR photography prompt (max 80 words) describing ONLY ${stemsList}, ${wrapDesc}, matching the visual layout of the image on ${sceneDesc}.`
-            }];
-
-            if (sourceImage && sourceImage.startsWith('data:image/')) {
-              const commaIdx = sourceImage.indexOf(',');
-              const mimeMatch = sourceImage.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
-              if (commaIdx !== -1 && mimeMatch) {
-                parts.push({
-                  inlineData: {
-                    mimeType: mimeMatch[1],
-                    data: sourceImage.slice(commaIdx + 1)
-                  }
-                });
-              }
-            }
-
-            const gemRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts }],
-                generationConfig: {
-                  responseMimeType: 'application/json',
-                  temperature: 0.2
+          if (sourceImage.startsWith('data:image/')) {
+            const commaIdx = sourceImage.indexOf(',');
+            const mimeMatch = sourceImage.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
+            if (commaIdx !== -1 && mimeMatch) {
+              parts.push({
+                inlineData: {
+                  mimeType: mimeMatch[1],
+                  data: sourceImage.slice(commaIdx + 1)
                 }
-              })
-            });
+              });
+            }
+          }
+
+          try {
+            const gemRes = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ parts }],
+                  generationConfig: {
+                    responseMimeType: 'application/json',
+                    temperature: 0.2
+                  }
+                })
+              }
+            );
             if (gemRes.ok) {
               const gemData = await gemRes.json().catch(() => ({}));
               const rawText = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
               if (rawText) {
                 const parsed = JSON.parse(rawText);
-                if (parsed.advice) aiAdvice = String(parsed.advice).trim();
+                if (parsed.advice) advice = String(parsed.advice).trim();
                 if (parsed.prompt) visualPrompt = String(parsed.prompt).trim();
+                usedGemini = true;
               }
             }
           } catch (_) {}
@@ -99,12 +117,14 @@ STRICT RULES:
             });
             if (aiResult && aiResult.image) {
               imageUrl = `data:image/jpeg;base64,${aiResult.image}`;
-              provider = 'gemini-2.5-flash-vision+cf-flux-1-schnell';
+              provider = usedGemini
+                ? 'gemini-2.5-flash+cf-flux-1-schnell'
+                : 'cf-flux-1-schnell';
             }
           } catch (err) {
             return corsResponse(json({
               ok: false,
-              error: `Cloudflare FLUX error: ${err?.message || String(err)}`
+              error: `AI image generation failed: ${err?.message || String(err)}`
             }, 502));
           }
         }
@@ -112,10 +132,10 @@ STRICT RULES:
         return corsResponse(json({
           ok: true,
           provider,
-          items,
           scene,
+          items,
           prompt: visualPrompt,
-          advice: aiAdvice,
+          advice,
           imageUrl
         }));
       }
