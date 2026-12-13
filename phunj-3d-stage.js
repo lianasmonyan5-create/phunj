@@ -1,10 +1,10 @@
 (() => {
   const LIGHTS = [
-    { id: 'studio', label: '☀️ Studio light', top: '#4b0816', bot: '#1b0208', tint: null, pt: 'none' },
-    { id: 'golden', label: '🌅 Golden hour',   top: '#8a3e1c', bot: '#240810', tint: 'rgba(255,175,70,0.14)', pt: 'none' },
-    { id: 'candle', label: '🕯️ Candlelight',   top: '#562114', bot: '#140509', tint: 'rgba(255,145,50,0.18)', pt: 'fire' },
-    { id: 'moon',   label: '🌙 Moonlight',     top: '#10203e', bot: '#050914', tint: 'rgba(80,140,255,0.16)', pt: 'fire' },
-    { id: 'snow',   label: '❄️ First snow',    top: '#28364e', bot: '#0e1420', tint: 'rgba(220,240,255,0.12)', pt: 'snow' }
+    { id: 'studio', label: '☀️ Studio', top: '#4b0816', bot: '#1b0208', tint: null, pt: 'none' },
+    { id: 'golden', label: '🌅 Golden', top: '#8a3e1c', bot: '#240810', tint: 'rgba(255,175,70,0.14)', pt: 'none' },
+    { id: 'candle', label: '🕯️ Candle', top: '#562114', bot: '#140509', tint: 'rgba(255,145,50,0.18)', pt: 'fire' },
+    { id: 'moon',   label: '🌙 Moon',   top: '#10203e', bot: '#050914', tint: 'rgba(80,140,255,0.16)', pt: 'fire' },
+    { id: 'snow',   label: '❄️ Snow',   top: '#28364e', bot: '#0e1420', tint: 'rgba(220,240,255,0.12)', pt: 'snow' }
   ];
 
   window.mountPhunj3D = function mountPhunj3D(container, opts = {}) {
@@ -19,32 +19,27 @@
       host.setAttribute('data-p3d-host', '1');
       container.appendChild(host);
     }
-    host.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:3;';
+    host.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;z-index:5;pointer-events:auto;';
 
     host.innerHTML = `
       <canvas style="display:block;width:100%;height:100%;cursor:grab;touch-action:none;"></canvas>
-      <div style="position:absolute;top:10px;right:10px;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-        <button type="button" data-p3d-light-toggle style="border:1px solid rgba(246,216,166,0.45);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;background:rgba(20,3,8,0.82);color:#f6ead8;backdrop-filter:blur(6px);">☀️ Studio light</button>
-        <div data-p3d-light-menu style="display:none;flex-direction:column;gap:4px;background:rgba(20,3,8,0.92);border:1px solid rgba(246,216,166,0.35);border-radius:14px;padding:6px;min-width:142px;box-shadow:0 10px 24px rgba(0,0,0,0.4);">
-          ${LIGHTS.map((l, idx) => `
-            <button type="button" data-p3d-lidx="${idx}" style="text-align:left;border:none;border-radius:9px;padding:6px 9px;font-size:11px;font-weight:700;cursor:pointer;background:${idx === 0 ? '#f5ead8' : 'transparent'};color:${idx === 0 ? '#2b050d' : '#f5ead8'};">${l.label}</button>
-          `).join('')}
-        </div>
+      <div style="position:absolute;top:10px;right:10px;z-index:8;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:92%;">
+        ${LIGHTS.map((l, idx) => `
+          <button type="button" data-p3d-lidx="${idx}" style="border:1px solid rgba(246,216,166,0.35);border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:700;cursor:pointer;background:${idx === 0 ? '#f5ead8' : 'rgba(18,3,7,0.78)'};color:${idx === 0 ? '#2b050d' : '#f5ead8'};">${l.label}</button>
+        `).join('')}
       </div>
-      <div data-p3d-toast style="display:none;position:absolute;left:10px;right:10px;bottom:42px;z-index:7;background:rgba(16,3,7,0.92);border:1px solid rgba(246,216,166,0.35);color:#f6ead8;border-radius:12px;padding:7px 11px;align-items:center;justify-content:space-between;font-size:11px;">
+      <div data-p3d-toast style="display:none;position:absolute;left:10px;right:10px;bottom:40px;z-index:8;background:rgba(16,3,7,0.92);border:1px solid rgba(246,216,166,0.35);color:#f6ead8;border-radius:12px;padding:6px 10px;align-items:center;justify-content:space-between;font-size:11px;">
         <span data-p3d-toast-msg>Removed 1 stem</span>
-        <button type="button" data-p3d-undo style="border:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;background:#f0b45a;color:#24040a;">Undo</button>
+        <button type="button" data-p3d-undo style="border:none;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;background:#f0b45a;color:#24040a;">Undo</button>
       </div>
-      <div style="position:absolute;bottom:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:6;">
-        <span style="background:rgba(18,3,7,0.78);color:#f5ead8;border:1px solid rgba(246,216,166,0.25);font-size:11px;padding:4px 9px;border-radius:999px;">Drag to turn · Press & hold for breeze · Tap stem</span>
-        <span data-p3d-status style="background:rgba(18,3,7,0.78);color:#f0b45a;border:1px solid rgba(240,180,90,0.3);font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;display:none;">Breeze</span>
+      <div style="position:absolute;bottom:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:7;">
+        <span style="background:rgba(18,3,7,0.78);color:#f5ead8;border:1px solid rgba(246,216,166,0.25);font-size:10.5px;padding:3px 9px;border-radius:999px;">Drag to turn · Hold for breeze · Tap stem</span>
+        <span data-p3d-status style="background:rgba(18,3,7,0.82);color:#f0b45a;border:1px solid rgba(240,180,90,0.35);font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;display:none;">Breeze</span>
       </div>
     `;
 
     const canvas = host.querySelector('canvas');
     const ctx = canvas.getContext('2d');
-    const toggleBtn = host.querySelector('[data-p3d-light-toggle]');
-    const menuEl = host.querySelector('[data-p3d-light-menu]');
     const menuBtns = [...host.querySelectorAll('[data-p3d-lidx]')];
     const toastEl = host.querySelector('[data-p3d-toast]');
     const toastMsg = host.querySelector('[data-p3d-toast-msg]');
@@ -54,13 +49,13 @@
     let w = 0, h = 0, dpr = 1;
     let stems = [], lastRemoved = null, toastTimer = null;
     let wrapId = opts.wrapId || 'cream-linen', noteText = opts.note || '';
-    let lightIdx = 0, menuOpen = false;
+    let lightIdx = 0;
     let yaw = 0.16, targetYaw = 0.16, pitch = -0.1, targetPitch = -0.1;
     let drag = false, lastX = 0, lastY = 0, moved = 0;
     let holdBreeze = false, holdTimer = null, breeze = 0;
     const imgCache = new Map();
 
-    const pts = Array.from({ length: 34 }, () => ({
+    const pts = Array.from({ length: 30 }, () => ({
       x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 2.2,
       vx: (Math.random() - 0.5) * 0.0014, vy: 0.0012 + Math.random() * 0.0022, ph: Math.random() * 6.28
     }));
@@ -98,9 +93,11 @@
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const r = host.getBoundingClientRect();
-      w = Math.max(240, r.width || container.clientWidth || 360);
-      h = Math.max(280, r.height || container.clientHeight || 380);
+      const rect = container.getBoundingClientRect();
+      w = Math.max(260, Math.round(rect.width || container.clientWidth || 360));
+      h = Math.max(300, Math.round(rect.height || container.clientHeight || 380));
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -110,11 +107,11 @@
       const n = list.length;
       return list.map((item, i) => {
         const t = (i + 0.5) / Math.max(n, 1);
-        const rad = 18 + Math.sqrt(t) * 58;
+        const rad = 18 + Math.sqrt(t) * 56;
         const ang = i * 2.39996323;
         const bx = Math.cos(ang) * rad;
-        const bz = Math.sin(ang) * rad * 0.8;
-        const by = -78 - (1 - t) * 38;
+        const bz = Math.sin(ang) * rad * 0.78;
+        const by = -68 - (1 - t) * 34;
         const src = resolveFlowerSrc(item);
         const imgEntry = src ? loadImg(src) : null;
         const prev = stems[i];
@@ -123,7 +120,7 @@
           imgEntry,
           bx, by, bz,
           x: prev ? prev.x : bx * 0.2,
-          y: prev ? prev.y : 42,
+          y: prev ? prev.y : 35,
           z: prev ? prev.z : bz * 0.2,
           vx: 0, vy: 0, vz: 0,
           ph: prev ? prev.ph : Math.random() * 6.28,
@@ -133,33 +130,19 @@
     }
 
     function syncLightUI() {
-      const L = LIGHTS[lightIdx] || LIGHTS[0];
-      toggleBtn.textContent = L.label;
       menuBtns.forEach((b, idx) => {
         const active = idx === lightIdx;
-        b.style.background = active ? '#f5ead8' : 'transparent';
+        b.style.background = active ? '#f5ead8' : 'rgba(18,3,7,0.78)';
         b.style.color = active ? '#2b050d' : '#f5ead8';
       });
     }
-
-    toggleBtn.onclick = (e) => {
-      e.stopPropagation();
-      menuOpen = !menuOpen;
-      menuEl.style.display = menuOpen ? 'flex' : 'none';
-    };
 
     menuBtns.forEach((b) => {
       b.onclick = (e) => {
         e.stopPropagation();
         lightIdx = Number(b.dataset.p3dLidx) || 0;
-        menuOpen = false;
-        menuEl.style.display = 'none';
         syncLightUI();
       };
-    });
-
-    document.addEventListener('click', () => {
-      if (menuOpen) { menuOpen = false; menuEl.style.display = 'none'; }
     });
 
     function showRemovedToast(raw) {
@@ -263,7 +246,7 @@
       if (L.id === 'moon') {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(w * 0.2, 58, 16, 0, Math.PI * 2);
+        ctx.arc(w * 0.16, 48, 13, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(235, 244, 255, 0.85)';
         ctx.fill();
         ctx.restore();
@@ -293,10 +276,10 @@
 
       if (noteText) {
         ctx.save();
-        ctx.font = 'italic 600 16px Georgia, serif';
+        ctx.font = 'italic 600 15px Georgia, serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(248, 236, 216, 0.92)';
-        ctx.fillText(`«${noteText}»`, ox, 44);
+        ctx.fillText(`«${noteText}»`, ox, 36);
         ctx.restore();
       }
     }
@@ -306,31 +289,31 @@
       ctx.save();
       ctx.beginPath();
       if (!front) {
-        ctx.moveTo(ox - 88, oy - 36); ctx.lineTo(ox + 88, oy - 36);
-        ctx.lineTo(ox + 12, oy + 78); ctx.lineTo(ox - 12, oy + 78);
+        ctx.moveTo(ox - 82, oy - 30); ctx.lineTo(ox + 82, oy - 30);
+        ctx.lineTo(ox + 11, oy + 72); ctx.lineTo(ox - 11, oy + 72);
         ctx.closePath(); ctx.fillStyle = isVelvet ? '#4a0918' : '#dfd2be'; ctx.fill();
       } else {
-        ctx.moveTo(ox - 78, oy - 18); ctx.lineTo(ox + 78, oy - 18);
-        ctx.lineTo(ox + 10, oy + 80); ctx.lineTo(ox - 10, oy + 80);
+        ctx.moveTo(ox - 74, oy - 14); ctx.lineTo(ox + 74, oy - 14);
+        ctx.lineTo(ox + 10, oy + 74); ctx.lineTo(ox - 10, oy + 74);
         ctx.closePath(); ctx.fillStyle = isVelvet ? '#681024' : '#f5ede0'; ctx.fill();
         ctx.strokeStyle = isVelvet ? 'rgba(244,237,228,0.45)' : 'rgba(72,16,28,0.25)';
         ctx.lineWidth = 1.3; ctx.stroke();
 
         ctx.fillStyle = isVelvet ? '#efe5d6' : '#3b0812';
-        ctx.beginPath(); ctx.moveTo(ox - 20, oy + 42); ctx.lineTo(ox, oy + 50); ctx.lineTo(ox - 15, oy + 64); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(ox + 20, oy + 42); ctx.lineTo(ox, oy + 50); ctx.lineTo(ox + 15, oy + 64); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.arc(ox, oy + 50, 4.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(ox - 18, oy + 38); ctx.lineTo(ox, oy + 46); ctx.lineTo(ox - 14, oy + 60); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(ox + 18, oy + 38); ctx.lineTo(ox, oy + 46); ctx.lineTo(ox + 14, oy + 60); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(ox, oy + 46, 4.5, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
     }
 
     function drawFlower(s, ox, oy, t) {
       const top = proj(s.x, s.y, s.z, ox, oy);
-      const bot = proj(s.x * 0.08, 62, s.z * 0.08, ox, oy);
-      s.sx = top.sx; s.sy = top.sy; s.sr = 25 * top.sc; s.sz = top.rz;
+      const bot = proj(s.x * 0.08, 56, s.z * 0.08, ox, oy);
+      s.sx = top.sx; s.sy = top.sy; s.sr = 24 * top.sc; s.sz = top.rz;
 
-      const wb = breeze * 26 * top.sc;
-      const sw = Math.sin(t * 2.4 + s.ph) * (2.6 + breeze * 8) * top.sc;
+      const wb = breeze * 24 * top.sc;
+      const sw = Math.sin(t * 2.4 + s.ph) * (2.5 + breeze * 7) * top.sc;
       const fx = top.sx + wb + sw;
       const fy = top.sy;
 
@@ -339,10 +322,10 @@
       ctx.moveTo(bot.sx, bot.sy);
       ctx.quadraticCurveTo((bot.sx + top.sx) * 0.5 + wb * 0.5, (bot.sy + top.sy) * 0.5, fx, fy);
       ctx.strokeStyle = 'rgba(96, 145, 106, 0.9)';
-      ctx.lineWidth = Math.max(2, 3.6 * top.sc);
+      ctx.lineWidth = Math.max(2, 3.5 * top.sc);
       ctx.stroke();
 
-      const size = 56 * top.sc;
+      const size = 52 * top.sc;
       if (s.imgEntry && s.imgEntry.ready) {
         ctx.translate(fx, fy);
         ctx.rotate((wb + sw) * 0.016);
@@ -353,12 +336,12 @@
         for (let i = 0; i < 6; i++) {
           const a = (i / 6) * Math.PI * 2;
           ctx.beginPath();
-          ctx.arc(fx + Math.cos(a) * size * 0.16, fy + Math.sin(a) * size * 0.16, size * 0.18, 0, Math.PI * 2);
+          ctx.arc(fx + Math.cos(a) * size * 0.15, fy + Math.sin(a) * size * 0.15, size * 0.17, 0, Math.PI * 2);
           ctx.fillStyle = col;
           ctx.fill();
         }
         ctx.beginPath();
-        ctx.arc(fx, fy, size * 0.13, 0, Math.PI * 2);
+        ctx.arc(fx, fy, size * 0.12, 0, Math.PI * 2);
         ctx.fillStyle = '#fff1d6';
         ctx.fill();
       }
@@ -366,6 +349,7 @@
     }
 
     function loop(now) {
+      if (w < 260 || h < 300) resize();
       const t = now * 0.001;
       const L = LIGHTS[lightIdx] || LIGHTS[0];
       yaw += (targetYaw - yaw) * 0.14;
@@ -379,7 +363,7 @@
         s.x += s.vx; s.y += s.vy; s.z += s.vz;
       });
 
-      const ox = w * 0.5, oy = h * 0.46;
+      const ox = w * 0.5, oy = h * 0.48;
       drawSceneBg(ox, oy, t, L);
       drawWrapper(ox, oy, false);
 
@@ -393,12 +377,13 @@
     }
 
     window.addEventListener('resize', resize);
+    setTimeout(resize, 60);
     resize();
     if (Array.isArray(opts.items)) stems = layoutStems(opts.items);
     requestAnimationFrame(loop);
 
     return {
-      setItems(nextItems) { stems = layoutStems(nextItems || []); },
+      setItems(nextItems) { resize(); stems = layoutStems(nextItems || []); },
       setWrap(id) { wrapId = id || 'cream-linen'; },
       setNote(txt) { noteText = txt || ''; },
       cycleLight() { lightIdx = (lightIdx + 1) % LIGHTS.length; syncLightUI(); },
