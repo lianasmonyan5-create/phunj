@@ -3232,6 +3232,11 @@ async function handlePartnerLogin(e) {
     function __syncPhunj3D() {
       const stage = document.getElementById("bouquet-stage");
       if (!stage || typeof window.mountPhunj3D !== "function") return;
+      [...stage.children].forEach(ch => {
+        if (!ch.hasAttribute("data-p3d-host")) {
+          ch.style.display = "none";
+        }
+      });
       if (!__phunj3dInstance) {
         __phunj3dInstance = window.mountPhunj3D(stage, {
           items: typeof stems !== "undefined" ? stems : [],
@@ -3306,6 +3311,7 @@ async function handlePartnerLogin(e) {
           });
         }
       });
+          __syncPhunj3D();
     }
 
     function getGroupedStemsSummary() {
@@ -4009,5 +4015,10 @@ async function generateAiPreview() {
 </script>
 
 <script src="./phunj-3d-stage.js"></script>
+<script>
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(__syncPhunj3D, 80);
+    });
+</script>
 </body>
 </html>
