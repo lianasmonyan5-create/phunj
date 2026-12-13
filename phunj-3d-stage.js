@@ -79,16 +79,37 @@
       return entry;
     }
 
-    function resolveFlowerEntry(item) {
+    function resolveFlowerEntry(item, idx) {
       if (!item) return null;
       const base = item.flower || item.stem || item;
+
+      if (typeof window.cutoutCache === 'object' && window.cutoutCache && base.key && window.cutoutCache[base.key]) {
+        const cached = loadImg(window.cutoutCache[base.key]);
+        if (cached && !cached.failed) return cached;
+      }
+
+      if (typeof window.getCutoutUrl === 'function') {
+        try {
+          window.getCutoutUrl(base, (readyUrl) => {
+            if (readyUrl && stems[idx]) {
+              const e = loadImg(readyUrl);
+              if (e && !e.failed) stems[idx].imgEntry = e;
+            }
+          });
+        } catch (_) {}
+      }
+
       const candidates = [
         typeof base === 'string' ? base : '',
         base.img, base.image, base.src, base.photo, base.thumb,
         item.img, item.image, item.src
       ].filter(Boolean);
 
-      const label = String(base.name || base.label || base.id || item.name || '').toLowerCase();
+      if (Array.isArray(base.candidates)) {
+        candidates.push(...base.candidates);
+      }
+
+      const label = String((base.names && (base.names.en || base.names.hy || base.names.ru)) || base.name || base.label || base.id || '').toLowerCase();
       if (label.includes('eucalyptus') && (label.includes('burgundy') || label.includes('red'))) {
         candidates.push('./images/eucalyptus-burgundy.jpg');
       } else if (label.includes('eucalyptus')) {
@@ -131,7 +152,7 @@
         const bx = Math.cos(ang) * rad;
         const bz = Math.sin(ang) * rad * 0.8;
         const by = -74 - (1 - t) * 38;
-        const imgEntry = resolveFlowerEntry(item);
+        const imgEntry = resolveFlowerEntry(item, i);
         const prev = stems[i];
         return {
           raw: item,
@@ -164,7 +185,7 @@
     });
 
     function showRemovedToast(raw) {
-      const label = raw?.name || raw?.label || raw?.flower?.name || 'stem';
+      const label = (raw?.names && (raw.names.en || raw.names.hy || raw.names.ru)) || raw?.name || raw?.label || 'stem';
       toastMsg.textContent = `Took out ${label}. Undo puts it back.`;
       toastEl.style.display = 'flex';
       clearTimeout(toastTimer);
