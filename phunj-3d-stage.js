@@ -56,25 +56,56 @@
       vx: (Math.random() - 0.5) * 0.0014, vy: 0.0012 + Math.random() * 0.0022, ph: Math.random() * 6.28
     }));
 
+    function normalizeImgPath(raw) {
+      if (!raw || typeof raw !== 'string') return '';
+      const clean = raw.trim();
+      if (!clean || clean.includes('-9.jpg') || clean.endsWith('/9.jpg') || clean === '9.jpg') return '';
+      if (clean.startsWith('http') || clean.startsWith('data:') || clean.startsWith('./') || clean.startsWith('/')) {
+        return clean;
+      }
+      return './images/' + clean.replace(/^\/+/, '');
+    }
+
     function loadImg(url) {
-      if (!url) return null;
-      if (imgCache.has(url)) return imgCache.get(url);
+      const norm = normalizeImgPath(url);
+      if (!norm) return null;
+      if (imgCache.has(norm)) return imgCache.get(norm);
       const im = new Image();
-      im.src = url;
-      const entry = { im, ready: false };
+      const entry = { im, ready: false, failed: false };
       im.onload = () => { entry.ready = true; };
-      imgCache.set(url, entry);
+      im.onerror = () => { entry.failed = true; };
+      im.src = norm;
+      imgCache.set(norm, entry);
       return entry;
     }
 
-    function resolveFlowerSrc(item) {
-      if (!item) return '';
-      if (typeof window.cutoutCache === 'object' && window.cutoutCache && item.key && window.cutoutCache[item.key]) {
-        return window.cutoutCache[item.key];
-      }
+    function resolveFlowerEntry(item) {
+      if (!item) return null;
       const base = item.flower || item.stem || item;
-      if (typeof base === 'string') return base;
-      return base.img || base.image || base.src || base.photo || base.thumb || item.img || item.image || item.src || '';
+      const candidates = [
+        typeof base === 'string' ? base : '',
+        base.img, base.image, base.src, base.photo, base.thumb,
+        item.img, item.image, item.src
+      ].filter(Boolean);
+
+      const label = String(base.name || base.label || base.id || item.name || '').toLowerCase();
+      if (label.includes('eucalyptus') && (label.includes('burgundy') || label.includes('red'))) {
+        candidates.push('./images/eucalyptus-burgundy.jpg');
+      } else if (label.includes('eucalyptus')) {
+        candidates.push('./images/eucalyptus-green.jpg');
+      } else if (label.includes('grass')) {
+        candidates.push('./images/grass-green.jpg');
+      } else if (label.includes('poppy')) {
+        candidates.push('./images/cali-poppy.jpg');
+      } else if (label.includes('lily')) {
+        candidates.push('./images/white-lily.jpg');
+      }
+
+      for (const c of candidates) {
+        const entry = loadImg(c);
+        if (entry && !entry.failed) return entry;
+      }
+      return null;
     }
 
     function resize() {
@@ -100,8 +131,7 @@
         const bx = Math.cos(ang) * rad;
         const bz = Math.sin(ang) * rad * 0.8;
         const by = -74 - (1 - t) * 38;
-        const src = resolveFlowerSrc(item);
-        const imgEntry = src ? loadImg(src) : null;
+        const imgEntry = resolveFlowerEntry(item);
         const prev = stems[i];
         return {
           raw: item,
@@ -314,7 +344,7 @@
       ctx.stroke();
 
       const size = 56 * top.sc;
-      if (s.imgEntry && s.imgEntry.ready) {
+      if (s.imgEntry && s.imgEntry.ready && !s.imgEntry.failed) {
         ctx.translate(fx, fy);
         ctx.rotate((wb + sw) * 0.016);
         ctx.drawImage(s.imgEntry.im, -size * 0.5, -size * 0.5, size, size);
