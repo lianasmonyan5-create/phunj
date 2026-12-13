@@ -297,6 +297,7 @@
 
     function drawWrapper3D(ox, oy, front, L) {
       const isVelvet = String(wrapId).includes('velvet') || String(wrapId).includes('burgundy');
+      const lx = (L && Array.isArray(L.lightDir)) ? L.lightDir[0] : -0.5;
       const topL = proj(0, -24, 0, ox, oy);
       const botL = proj(0, 78, 0, ox, oy);
       const halfTop = 86 * topL.sc;
@@ -305,7 +306,6 @@
 
       ctx.save();
       if (!front) {
-        // 3D հետևի կոնաձև թուղթ + ստվեր
         const backGrad = ctx.createLinearGradient(topL.sx - halfTop, topL.sy, topL.sx + halfTop, botL.sy);
         if (isVelvet) {
           backGrad.addColorStop(0, '#5a0c1d');
@@ -325,12 +325,29 @@
         ctx.fillStyle = backGrad;
         ctx.fill();
       } else {
-        // 3D առջևի կոնաձև ծալք՝ ձախ ու աջ կողմերի ծավալային լուսաստվերով
         const fTop = proj(0, -6, 22, ox, oy);
         const fBot = proj(0, 80, 14, ox, oy);
         const fHalfTop = 78 * fTop.sc;
         const fHalfBot = 10 * fBot.sc;
-        const creaseX = fTop.sx + Math.sin(yaw) * 18 * fTop.sc;
+        const creaseX = fTop.sx + (Math.sin(yaw) * 18 + lx * 10) * fTop.sc;
+
+        // Ձախ եզրային 3D շերտ
+        ctx.beginPath();
+        ctx.moveTo(fTop.sx - fHalfTop, fTop.sy);
+        ctx.lineTo(fTop.sx - fHalfTop * 0.86, fTop.sy + 4 * fTop.sc);
+        ctx.lineTo(fBot.sx - fHalfBot, fBot.sy);
+        ctx.closePath();
+        ctx.fillStyle = isVelvet ? 'rgba(255, 225, 190, 0.14)' : 'rgba(255, 252, 245, 0.55)';
+        ctx.fill();
+
+        // Աջ եզրային 3D ստվեր
+        ctx.beginPath();
+        ctx.moveTo(fTop.sx + fHalfTop, fTop.sy);
+        ctx.lineTo(fTop.sx + fHalfTop * 0.86, fTop.sy + 4 * fTop.sc);
+        ctx.lineTo(fBot.sx + fHalfBot, fBot.sy);
+        ctx.closePath();
+        ctx.fillStyle = isVelvet ? 'rgba(15, 2, 6, 0.42)' : 'rgba(92, 66, 38, 0.24)';
+        ctx.fill();
 
         const frontGrad = ctx.createLinearGradient(fTop.sx - fHalfTop, fTop.sy, fTop.sx + fHalfTop, fBot.sy);
         if (isVelvet) {
@@ -352,12 +369,12 @@
         ctx.fillStyle = frontGrad;
         ctx.fill();
 
-        // Ուղղահայաց 3D ծալքի գիծ
+        // Կենտրոնական 3D ծալք
         ctx.beginPath();
         ctx.moveTo(creaseX, fTop.sy + 8 * fTop.sc);
         ctx.lineTo(fBot.sx, fBot.sy);
-        ctx.strokeStyle = isVelvet ? 'rgba(255,220,180,0.16)' : 'rgba(65,15,25,0.14)';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = isVelvet ? 'rgba(255,220,180,0.18)' : 'rgba(65,15,25,0.16)';
+        ctx.lineWidth = 1.3;
         ctx.stroke();
 
         // 3D ժապավեն / հանգույց
@@ -383,7 +400,6 @@
       }
       ctx.restore();
     }
-
     function drawFlower3D(s, ox, oy, t) {
       const top = proj(s.x, s.y, s.z, ox, oy);
       const mid = proj(s.x * 0.45, (s.y + 60) * 0.5, s.z * 0.45, ox, oy);
