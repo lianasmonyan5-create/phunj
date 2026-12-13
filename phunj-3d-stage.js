@@ -1,10 +1,10 @@
 (() => {
   const LIGHTS = [
-    { id: 'studio', label: '☀️ Studio', top: '#4b0816', bot: '#1b0208', tint: null, pt: 'none' },
-    { id: 'golden', label: '🌅 Golden', top: '#8a3e1c', bot: '#240810', tint: 'rgba(255,175,70,0.14)', pt: 'none' },
-    { id: 'candle', label: '🕯️ Candle', top: '#562114', bot: '#140509', tint: 'rgba(255,145,50,0.18)', pt: 'fire' },
-    { id: 'moon',   label: '🌙 Moon',   top: '#10203e', bot: '#050914', tint: 'rgba(80,140,255,0.16)', pt: 'fire' },
-    { id: 'snow',   label: '❄️ Snow',   top: '#28364e', bot: '#0e1420', tint: 'rgba(220,240,255,0.12)', pt: 'snow' }
+    { id: 'studio', label: '☀️ Studio light', hint: '', top: '#4b0816', bot: '#1b0208', tint: null, pt: 'none' },
+    { id: 'golden', label: '🌅 Golden hour', hint: 'Warm golden light', top: '#8a3e1c', bot: '#240810', tint: 'rgba(255,175,70,0.14)', pt: 'none' },
+    { id: 'candle', label: '🕯️ Candlelight', hint: 'Warm candlelight glow', top: '#562114', bot: '#140509', tint: 'rgba(255,145,50,0.18)', pt: 'fire' },
+    { id: 'moon',   label: '🌙 Moonlight', hint: 'Moonlight and fireflies', top: '#10203e', bot: '#050914', tint: 'rgba(80,140,255,0.16)', pt: 'fire' },
+    { id: 'snow',   label: '❄️ First snow', hint: 'First snow of the winter', top: '#28364e', bot: '#0e1420', tint: 'rgba(220,240,255,0.12)', pt: 'snow' }
   ];
 
   window.mountPhunj3D = function mountPhunj3D(container, opts = {}) {
@@ -22,13 +22,17 @@
             <button type="button" data-p3d-lidx="${idx}" style="border:1px solid rgba(246,216,166,0.35);border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:700;cursor:pointer;background:${idx === 0 ? '#f5ead8' : 'rgba(18,3,7,0.78)'};color:${idx === 0 ? '#2b050d' : '#f5ead8'};">${l.label}</button>
           `).join('')}
         </div>
-        <div data-p3d-toast style="display:none;position:absolute;left:10px;right:10px;bottom:40px;z-index:8;background:rgba(16,3,7,0.92);border:1px solid rgba(246,216,166,0.35);color:#f6ead8;border-radius:12px;padding:6px 10px;align-items:center;justify-content:space-between;font-size:11px;">
+        <div data-p3d-mode-hint style="display:none;position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:8;background:rgba(16,3,7,0.84);border:1px solid rgba(246,216,166,0.28);color:#f6ead8;border-radius:999px;padding:4px 12px;font-size:11px;white-space:nowrap;pointer-events:none;"></div>
+        <div data-p3d-toast style="display:none;position:absolute;left:10px;right:10px;bottom:42px;z-index:8;background:rgba(16,3,7,0.92);border:1px solid rgba(246,216,166,0.35);color:#f6ead8;border-radius:12px;padding:6px 10px;align-items:center;justify-content:space-between;font-size:11px;">
           <span data-p3d-toast-msg>Took out 1 stem. Undo puts it back.</span>
           <button type="button" data-p3d-undo style="border:none;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;background:#f0b45a;color:#24040a;">Undo</button>
         </div>
-        <div style="position:absolute;bottom:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:7;">
-          <span style="background:rgba(18,3,7,0.78);color:#f5ead8;border:1px solid rgba(246,216,166,0.25);font-size:10.5px;padding:3px 9px;border-radius:999px;">Drag to turn · Hold for breeze · Tap stem</span>
-          <span data-p3d-status style="background:rgba(18,3,7,0.82);color:#f0b45a;border:1px solid rgba(240,180,90,0.35);font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;display:none;">Breeze</span>
+        <div style="position:absolute;bottom:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:7;">
+          <span style="pointer-events:none;background:rgba(18,3,7,0.78);color:#f5ead8;border:1px solid rgba(246,216,166,0.25);font-size:10.5px;padding:3px 9px;border-radius:999px;">Drag to turn · Hold for breeze · Tap stem</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span data-p3d-status style="pointer-events:none;background:rgba(18,3,7,0.82);color:#f0b45a;border:1px solid rgba(240,180,90,0.35);font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;display:none;">Breeze</span>
+            <button type="button" data-p3d-clear style="border:1px solid rgba(246,216,166,0.35);border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:700;cursor:pointer;background:rgba(18,3,7,0.84);color:#f5ead8;">Clear</button>
+          </div>
         </div>
       </div>
     `;
@@ -37,13 +41,15 @@
     const canvas = host.querySelector('canvas');
     const ctx = canvas.getContext('2d');
     const menuBtns = [...host.querySelectorAll('[data-p3d-lidx]')];
+    const modeHintEl = host.querySelector('[data-p3d-mode-hint]');
     const toastEl = host.querySelector('[data-p3d-toast]');
     const toastMsg = host.querySelector('[data-p3d-toast-msg]');
     const undoBtn = host.querySelector('[data-p3d-undo]');
+    const clearBtn = host.querySelector('[data-p3d-clear]');
     const breezeBadge = host.querySelector('[data-p3d-status]');
 
     let w = 0, h = 0, dpr = 1;
-    let stems = [], lastRemoved = null, toastTimer = null;
+    let stems = [], lastRemoved = null, toastTimer = null, hintTimer = null;
     let wrapId = opts.wrapId || 'cream-linen', noteText = opts.note || '';
     let lightIdx = 0;
     let yaw = 0.16, targetYaw = 0.16, pitch = -0.1, targetPitch = -0.1;
@@ -51,7 +57,7 @@
     let holdBreeze = false, holdTimer = null, breeze = 0;
     const imgCache = new Map();
 
-    const pts = Array.from({ length: 30 }, () => ({
+    const pts = Array.from({ length: 34 }, () => ({
       x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 2.2,
       vx: (Math.random() - 0.5) * 0.0014, vy: 0.0012 + Math.random() * 0.0022, ph: Math.random() * 6.28
     }));
@@ -75,6 +81,7 @@
       const base = item.flower || item.stem || item;
       const candidates = [];
 
+      if (item._resolvedSrc) candidates.push(item._resolvedSrc);
       if (typeof window.cutoutCache === 'object' && window.cutoutCache && base.key && window.cutoutCache[base.key]) {
         candidates.push(window.cutoutCache[base.key]);
       }
@@ -122,11 +129,11 @@
       const n = list.length;
       return list.map((item, i) => {
         const t = (i + 0.5) / Math.max(n, 1);
-        const rad = 20 + Math.sqrt(t) * 62;
+        const rad = 20 + Math.sqrt(t) * 64;
         const ang = i * 2.39996323;
         const bx = Math.cos(ang) * rad;
         const bz = Math.sin(ang) * rad * 0.8;
-        const by = -74 - (1 - t) * 38;
+        const by = -76 - (1 - t) * 40;
         const imgEntry = resolveFlowerEntry(item, i);
         const prev = stems[i];
         return {
@@ -143,12 +150,27 @@
       });
     }
 
+    function showModeHint(txt) {
+      if (!txt) {
+        modeHintEl.style.display = 'none';
+        return;
+      }
+      modeHintEl.textContent = txt;
+      modeHintEl.style.display = 'block';
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => {
+        modeHintEl.style.display = 'none';
+      }, 2400);
+    }
+
     function syncLightUI() {
       menuBtns.forEach((b, idx) => {
         const active = idx === lightIdx;
         b.style.background = active ? '#f5ead8' : 'rgba(18,3,7,0.78)';
         b.style.color = active ? '#2b050d' : '#f5ead8';
       });
+      const L = LIGHTS[lightIdx] || LIGHTS[0];
+      showModeHint(L.hint);
     }
 
     menuBtns.forEach((b) => {
@@ -170,13 +192,23 @@
       }, 4500);
     }
 
-    undoBtn.onclick = () => {
+    undoBtn.onclick = (e) => {
+      e.stopPropagation();
       if (!lastRemoved) return;
       const nextRaw = [...stems.map(s => s.raw), lastRemoved];
       stems = layoutStems(nextRaw);
       lastRemoved = null;
       toastEl.style.display = 'none';
       if (typeof opts.onChange === 'function') opts.onChange(nextRaw);
+    };
+
+    clearBtn.onclick = (e) => {
+      e.stopPropagation();
+      if (!stems.length) return;
+      lastRemoved = stems[stems.length - 1].raw;
+      stems = [];
+      toastEl.style.display = 'none';
+      if (typeof opts.onChange === 'function') opts.onChange([]);
     };
 
     canvas.addEventListener('pointerdown', e => {
@@ -260,7 +292,7 @@
       if (L.id === 'moon') {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(w * 0.16, 48, 13, 0, Math.PI * 2);
+        ctx.arc(w * 0.84, 56, 14, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(235, 244, 255, 0.85)';
         ctx.fill();
         ctx.restore();

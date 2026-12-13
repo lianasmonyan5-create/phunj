@@ -3299,20 +3299,7 @@ async function handlePartnerLogin(e) {
 
       prevRenderedUids = nextUids;
 
-      stage.innerHTML = `<div class="bouquet-floor-shadow"></div>` + wrapLayers.back + stemsHtml + wrapLayers.front;
-      apply3DCamera();
-      bindDragEvents(stage);
-
-      stems.forEach(s => {
-        if (!cutoutCache[s.key]) {
-          getCutoutUrl(s, url => {
-            stage.querySelectorAll(`img[data-stem-key="${s.key}"]`).forEach(el => {
-              el.src = url;
-            });
-          });
-        }
-      });
-          __syncPhunj3D();
+      __syncPhunj3D();
     }
 
     function getGroupedStemsSummary() {
