@@ -12,32 +12,28 @@
 
     container.style.position = 'relative';
     container.style.overflow = 'hidden';
+    container.style.transform = 'none';
 
-    let host = container.querySelector('[data-p3d-host]');
-    if (!host) {
-      host = document.createElement('div');
-      host.setAttribute('data-p3d-host', '1');
-      container.appendChild(host);
-    }
-    host.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;z-index:5;pointer-events:auto;';
-
-    host.innerHTML = `
-      <canvas style="display:block;width:100%;height:100%;cursor:grab;touch-action:none;"></canvas>
-      <div style="position:absolute;top:10px;right:10px;z-index:8;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:92%;">
-        ${LIGHTS.map((l, idx) => `
-          <button type="button" data-p3d-lidx="${idx}" style="border:1px solid rgba(246,216,166,0.35);border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:700;cursor:pointer;background:${idx === 0 ? '#f5ead8' : 'rgba(18,3,7,0.78)'};color:${idx === 0 ? '#2b050d' : '#f5ead8'};">${l.label}</button>
-        `).join('')}
-      </div>
-      <div data-p3d-toast style="display:none;position:absolute;left:10px;right:10px;bottom:40px;z-index:8;background:rgba(16,3,7,0.92);border:1px solid rgba(246,216,166,0.35);color:#f6ead8;border-radius:12px;padding:6px 10px;align-items:center;justify-content:space-between;font-size:11px;">
-        <span data-p3d-toast-msg>Removed 1 stem</span>
-        <button type="button" data-p3d-undo style="border:none;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;background:#f0b45a;color:#24040a;">Undo</button>
-      </div>
-      <div style="position:absolute;bottom:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:7;">
-        <span style="background:rgba(18,3,7,0.78);color:#f5ead8;border:1px solid rgba(246,216,166,0.25);font-size:10.5px;padding:3px 9px;border-radius:999px;">Drag to turn · Hold for breeze · Tap stem</span>
-        <span data-p3d-status style="background:rgba(18,3,7,0.82);color:#f0b45a;border:1px solid rgba(240,180,90,0.35);font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;display:none;">Breeze</span>
+    container.innerHTML = `
+      <div data-p3d-host="1" style="position:relative;width:100%;height:100%;min-height:380px;overflow:hidden;border-radius:12px;">
+        <canvas style="display:block;width:100%;height:100%;cursor:grab;touch-action:none;"></canvas>
+        <div style="position:absolute;top:10px;right:10px;z-index:8;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:92%;">
+          ${LIGHTS.map((l, idx) => `
+            <button type="button" data-p3d-lidx="${idx}" style="border:1px solid rgba(246,216,166,0.35);border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:700;cursor:pointer;background:${idx === 0 ? '#f5ead8' : 'rgba(18,3,7,0.78)'};color:${idx === 0 ? '#2b050d' : '#f5ead8'};">${l.label}</button>
+          `).join('')}
+        </div>
+        <div data-p3d-toast style="display:none;position:absolute;left:10px;right:10px;bottom:40px;z-index:8;background:rgba(16,3,7,0.92);border:1px solid rgba(246,216,166,0.35);color:#f6ead8;border-radius:12px;padding:6px 10px;align-items:center;justify-content:space-between;font-size:11px;">
+          <span data-p3d-toast-msg>Took out 1 stem. Undo puts it back.</span>
+          <button type="button" data-p3d-undo style="border:none;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;background:#f0b45a;color:#24040a;">Undo</button>
+        </div>
+        <div style="position:absolute;bottom:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:7;">
+          <span style="background:rgba(18,3,7,0.78);color:#f5ead8;border:1px solid rgba(246,216,166,0.25);font-size:10.5px;padding:3px 9px;border-radius:999px;">Drag to turn · Hold for breeze · Tap stem</span>
+          <span data-p3d-status style="background:rgba(18,3,7,0.82);color:#f0b45a;border:1px solid rgba(240,180,90,0.35);font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;display:none;">Breeze</span>
+        </div>
       </div>
     `;
 
+    const host = container.querySelector('[data-p3d-host]');
     const canvas = host.querySelector('canvas');
     const ctx = canvas.getContext('2d');
     const menuBtns = [...host.querySelectorAll('[data-p3d-lidx]')];
@@ -71,31 +67,20 @@
       return entry;
     }
 
-    function findDomImgSrc(item) {
-      const imgs = [...document.querySelectorAll('img')].filter(el => !el.closest('[data-p3d-host]') && el.src);
-      const label = String(item?.name || item?.label || item?.title || item?.id || '').toLowerCase();
-      if (label) {
-        const hit = imgs.find(el => (el.alt || '').toLowerCase().includes(label) || (el.src || '').toLowerCase().includes(label.replace(/\s+/g, '-')));
-        if (hit) return hit.src;
-      }
-      const catalogImg = imgs.find(el => el.complete && el.naturalWidth > 20 && el.naturalHeight > 20 && !el.src.includes('data:image/svg'));
-      return catalogImg ? catalogImg.src : '';
-    }
-
     function resolveFlowerSrc(item) {
       if (!item) return '';
       const base = item.flower || item.stem || item;
       if (typeof base === 'string') return base;
-      const direct = base.img || base.image || base.src || base.photo || base.thumb || item.img || item.image || item.src || '';
-      if (direct) return direct;
-      return findDomImgSrc(base);
+      return base.img || base.image || base.src || base.photo || base.thumb || item.img || item.image || item.src || '';
     }
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = container.getBoundingClientRect();
-      w = Math.max(260, Math.round(rect.width || container.clientWidth || 360));
-      h = Math.max(300, Math.round(rect.height || container.clientHeight || 380));
+      w = Math.max(260, Math.round(rect.width || container.clientWidth || 420));
+      h = Math.max(360, Math.round(rect.height || container.clientHeight || 420));
+      host.style.width = w + 'px';
+      host.style.height = h + 'px';
       canvas.style.width = w + 'px';
       canvas.style.height = h + 'px';
       canvas.width = Math.floor(w * dpr);
@@ -107,11 +92,11 @@
       const n = list.length;
       return list.map((item, i) => {
         const t = (i + 0.5) / Math.max(n, 1);
-        const rad = 18 + Math.sqrt(t) * 56;
+        const rad = 20 + Math.sqrt(t) * 62;
         const ang = i * 2.39996323;
         const bx = Math.cos(ang) * rad;
-        const bz = Math.sin(ang) * rad * 0.78;
-        const by = -68 - (1 - t) * 34;
+        const bz = Math.sin(ang) * rad * 0.8;
+        const by = -74 - (1 - t) * 38;
         const src = resolveFlowerSrc(item);
         const imgEntry = src ? loadImg(src) : null;
         const prev = stems[i];
@@ -119,12 +104,12 @@
           raw: item,
           imgEntry,
           bx, by, bz,
-          x: prev ? prev.x : bx * 0.2,
+          x: prev ? prev.x : bx * 0.25,
           y: prev ? prev.y : 35,
-          z: prev ? prev.z : bz * 0.2,
+          z: prev ? prev.z : bz * 0.25,
           vx: 0, vy: 0, vz: 0,
           ph: prev ? prev.ph : Math.random() * 6.28,
-          sx: 0, sy: 0, sr: 25, sz: 0
+          sx: 0, sy: 0, sr: 26, sz: 0
         };
       });
     }
@@ -279,7 +264,7 @@
         ctx.font = 'italic 600 15px Georgia, serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(248, 236, 216, 0.92)';
-        ctx.fillText(`«${noteText}»`, ox, 36);
+        ctx.fillText(`«${noteText}»`, ox, 38);
         ctx.restore();
       }
     }
@@ -289,30 +274,30 @@
       ctx.save();
       ctx.beginPath();
       if (!front) {
-        ctx.moveTo(ox - 82, oy - 30); ctx.lineTo(ox + 82, oy - 30);
-        ctx.lineTo(ox + 11, oy + 72); ctx.lineTo(ox - 11, oy + 72);
+        ctx.moveTo(ox - 86, oy - 26); ctx.lineTo(ox + 86, oy - 26);
+        ctx.lineTo(ox + 12, oy + 78); ctx.lineTo(ox - 12, oy + 78);
         ctx.closePath(); ctx.fillStyle = isVelvet ? '#4a0918' : '#dfd2be'; ctx.fill();
       } else {
-        ctx.moveTo(ox - 74, oy - 14); ctx.lineTo(ox + 74, oy - 14);
-        ctx.lineTo(ox + 10, oy + 74); ctx.lineTo(ox - 10, oy + 74);
+        ctx.moveTo(ox - 78, oy - 10); ctx.lineTo(ox + 78, oy - 10);
+        ctx.lineTo(ox + 10, oy + 80); ctx.lineTo(ox - 10, oy + 80);
         ctx.closePath(); ctx.fillStyle = isVelvet ? '#681024' : '#f5ede0'; ctx.fill();
         ctx.strokeStyle = isVelvet ? 'rgba(244,237,228,0.45)' : 'rgba(72,16,28,0.25)';
         ctx.lineWidth = 1.3; ctx.stroke();
 
         ctx.fillStyle = isVelvet ? '#efe5d6' : '#3b0812';
-        ctx.beginPath(); ctx.moveTo(ox - 18, oy + 38); ctx.lineTo(ox, oy + 46); ctx.lineTo(ox - 14, oy + 60); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(ox + 18, oy + 38); ctx.lineTo(ox, oy + 46); ctx.lineTo(ox + 14, oy + 60); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.arc(ox, oy + 46, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(ox - 18, oy + 42); ctx.lineTo(ox, oy + 50); ctx.lineTo(ox - 14, oy + 64); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(ox + 18, oy + 42); ctx.lineTo(ox, oy + 50); ctx.lineTo(ox + 14, oy + 64); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(ox, oy + 50, 4.5, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
     }
 
     function drawFlower(s, ox, oy, t) {
       const top = proj(s.x, s.y, s.z, ox, oy);
-      const bot = proj(s.x * 0.08, 56, s.z * 0.08, ox, oy);
-      s.sx = top.sx; s.sy = top.sy; s.sr = 24 * top.sc; s.sz = top.rz;
+      const bot = proj(s.x * 0.08, 60, s.z * 0.08, ox, oy);
+      s.sx = top.sx; s.sy = top.sy; s.sr = 26 * top.sc; s.sz = top.rz;
 
-      const wb = breeze * 24 * top.sc;
+      const wb = breeze * 25 * top.sc;
       const sw = Math.sin(t * 2.4 + s.ph) * (2.5 + breeze * 7) * top.sc;
       const fx = top.sx + wb + sw;
       const fy = top.sy;
@@ -322,10 +307,10 @@
       ctx.moveTo(bot.sx, bot.sy);
       ctx.quadraticCurveTo((bot.sx + top.sx) * 0.5 + wb * 0.5, (bot.sy + top.sy) * 0.5, fx, fy);
       ctx.strokeStyle = 'rgba(96, 145, 106, 0.9)';
-      ctx.lineWidth = Math.max(2, 3.5 * top.sc);
+      ctx.lineWidth = Math.max(2, 3.6 * top.sc);
       ctx.stroke();
 
-      const size = 52 * top.sc;
+      const size = 56 * top.sc;
       if (s.imgEntry && s.imgEntry.ready) {
         ctx.translate(fx, fy);
         ctx.rotate((wb + sw) * 0.016);
@@ -336,12 +321,12 @@
         for (let i = 0; i < 6; i++) {
           const a = (i / 6) * Math.PI * 2;
           ctx.beginPath();
-          ctx.arc(fx + Math.cos(a) * size * 0.15, fy + Math.sin(a) * size * 0.15, size * 0.17, 0, Math.PI * 2);
+          ctx.arc(fx + Math.cos(a) * size * 0.16, fy + Math.sin(a) * size * 0.16, size * 0.18, 0, Math.PI * 2);
           ctx.fillStyle = col;
           ctx.fill();
         }
         ctx.beginPath();
-        ctx.arc(fx, fy, size * 0.12, 0, Math.PI * 2);
+        ctx.arc(fx, fy, size * 0.13, 0, Math.PI * 2);
         ctx.fillStyle = '#fff1d6';
         ctx.fill();
       }
@@ -349,7 +334,7 @@
     }
 
     function loop(now) {
-      if (w < 260 || h < 300) resize();
+      if (w < 260 || h < 360) resize();
       const t = now * 0.001;
       const L = LIGHTS[lightIdx] || LIGHTS[0];
       yaw += (targetYaw - yaw) * 0.14;
@@ -363,7 +348,7 @@
         s.x += s.vx; s.y += s.vy; s.z += s.vz;
       });
 
-      const ox = w * 0.5, oy = h * 0.48;
+      const ox = w * 0.5, oy = h * 0.52;
       drawSceneBg(ox, oy, t, L);
       drawWrapper(ox, oy, false);
 
