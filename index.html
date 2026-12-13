@@ -3230,10 +3230,16 @@ async function handlePartnerLogin(e) {
     
     let __phunj3dInstance = null;
     function __syncPhunj3D() {
-      const host = document.getElementById("bouquet-stage");
-      if (!host || typeof window.mountPhunj3D !== "function") return;
+      const vp = document.getElementById("bouquet-viewport") || document.getElementById("bouquet-stage");
+      const oldStage = document.getElementById("bouquet-stage");
+      if (oldStage && vp && oldStage !== vp) {
+        [...oldStage.children].forEach(ch => {
+          if (!ch.hasAttribute("data-p3d-host")) ch.style.display = "none";
+        });
+      }
+      if (!vp || typeof window.mountPhunj3D !== "function") return;
       if (!__phunj3dInstance) {
-        __phunj3dInstance = window.mountPhunj3D(host, {
+        __phunj3dInstance = window.mountPhunj3D(vp, {
           items: typeof stems !== "undefined" ? stems : [],
           wrapId: typeof currentWrap !== "undefined" && currentWrap ? currentWrap.id : "cream-linen",
           onChange(updated) {
