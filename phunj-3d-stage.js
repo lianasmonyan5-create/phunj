@@ -56,37 +56,35 @@
       vx: (Math.random() - 0.5) * 0.0014, vy: 0.0012 + Math.random() * 0.0022, ph: Math.random() * 6.28
     }));
 
-    function normalizeImgPath(raw) {
-      if (!raw || typeof raw !== 'string') return '';
-      const clean = raw.trim();
-      if (!clean || clean.includes('-9.jpg') || clean.endsWith('/9.jpg') || clean === '9.jpg') return '';
-      if (clean.startsWith('http') || clean.startsWith('data:') || clean.startsWith('./') || clean.startsWith('/')) {
-        return clean;
-      }
-      return './images/' + clean.replace(/^\/+/, '');
-    }
-
     function loadImg(url) {
-      const norm = normalizeImgPath(url);
-      if (!norm) return null;
-      if (imgCache.has(norm)) return imgCache.get(norm);
+      if (!url || typeof url !== 'string') return null;
+      const clean = url.trim();
+      if (!clean) return null;
+      if (imgCache.has(clean)) return imgCache.get(clean);
       const im = new Image();
       const entry = { im, ready: false, failed: false };
       im.onload = () => { entry.ready = true; };
       im.onerror = () => { entry.failed = true; };
-      im.src = norm;
-      imgCache.set(norm, entry);
+      im.src = clean;
+      imgCache.set(clean, entry);
       return entry;
     }
 
     function resolveFlowerEntry(item, idx) {
       if (!item) return null;
       const base = item.flower || item.stem || item;
+      const candidates = [];
 
       if (typeof window.cutoutCache === 'object' && window.cutoutCache && base.key && window.cutoutCache[base.key]) {
-        const cached = loadImg(window.cutoutCache[base.key]);
-        if (cached && !cached.failed) return cached;
+        candidates.push(window.cutoutCache[base.key]);
       }
+      if (Array.isArray(base.candidates) && base.candidates.length) {
+        candidates.push(...base.candidates);
+      }
+      if (typeof base === 'string') candidates.push(base);
+      [base.img, base.image, base.src, base.photo, base.thumb, item.img, item.image, item.src]
+        .filter(Boolean)
+        .forEach(u => candidates.push(u));
 
       if (typeof window.getCutoutUrl === 'function') {
         try {
@@ -97,29 +95,6 @@
             }
           });
         } catch (_) {}
-      }
-
-      const candidates = [
-        typeof base === 'string' ? base : '',
-        base.img, base.image, base.src, base.photo, base.thumb,
-        item.img, item.image, item.src
-      ].filter(Boolean);
-
-      if (Array.isArray(base.candidates)) {
-        candidates.push(...base.candidates);
-      }
-
-      const label = String((base.names && (base.names.en || base.names.hy || base.names.ru)) || base.name || base.label || base.id || '').toLowerCase();
-      if (label.includes('eucalyptus') && (label.includes('burgundy') || label.includes('red'))) {
-        candidates.push('./images/eucalyptus-burgundy.jpg');
-      } else if (label.includes('eucalyptus')) {
-        candidates.push('./images/eucalyptus-green.jpg');
-      } else if (label.includes('grass')) {
-        candidates.push('./images/grass-green.jpg');
-      } else if (label.includes('poppy')) {
-        candidates.push('./images/cali-poppy.jpg');
-      } else if (label.includes('lily')) {
-        candidates.push('./images/white-lily.jpg');
       }
 
       for (const c of candidates) {
