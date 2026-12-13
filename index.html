@@ -2726,12 +2726,14 @@ async function handlePartnerLogin(e) {
 
     function apply3DCamera() {
       const stage = document.getElementById("bouquet-stage");
+      __syncPhunj3D();
       if (stage) {
         stage.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
       }
     }
 
     function setViewPreset(mode, btnEl) {
+      if (__phunj3dInstance && __phunj3dInstance.setView) __phunj3dInstance.setView(mode);
       document.querySelectorAll(".view-btn").forEach(b => b.classList.remove("active"));
       if (btnEl) btnEl.classList.add("active");
 
@@ -3224,6 +3226,33 @@ async function handlePartnerLogin(e) {
     }
 
     let prevRenderedUids = new Set();
+
+    
+    let __phunj3dInstance = null;
+    function __syncPhunj3D() {
+      const host = document.getElementById("bouquet-stage");
+      if (!host || typeof window.mountPhunj3D !== "function") return;
+      if (!__phunj3dInstance) {
+        __phunj3dInstance = window.mountPhunj3D(host, {
+          items: typeof stems !== "undefined" ? stems : [],
+          wrapId: typeof currentWrap !== "undefined" && currentWrap ? currentWrap.id : "cream-linen",
+          onChange(updated) {
+            if (typeof stems !== "undefined") {
+              stems.length = 0;
+              updated.forEach(u => stems.push(u));
+              if (typeof renderStemList === "function") renderStemList();
+              if (typeof updateTotals === "function") updateTotals();
+              if (typeof updateSummary === "function") updateSummary();
+            }
+          }
+        });
+      } else {
+        __phunj3dInstance.setItems(typeof stems !== "undefined" ? stems : []);
+        if (typeof currentWrap !== "undefined" && currentWrap && __phunj3dInstance.setWrap) {
+          __phunj3dInstance.setWrap(currentWrap.id);
+        }
+      }
+    }
 
     function renderVisualBouquet(recentlyAddedUid = null) {
       const targetUid = recentlyAddedUid ?? pendingSpringUid;
@@ -3979,5 +4008,6 @@ async function generateAiPreview() {
     });
 </script>
 
+<script src="./phunj-3d-stage.js"></script>
 </body>
 </html>
