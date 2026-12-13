@@ -3227,17 +3227,20 @@ async function handlePartnerLogin(e) {
 
     
     let __phunj3dInstance = null;
+    function __get3DItems() {
+      if (typeof stems === "undefined" || !Array.isArray(stems)) return [];
+      return stems.map(s => ({
+        ...s,
+        _resolvedSrc: (typeof cutoutCache !== "undefined" && cutoutCache[s.key]) || (Array.isArray(s.candidates) ? s.candidates[0] : "") || s.src || s.img || ""
+      }));
+    }
     function __syncPhunj3D() {
       const stage = document.getElementById("bouquet-stage");
       if (!stage || typeof window.mountPhunj3D !== "function") return;
-      [...stage.children].forEach(ch => {
-        if (!ch.hasAttribute("data-p3d-host")) {
-          ch.style.display = "none";
-        }
-      });
+      const mapped = __get3DItems();
       if (!__phunj3dInstance) {
         __phunj3dInstance = window.mountPhunj3D(stage, {
-          items: typeof stems !== "undefined" ? stems : [],
+          items: mapped,
           wrapId: typeof currentWrap !== "undefined" && currentWrap ? currentWrap.id : "cream-linen",
           onChange(updated) {
             if (typeof stems !== "undefined") {
@@ -3250,7 +3253,7 @@ async function handlePartnerLogin(e) {
           }
         });
       } else {
-        __phunj3dInstance.setItems(typeof stems !== "undefined" ? stems : []);
+        __phunj3dInstance.setItems(mapped);
         if (typeof currentWrap !== "undefined" && currentWrap && __phunj3dInstance.setWrap) {
           __phunj3dInstance.setWrap(currentWrap.id);
         }
