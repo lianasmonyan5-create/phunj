@@ -2726,10 +2726,8 @@ async function handlePartnerLogin(e) {
 
     function apply3DCamera() {
       const stage = document.getElementById("bouquet-stage");
+      if (stage) stage.style.transform = "none";
       __syncPhunj3D();
-      if (stage) {
-        stage.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
-      }
     }
 
     function setViewPreset(mode, btnEl) {

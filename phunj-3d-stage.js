@@ -69,6 +69,9 @@
 
     function resolveFlowerSrc(item) {
       if (!item) return '';
+      if (typeof window.cutoutCache === 'object' && window.cutoutCache && item.key && window.cutoutCache[item.key]) {
+        return window.cutoutCache[item.key];
+      }
       const base = item.flower || item.stem || item;
       if (typeof base === 'string') return base;
       return base.img || base.image || base.src || base.photo || base.thumb || item.img || item.image || item.src || '';
@@ -77,8 +80,8 @@
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = container.getBoundingClientRect();
-      w = Math.max(260, Math.round(rect.width || container.clientWidth || 420));
-      h = Math.max(360, Math.round(rect.height || container.clientHeight || 420));
+      w = Math.max(280, Math.round(rect.width || container.clientWidth || 440));
+      h = Math.max(380, Math.round(rect.height || container.clientHeight || 420));
       host.style.width = w + 'px';
       host.style.height = h + 'px';
       canvas.style.width = w + 'px';
@@ -334,7 +337,7 @@
     }
 
     function loop(now) {
-      if (w < 260 || h < 360) resize();
+      if (w < 280 || h < 380) resize();
       const t = now * 0.001;
       const L = LIGHTS[lightIdx] || LIGHTS[0];
       yaw += (targetYaw - yaw) * 0.14;
