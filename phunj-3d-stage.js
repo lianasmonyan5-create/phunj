@@ -5,37 +5,37 @@
     {
       id: 'studio', label: '☀️ Studio light', hint: '',
       top: '#4b0816', bot: '#1b0208', tint: null, pt: 'none',
-      bgHex: 0x2b040d, ambHex: 0xfff3e6, ambInt: 0.95,
-      dirHex: 0xfff5e4, dirInt: 1.45, dirPos: [3.2, 5.5, 4.2],
-      rimHex: 0xffd29d, rimInt: 0.55
+      bgHex: 0x2b040d, ambHex: 0xfff3e6, ambInt: 1.0,
+      dirHex: 0xfff5e4, dirInt: 1.5, dirPos: [3.2, 5.5, 4.2],
+      rimHex: 0xffd29d, rimInt: 0.6
     },
     {
       id: 'golden', label: '🌅 Golden hour', hint: 'Warm golden light',
       top: '#8a3e1c', bot: '#240810', tint: 'rgba(255,175,70,0.14)', pt: 'none',
-      bgHex: 0x4b1d12, ambHex: 0xffcf96, ambInt: 0.9,
+      bgHex: 0x4b1d12, ambHex: 0xffcf96, ambInt: 0.95,
       dirHex: 0xffa84c, dirInt: 1.85, dirPos: [-4.5, 3.8, 3.2],
       rimHex: 0xffdf9e, rimInt: 0.75
     },
     {
       id: 'candle', label: '🕯️ Candlelight', hint: 'Warm candlelight glow',
       top: '#562114', bot: '#140509', tint: 'rgba(255,145,50,0.18)', pt: 'fire',
-      bgHex: 0x24090c, ambHex: 0xffb878, ambInt: 0.65,
-      dirHex: 0xff9b42, dirInt: 1.35, dirPos: [2.0, 3.0, 3.8],
+      bgHex: 0x24090c, ambHex: 0xffb878, ambInt: 0.72,
+      dirHex: 0xff9b42, dirInt: 1.4, dirPos: [2.0, 3.0, 3.8],
       rimHex: 0xffbe6b, rimInt: 0.65
     },
     {
       id: 'moon', label: '🌙 Moonlight', hint: 'Moonlight and fireflies',
       top: '#10203e', bot: '#050914', tint: 'rgba(80,140,255,0.16)', pt: 'fire',
-      bgHex: 0x0b152b, ambHex: 0x8fb4eb, ambInt: 0.62,
-      dirHex: 0xb7d5ff, dirInt: 1.25, dirPos: [3.8, 5.2, 2.5],
-      rimHex: 0x7cb4ff, rimInt: 0.7
+      bgHex: 0x0b152b, ambHex: 0x8fb4eb, ambInt: 0.68,
+      dirHex: 0xb7d5ff, dirInt: 1.3, dirPos: [3.8, 5.2, 2.5],
+      rimHex: 0x7cb4ff, rimInt: 0.75
     },
     {
       id: 'snow', label: '❄️ First snow', hint: 'First snow of the winter',
       top: '#28364e', bot: '#0e1420', tint: 'rgba(220,240,255,0.12)', pt: 'snow',
-      bgHex: 0x182234, ambHex: 0xdbe9ff, ambInt: 0.95,
-      dirHex: 0xeef6ff, dirInt: 1.4, dirPos: [-2.6, 5.4, 3.6],
-      rimHex: 0xcbe3ff, rimInt: 0.6
+      bgHex: 0x182234, ambHex: 0xdbe9ff, ambInt: 1.0,
+      dirHex: 0xeef6ff, dirInt: 1.45, dirPos: [-2.6, 5.4, 3.6],
+      rimHex: 0xcbe3ff, rimInt: 0.65
     }
   ];
 
@@ -79,6 +79,56 @@
     return out;
   }
 
+  // Մաքրում է սպիտակ/շատ բաց քառակուսի ֆոնը եզրերից (flood-fill + bright threshold)
+  function stripWhiteBackground(img) {
+    const c = document.createElement('canvas');
+    const maxDim = 512;
+    const scale = Math.min(1, maxDim / Math.max(img.width || 256, img.height || 256));
+    c.width = Math.max(32, Math.round((img.width || 256) * scale));
+    c.height = Math.max(32, Math.round((img.height || 256) * scale));
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+
+    const imgData = ctx.getImageData(0, 0, c.width, c.height);
+    const d = imgData.data;
+    const w = c.width, h = c.height;
+
+    const isNearWhite = (idx) => {
+      const r = d[idx], g = d[idx + 1], b = d[idx + 2], a = d[idx + 3];
+      if (a < 15) return true;
+      return r > 232 && g > 232 && b > 228;
+    };
+
+    const visited = new Uint8Array(w * h);
+    const queue = [];
+
+    for (let x = 0; x < w; x++) {
+      queue.push(x, (h - 1) * w + x);
+    }
+    for (let y = 0; y < h; y++) {
+      queue.push(y * w, y * w + (w - 1));
+    }
+
+    let head = 0;
+    while (head < queue.length) {
+      const p = queue[head++];
+      if (p < 0 || p >= w * h || visited[p]) continue;
+      visited[p] = 1;
+      const idx = p * 4;
+      if (isNearWhite(idx)) {
+        d[idx + 3] = 0;
+        const x = p % w, y = (p - x) / w;
+        if (x > 0) queue.push(p - 1);
+        if (x < w - 1) queue.push(p + 1);
+        if (y > 0) queue.push(p - w);
+        if (y < h - 1) queue.push(p + w);
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+    return c;
+  }
+
   function makePaperTexture(THREE, isVelvet) {
     const c = document.createElement('canvas');
     c.width = 256;
@@ -109,22 +159,6 @@
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, 256, 256);
 
-    // Կանաչ ցողուն ու տերևներ
-    ctx.strokeStyle = '#4e8759';
-    ctx.lineWidth = 8;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(128, 128);
-    ctx.quadraticCurveTo(122, 185, 132, 246);
-    ctx.stroke();
-
-    ctx.fillStyle = '#5c9968';
-    ctx.beginPath();
-    ctx.ellipse(104, 182, 22, 9, -0.45, 0, Math.PI * 2);
-    ctx.ellipse(154, 194, 22, 9, 0.45, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Ծաղկի թերթիկների շերտեր
     const pals = [
       ['#c91e37', '#f06277', '#ffd6dc'],
       ['#e57399', '#f7a8c2', '#fff0f5'],
@@ -132,12 +166,12 @@
       ['#7c2d4a', '#b85075', '#f7dce5']
     ];
     const pal = pals[Math.abs(Math.floor(seed)) % pals.length];
-    const cx = 128, cy = 104;
+    const cx = 128, cy = 124;
 
     for (let ring = 0; ring < 2; ring++) {
       const petals = ring === 0 ? 8 : 6;
-      const rad = ring === 0 ? 34 : 20;
-      const pSize = ring === 0 ? 22 : 16;
+      const rad = ring === 0 ? 36 : 20;
+      const pSize = ring === 0 ? 24 : 16;
       for (let i = 0; i < petals; i++) {
         const ang = (i / petals) * Math.PI * 2 + ring * 0.4;
         ctx.save();
@@ -153,7 +187,7 @@
 
     ctx.fillStyle = pal[2];
     ctx.beginPath();
-    ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 14, 0, Math.PI * 2);
     ctx.fill();
 
     return new THREE.CanvasTexture(c);
@@ -174,6 +208,7 @@
           ${LIGHTS.map((l, idx) => `
             <button type="button" data-p3d-lidx="${idx}" style="border:1px solid rgba(246,216,166,0.35);border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:700;cursor:pointer;background:${idx === 0 ? '#f5ead8' : 'rgba(18,3,7,0.78)'};color:${idx === 0 ? '#2b050d' : '#f5ead8'};">${l.label}</button>
           `).join('')}
+          <button type="button" data-p3d-topview style="border:1px solid rgba(240,180,90,0.5);border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:700;cursor:pointer;background:rgba(18,3,7,0.86);color:#f0b45a;">⬆️ Top view</button>
         </div>
         <div data-p3d-mode-hint style="display:none;position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:8;background:rgba(16,3,7,0.86);border:1px solid rgba(246,216,166,0.3);color:#f6ead8;border-radius:999px;padding:4px 12px;font-size:11px;white-space:nowrap;pointer-events:none;"></div>
         <div data-p3d-toast style="display:none;position:absolute;left:10px;right:10px;bottom:42px;z-index:8;background:rgba(16,3,7,0.92);border:1px solid rgba(246,216,166,0.35);color:#f6ead8;border-radius:12px;padding:6px 10px;align-items:center;justify-content:space-between;font-size:11px;">
@@ -195,6 +230,7 @@
     const canvas2d = host.querySelector('[data-p3d-2d]');
     const ctx2d = canvas2d.getContext('2d');
     const menuBtns = [...host.querySelectorAll('[data-p3d-lidx]')];
+    const topViewBtn = host.querySelector('[data-p3d-topview]');
     const modeHintEl = host.querySelector('[data-p3d-mode-hint]');
     const toastEl = host.querySelector('[data-p3d-toast]');
     const toastMsg = host.querySelector('[data-p3d-toast-msg]');
@@ -206,11 +242,10 @@
     let lastRemoved = null, toastTimer = null, hintTimer = null;
     let wrapId = opts.wrapId || 'cream-linen', noteText = opts.note || '';
     let lightIdx = 0;
-    let yaw = 0.22, targetYaw = 0.22, pitch = 0.14, targetPitch = 0.14;
+    let yaw = 0.22, targetYaw = 0.22, pitch = 0.16, targetPitch = 0.16;
     let drag = false, lastX = 0, lastY = 0, moved = 0;
     let holdBreeze = false, holdTimer = null, breeze = 0;
 
-    // Three.js state
     let THREE = null, renderer = null, scene = null, camera = null;
     let bouquetGroup = null, wrapperGroup = null, stemsGroup = null, particleSystem = null, moonMesh = null;
     let paperTexCream = null, paperTexVelvet = null;
@@ -218,7 +253,6 @@
     let useWebGL = false, destroyed = false;
     const texCache = new Map();
 
-    // 2D fallback state
     let w = 440, h = 420, dpr = 1;
     const img2dCache = new Map();
     const pts2d = Array.from({ length: 34 }, () => ({
@@ -252,7 +286,7 @@
       showModeHint(L.hint);
       if (useWebGL && scene) {
         scene.background = new THREE.Color(L.bgHex);
-        scene.fog = new THREE.FogExp2(L.bgHex, 0.035);
+        scene.fog = new THREE.FogExp2(L.bgHex, 0.032);
         if (ambLight) { ambLight.color.setHex(L.ambHex); ambLight.intensity = L.ambInt; }
         if (dirLight) {
           dirLight.color.setHex(L.dirHex);
@@ -276,6 +310,14 @@
         syncLightUI();
       };
     });
+
+    topViewBtn.onclick = (e) => {
+      e.stopPropagation();
+      const isTop = Math.abs(targetPitch - 0.85) < 0.1;
+      targetPitch = isTop ? 0.16 : 0.85;
+      targetYaw += 0.25;
+      showModeHint(isTop ? 'Front-3D view' : 'Top view into bouquet');
+    };
 
     function showRemovedToast(raw) {
       const label = (raw?.names && (raw.names.en || raw.names.hy || raw.names.ru)) || raw?.name || raw?.label || 'stem';
@@ -330,18 +372,28 @@
         } catch (_) {}
       }
 
-      const loader = new THREE.TextureLoader();
+      const loader = new THREE.ImageLoader();
       loader.setCrossOrigin('anonymous');
 
       function tryUrls(idx) {
         if (idx >= urls.length) return;
         loader.load(
           urls[idx],
-          (loadedTex) => {
-            loadedTex.colorSpace = THREE.SRGBColorSpace || loadedTex.colorSpace;
-            loadedTex.needsUpdate = true;
-            entry.tex = loadedTex;
-            if (typeof onLoaded === 'function') onLoaded(loadedTex);
+          (loadedImg) => {
+            try {
+              const cleanedCanvas = stripWhiteBackground(loadedImg);
+              const cleanedTex = new THREE.CanvasTexture(cleanedCanvas);
+              cleanedTex.colorSpace = THREE.SRGBColorSpace || cleanedTex.colorSpace;
+              cleanedTex.needsUpdate = true;
+              entry.tex = cleanedTex;
+              if (typeof onLoaded === 'function') onLoaded(cleanedTex);
+            } catch (_) {
+              const rawTex = new THREE.Texture(loadedImg);
+              rawTex.colorSpace = THREE.SRGBColorSpace || rawTex.colorSpace;
+              rawTex.needsUpdate = true;
+              entry.tex = rawTex;
+              if (typeof onLoaded === 'function') onLoaded(rawTex);
+            }
           },
           undefined,
           () => tryUrls(idx + 1)
@@ -363,48 +415,59 @@
       const isVelvet = String(wrapId).includes('velvet') || String(wrapId).includes('burgundy');
       const isKraft = String(wrapId).includes('kraft');
       const paperTex = isVelvet ? paperTexVelvet : paperTexCream;
-      const baseColor = isVelvet ? 0x6b1024 : (isKraft ? 0xb58e63 : 0xf4ead8);
+      const outerCol = isVelvet ? 0x6b1024 : (isKraft ? 0xb58e63 : 0xf5ecd9);
+      const innerCol = isVelvet ? 0x380510 : (isKraft ? 0x87643e : 0xd6c3a5);
 
-      // Կոնաձև թղթի փաթեթավորում (բաց վերև, նեղ ներքև)
-      const coneGeo = new THREE.CylinderGeometry(1.42, 0.24, 1.85, 36, 12, true);
-      const pos = coneGeo.attributes.position;
+      // 3D հետևի/արտաքին փաթաթող կոն (բաց վերև, սեղմված ներքև)
+      const outerGeo = new THREE.CylinderGeometry(1.48, 0.22, 1.75, 44, 14, true);
+      const pos = outerGeo.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i);
         const y = pos.getY(i);
         const z = pos.getZ(i);
-        const normY = (y + 0.925) / 1.85;
-        // Թղթի բնական ծալքեր ու կիսաբաց ֆլորիստական կոնի ձև
-        const fold = Math.sin(Math.atan2(z, x) * 3) * 0.08 * normY;
-        const flare = 1 + normY * 0.14;
-        pos.setX(i, x * flare + fold);
-        pos.setZ(i, z * flare + fold * 0.6);
+        const normY = (y + 0.875) / 1.75;
+        const pleats = Math.sin(Math.atan2(z, x) * 5) * 0.065 * normY;
+        const flare = 1 + normY * 0.16;
+        pos.setX(i, x * flare + pleats);
+        pos.setZ(i, z * flare + pleats * 0.7);
       }
-      coneGeo.computeVertexNormals();
+      outerGeo.computeVertexNormals();
 
-      const coneMat = new THREE.MeshStandardMaterial({
-        color: baseColor,
+      const outerMat = new THREE.MeshStandardMaterial({
+        color: outerCol,
         map: paperTex,
-        roughness: isVelvet ? 0.88 : 0.68,
+        roughness: isVelvet ? 0.86 : 0.65,
         metalness: 0.04,
         side: THREE.DoubleSide
       });
+      const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+      outerMesh.position.set(0, -0.52, 0);
+      outerMesh.castShadow = true;
+      outerMesh.receiveShadow = true;
+      wrapperGroup.add(outerMesh);
 
-      const coneMesh = new THREE.Mesh(coneGeo, coneMat);
-      coneMesh.position.set(0, -0.55, 0);
-      coneMesh.castShadow = true;
-      coneMesh.receiveShadow = true;
-      wrapperGroup.add(coneMesh);
+      // 3D ներքին օձիք/ծալք
+      const innerGeo = new THREE.CylinderGeometry(1.24, 0.35, 1.15, 36, 8, true);
+      const innerMat = new THREE.MeshStandardMaterial({
+        color: innerCol,
+        map: paperTex,
+        roughness: 0.78,
+        side: THREE.DoubleSide
+      });
+      const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+      innerMesh.position.set(0, -0.22, 0.05);
+      wrapperGroup.add(innerMesh);
 
-      // Ներքևի ատլասե ժապավեն
-      const ribbonGeo = new THREE.TorusGeometry(0.42, 0.065, 14, 28);
+      // 3D ժապավեն ցողունների կապի հատվածում
+      const ribbonGeo = new THREE.TorusGeometry(0.36, 0.055, 14, 28);
       ribbonGeo.rotateX(Math.PI / 2);
       const ribbonMat = new THREE.MeshStandardMaterial({
         color: isVelvet ? 0xf3e6d2 : 0x3b0712,
         roughness: 0.35,
-        metalness: 0.15
+        metalness: 0.12
       });
       const ribbonMesh = new THREE.Mesh(ribbonGeo, ribbonMat);
-      ribbonMesh.position.set(0, -1.08, 0);
+      ribbonMesh.position.set(0, -0.82, 0);
       ribbonMesh.castShadow = true;
       wrapperGroup.add(ribbonMesh);
     }
@@ -415,60 +478,67 @@
         const ch = stemsGroup.children[0];
         stemsGroup.remove(ch);
         if (ch.geometry) ch.geometry.dispose();
-        if (ch.material && ch.material.map && !texCache.has(ch.userData.cacheKey)) {
-          ch.material.map.dispose();
-        }
         if (ch.material) ch.material.dispose();
       }
 
       const n = rawItems.length;
       if (!n) return;
 
+      // Մեկ ընդհանուր կապման կետ փնջի ներսում (բոլոր ցողունները սկսում են այստեղից)
+      const tieY = -0.82;
+
       rawItems.forEach((item, idx) => {
         const t = (idx + 0.5) / Math.max(n, 1);
         const angle = idx * 2.39996323;
-        const radius = 0.12 + Math.sqrt(t) * 0.86;
-        const tx = Math.cos(angle) * radius;
-        const tz = Math.sin(angle) * radius * 0.85;
-        const ty = 0.65 - (1 - t) * 0.35;
+        const spreadRad = 0.14 + Math.sqrt(t) * 0.78;
+        const headX = Math.cos(angle) * spreadRad;
+        const headZ = Math.sin(angle) * spreadRad * 0.85;
+        const headY = 0.68 - Math.sqrt(t) * 0.36;
 
         const stemPivot = new THREE.Group();
-        stemPivot.position.set(0, -0.75, 0);
+        stemPivot.position.set(0, tieY, 0);
         stemPivot.userData = {
           stemIndex: idx,
-          targetRotZ: -tx * 0.36,
-          targetRotX: tz * 0.36,
+          targetRotZ: -headX * 0.22,
+          targetRotX: headZ * 0.22,
           phase: idx * 0.9 + Math.random() * 1.5,
-          pop: 0.15
+          pop: 0.2
         };
 
-        // Բնական կանաչ ցողուն (3D խողովակ/գլան)
+        const localHeadY = headY - tieY;
+        const midX = headX * 0.42;
+        const midY = localHeadY * 0.52;
+        const midZ = headZ * 0.42;
+
+        // Բնական կոր 3D ցողուն՝ սկսելով հենց կապման կետից (0, 0, 0)
         const stemCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(0, -0.45, 0),
-          new THREE.Vector3(tx * 0.45, 0.25, tz * 0.45),
-          new THREE.Vector3(tx, ty + 0.68, tz)
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(midX, midY, midZ),
+          new THREE.Vector3(headX, localHeadY, headZ)
         ]);
-        const tubeGeo = new THREE.TubeGeometry(stemCurve, 10, 0.022, 8, false);
+        const tubeGeo = new THREE.TubeGeometry(stemCurve, 12, 0.018, 8, false);
         const tubeMat = new THREE.MeshStandardMaterial({
-          color: 0x4f8959,
-          roughness: 0.62,
+          color: 0x4c8556,
+          roughness: 0.65,
           metalness: 0.02
         });
         const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
         tubeMesh.castShadow = true;
         stemPivot.add(tubeMesh);
 
-        // Ծաղկի գլուխ (բազմաշերտ խորությամբ 3D հարթություն)
-        const planeGeo = new THREE.PlaneGeometry(1.05, 1.05);
+        // Ծաղկի գլուխ՝ հավաքված փնջի գմբեթում
+        const planeGeo = new THREE.PlaneGeometry(0.95, 0.95);
         const flowerMat = new THREE.MeshStandardMaterial({
           map: makeFallbackFlowerTexture(THREE, (item?.uid || idx + 1) * 1.73),
           transparent: true,
-          alphaTest: 0.12,
+          alphaTest: 0.18,
           roughness: 0.55,
           side: THREE.DoubleSide
         });
         const flowerMesh = new THREE.Mesh(planeGeo, flowerMat);
-        flowerMesh.position.set(tx, ty + 0.86, tz);
+        flowerMesh.position.set(headX, localHeadY + 0.14, headZ);
+        flowerMesh.rotation.y = Math.atan2(headX, headZ) * 0.35;
+        flowerMesh.rotation.x = -0.18;
         flowerMesh.castShadow = true;
         flowerMesh.receiveShadow = true;
         flowerMesh.userData.stemIndex = idx;
@@ -515,11 +585,9 @@
         opacity: ptType === 'snow' ? 0.85 : 0.78
       });
       particleSystem = new THREE.Points(geo, mat);
-      particleSystem.userData = { ptType, speed: ptType === 'snow' ? 0.014 : 0.004 };
+      particleSystem.userData = { ptType };
       scene.add(particleSystem);
     }
-
-    const raycaster = typeof window !== 'undefined' ? null : null;
 
     function handleStemTapGL(clientX, clientY) {
       if (!useWebGL || !renderer || !camera || !stemsGroup || opts.allowRemove === false) return;
@@ -566,7 +634,6 @@
       }
     }
 
-    // 2D fallback renderer (եթե WebGL/Three.js չբեռնվի)
     function getImg2d(item) {
       const urls = buildUrlList(item);
       for (const u of urls) {
@@ -609,29 +676,35 @@
         });
       }
 
-      const isVelvet = String(wrapId).includes('velvet') || String(wrapId).includes('burgundy');
-      const swCone = Math.sin(yaw) * 24;
-      ctx2d.fillStyle = isVelvet ? '#5e0d1f' : '#efe3cf';
-      ctx2d.beginPath();
-      ctx2d.moveTo(ox - 105 + swCone * 0.4, oy - 16);
-      ctx2d.lineTo(ox + 105 + swCone * 0.4, oy - 16);
-      ctx2d.lineTo(ox + 16 + swCone, oy + 105);
-      ctx2d.lineTo(ox - 16 + swCone, oy + 105);
-      ctx2d.closePath(); ctx2d.fill();
-
+      const tieX = ox + Math.sin(yaw) * 14;
+      const tieY = oy + 52;
       rawItems.forEach((item, idx) => {
         const ang = idx * 2.39996 + yaw;
-        const rad = 24 + (idx % 4) * 18;
+        const rad = 18 + (idx % 4) * 15;
         const fx = ox + Math.cos(ang) * rad + breeze * 18 + Math.sin(t * 2.2 + idx) * 2.5;
-        const fy = oy - 42 - (idx % 3) * 16 + Math.cos(t * 1.8 + idx) * 1.5;
+        const fy = oy - 38 - (idx % 3) * 14 + Math.cos(t * 1.8 + idx) * 1.5;
+
+        ctx2d.strokeStyle = '#528c5c';
+        ctx2d.lineWidth = 2.5;
+        ctx2d.beginPath();
+        ctx2d.moveTo(tieX, tieY);
+        ctx2d.quadraticCurveTo((tieX + fx) * 0.5, (tieY + fy) * 0.5, fx, fy + 10);
+        ctx2d.stroke();
+
         const entry = getImg2d(item);
         if (entry && entry.ready && !entry.failed) {
-          ctx2d.drawImage(entry.im, fx - 44, fy - 54, 88, 88);
-        } else {
-          ctx2d.fillStyle = '#d92b3f';
-          ctx2d.beginPath(); ctx2d.arc(fx, fy, 20, 0, Math.PI * 2); ctx2d.fill();
+          ctx2d.drawImage(entry.im, fx - 40, fy - 40, 80, 80);
         }
       });
+
+      const isVelvet = String(wrapId).includes('velvet') || String(wrapId).includes('burgundy');
+      ctx2d.fillStyle = isVelvet ? '#5e0d1f' : '#efe3cf';
+      ctx2d.beginPath();
+      ctx2d.moveTo(ox - 98, oy - 12);
+      ctx2d.lineTo(ox + 98, oy - 12);
+      ctx2d.lineTo(tieX + 14, tieY + 38);
+      ctx2d.lineTo(tieX - 14, tieY + 38);
+      ctx2d.closePath(); ctx2d.fill();
 
       if (!destroyed) requestAnimationFrame(render2DFallback);
     }
@@ -658,12 +731,12 @@
         stemsGroup.children.forEach((pivot) => {
           const ud = pivot.userData || {};
           ud.pop = Math.min(1, (ud.pop || 0.2) + 0.07);
-          const sScale = 0.65 + ud.pop * 0.35;
+          const sScale = 0.72 + ud.pop * 0.28;
           pivot.scale.setScalar(sScale);
 
-          const swayZ = Math.sin(t * 2.1 + (ud.phase || 0)) * (0.025 + breeze * 0.14);
-          const swayX = Math.cos(t * 1.7 + (ud.phase || 0)) * (0.015 + breeze * 0.09);
-          pivot.rotation.z = (ud.targetRotZ || 0) + swayZ - breeze * 0.16;
+          const swayZ = Math.sin(t * 2.1 + (ud.phase || 0)) * (0.02 + breeze * 0.12);
+          const swayX = Math.cos(t * 1.7 + (ud.phase || 0)) * (0.012 + breeze * 0.08);
+          pivot.rotation.z = (ud.targetRotZ || 0) + swayZ - breeze * 0.14;
           pivot.rotation.x = (ud.targetRotX || 0) + swayX;
         });
       }
@@ -723,7 +796,7 @@
           breezeBadge.style.display = 'none';
         }
         targetYaw += dx * 0.012;
-        targetPitch = Math.max(-0.42, Math.min(0.45, targetPitch + dy * 0.006));
+        targetPitch = Math.max(-0.35, Math.min(0.95, targetPitch + dy * 0.007));
       });
 
       window.addEventListener('pointerup', (e) => {
@@ -749,10 +822,10 @@
           THREE = T;
           scene = new THREE.Scene();
           scene.background = new THREE.Color(LIGHTS[0].bgHex);
-          scene.fog = new THREE.FogExp2(LIGHTS[0].bgHex, 0.035);
+          scene.fog = new THREE.FogExp2(LIGHTS[0].bgHex, 0.032);
 
           camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 60);
-          camera.position.set(0, 0.45, 5.4);
+          camera.position.set(0, 0.55, 5.5);
           camera.lookAt(0, -0.1, 0);
 
           renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -766,16 +839,16 @@
           glMount.appendChild(renderer.domElement);
           useWebGL = true;
 
-          ambLight = new THREE.AmbientLight(0xfff3e6, 0.95);
+          ambLight = new THREE.AmbientLight(0xfff3e6, 1.0);
           scene.add(ambLight);
 
-          dirLight = new THREE.DirectionalLight(0xfff5e4, 1.45);
+          dirLight = new THREE.DirectionalLight(0xfff5e4, 1.5);
           dirLight.position.set(3.2, 5.5, 4.2);
           dirLight.castShadow = true;
           dirLight.shadow.mapSize.set(1024, 1024);
           scene.add(dirLight);
 
-          rimLight = new THREE.DirectionalLight(0xffd29d, 0.55);
+          rimLight = new THREE.DirectionalLight(0xffd29d, 0.6);
           rimLight.position.set(-3.5, 2.5, -3.2);
           scene.add(rimLight);
 
@@ -783,7 +856,6 @@
           warmPointLight.position.set(0.8, 0.8, 2.2);
           scene.add(warmPointLight);
 
-          // Լուսնի սկավառակ (Moonlight ռեժիմի համար)
           const moonGeo = new THREE.SphereGeometry(0.32, 20, 20);
           const moonMat = new THREE.MeshBasicMaterial({ color: 0xeaf3ff });
           moonMesh = new THREE.Mesh(moonGeo, moonMat);
@@ -813,7 +885,6 @@
         }
       }
 
-      // 2D fallback
       glMount.style.display = 'none';
       canvas2d.style.display = 'block';
       resizeAll();
@@ -841,9 +912,9 @@
         syncLightUI();
       },
       setView(v) {
-        if (v === 'top') { targetPitch = 0.42; targetYaw = 0.18; }
-        else if (v === 'front') { targetPitch = 0.05; targetYaw = 0; }
-        else { targetPitch = 0.14; targetYaw += 0.55; }
+        if (v === 'top') { targetPitch = 0.85; targetYaw += 0.25; }
+        else if (v === 'front') { targetPitch = 0.06; targetYaw = 0; }
+        else { targetPitch = 0.16; targetYaw += 0.55; }
       },
       destroy() {
         destroyed = true;
