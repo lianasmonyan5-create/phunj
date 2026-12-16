@@ -1858,46 +1858,62 @@ async function handlePartnerLogin(e) {
         kind: "cream",
         price: 1800,
         badgeColor: "#efe2cd",
-        names: { hy: "Կրեմագույն լինեն", en: "Cream Linen", ru: "Кремовый лен" }
+        names: { hy: "Կրեմագույն լինեն", en: "Cream Linen", ru: "Кремовый лен" },
+        descs: { hy: "Նուրբ տեքստիլ փաթեթավորում", en: "Soft textured wrap", ru: "Нежная текстильная упаковка" }
       },
       {
         id: "burgundy-velvet",
         kind: "burgundy",
         price: 2500,
         badgeColor: "#590b1d",
-        names: { hy: "Բորդո թավիշ", en: "Burgundy Velvet", ru: "Бордовый бархат" }
+        names: { hy: "Բորդո թավիշ", en: "Burgundy Velvet", ru: "Бордовый бархат" },
+        descs: { hy: "Խորը բորդո թավշյա շերտ", en: "Rich burgundy velvet finish", ru: "Насыщенный бордовый бархат" }
       },
       {
         id: "masculine-slate",
         kind: "masculine",
         price: 2600,
         badgeColor: "#1f242b",
-        names: { hy: "Տղամարդու գրաֆիտ", en: "Masculine Slate", ru: "Мужской графит" }
+        names: { hy: "Տղամարդու գրաֆիտ", en: "Masculine Slate", ru: "Мужской графит" },
+        descs: { hy: "Խիստ մուգ գրաֆիտե ոճ", en: "Structured dark slate style", ru: "Строгий темный графитовый стиль" }
       },
       {
         id: "warm-kraft",
         kind: "kraft",
         price: 1600,
         badgeColor: "#b88c5a",
-        names: { hy: "Տաք կրաֆտ", en: "Warm Kraft", ru: "Теплый крафт" }
+        names: { hy: "Տաք կրաֆտ", en: "Warm Kraft", ru: "Теплый крафт" },
+        descs: { hy: "Բնական տաք կրաֆտ թուղթ", en: "Natural warm kraft paper", ru: "Натуральная теплая крафт-бумага" }
       },
       {
         id: "ivory-silk",
         kind: "ivory",
         price: 2400,
         badgeColor: "#f7f1e5",
-        names: { hy: "Փղոսկրե մետաքս", en: "Ivory Silk", ru: "Шелк слоновой кости" }
+        names: { hy: "Փղոսկրե մետաքս", en: "Ivory Silk", ru: "Шелк слоновой кости" },
+        descs: { hy: "Նրբագեղ փղոսկրե փայլ", en: "Refined ivory satin sheen", ru: "Изящный матовый блеск" }
       },
       {
         id: "deep-emerald",
         kind: "emerald",
         price: 2300,
         badgeColor: "#163826",
-        names: { hy: "Խորը զմրուխտ", en: "Deep Emerald", ru: "Глубокий изумруд" }
+        names: { hy: "Խորը զմրուխտ", en: "Deep Emerald", ru: "Глубокий изумруд" },
+        descs: { hy: "Խորը զմրուխտե երանգ", en: "Deep emerald botanical tone", ru: "Глубокий изумрудный тон" }
       }
     ];
 
-    const STEM_ITEMS = [
+    function makeColorDataThumb(hex, shapeKind) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+        <rect width="64" height="64" rx="12" fill="#1b0409"/>
+        <circle cx="32" cy="32" r="21" fill="${hex}" opacity="0.92"/>
+        <circle cx="32" cy="32" r="11" fill="none" stroke="#f6ead8" stroke-opacity="0.28" stroke-width="1.2"/>
+        <path d="M32 52 L32 34" stroke="#f6ead8" stroke-opacity="0.35" stroke-width="1.5"/>
+      </svg>`;
+      return ["data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)];
+    }
+
+    const rawStems = [
       // 6 Greenery / Grass varieties
       { key: "gr-euc-silver", type: "greenery", kind: "eucalyptus", color: "#2d5e3e", price: 900, names: { hy: "Արծաթափայլ էվկալիպտ", en: "Silver Eucalyptus", ru: "Серебристый эвкалипт" } },
       { key: "gr-euc-dark",   type: "greenery", kind: "eucalyptus", color: "#1d422a", price: 950, names: { hy: "Մուգ էվկալիպտ", en: "Deep Eucalyptus", ru: "Темный эвкалипт" } },
@@ -1931,6 +1947,11 @@ async function handlePartnerLogin(e) {
       { key: "fl-lily-crimson",  type: "flower", kind: "lily",  color: "#b82542", price: 2350, names: { hy: "Բորդո լիլիա", en: "Crimson Lily", ru: "Бордовая лилия" } },
       { key: "fl-lily-lavender", type: "flower", kind: "lily",  color: "#b58ec4", price: 2300, names: { hy: "Նարդոսագույն լիլիա", en: "Lavender Lily", ru: "Лавандовая лилия" } }
     ];
+
+    const STEM_ITEMS = rawStems.map(item => ({
+      ...item,
+      candidates: makeColorDataThumb(item.color, item.kind)
+    }));
 
     const PRESET_NAMES = {
       quiet_ceremony: { en: "Quiet Ceremony", hy: "Լուռ Արարողություն", ru: "Тихая Церемония" },
@@ -2323,13 +2344,13 @@ async function handlePartnerLogin(e) {
       return (item.names && item.names[currentLang]) || item.names.en || item.name || "";
     }
 
-    function getWrapLabel(wrap) {
-      return (wrap.i18n && wrap.i18n[currentLang]) || wrap.i18n.en;
+    function getWrapLabel(w) {
+      const lang = (typeof currentLang !== "undefined" && w.names && w.names[currentLang]) ? currentLang : "hy";
+      return {
+        name: (w.names && (w.names[lang] || w.names.hy || w.names.en)) || w.id,
+        desc: (w.descs && (w.descs[lang] || w.descs.hy || w.descs.en)) || ""
+      };
     }
-
-    const cutoutCache = {};
-    const cutoutListeners = {};
-
     function expandCandidates(list) {
       const out = [];
       list.forEach(name => {
@@ -4278,6 +4299,7 @@ async function generateAiPreview() {
       requestAnimationFrame(animate);
     }
   </script>
+
   <!-- PHUNJ_3D_CLEAN_START -->
   <script type="importmap">
     {
@@ -4288,13 +4310,16 @@ async function generateAiPreview() {
     }
   </script>
   <style>
-    body {
-      background:
-        radial-gradient(circle at 20% 14%, rgba(158, 28, 56, 0.34), transparent 46%),
-        radial-gradient(circle at 82% 22%, rgba(212, 148, 72, 0.16), transparent 44%),
-        radial-gradient(circle at 50% 78%, rgba(28, 4, 10, 0.92), rgba(13, 2, 6, 0.99) 78%),
-        linear-gradient(160deg, #2a050d 0%, #140207 55%, #090103 100%) !important;
+    html, body {
+      min-height: 100%;
+      background-color: #140207 !important;
+      background-image:
+        radial-gradient(ellipse 85% 65% at 18% 12%, rgba(168, 26, 56, 0.38), transparent 60%),
+        radial-gradient(ellipse 75% 60% at 84% 20%, rgba(214, 152, 74, 0.18), transparent 58%),
+        radial-gradient(ellipse 95% 80% at 50% 85%, rgba(66, 8, 22, 0.55), rgba(11, 2, 5, 0.98) 82%),
+        linear-gradient(155deg, #2b050e 0%, #160308 48%, #090103 100%) !important;
       background-attachment: fixed !important;
+      background-repeat: no-repeat !important;
     }
     .bouquet-stem-layer { display: none !important; }
   </style>
@@ -4309,7 +4334,7 @@ async function generateAiPreview() {
       if (!host) {
         host = document.createElement('div');
         host.setAttribute('data-p3d-host', '1');
-        host.style.cssText = 'position:relative;width:100%;height:100%;min-height:380px;border-radius:12px;overflow:hidden;';
+        host.style.cssText = 'position:relative;width:100%;height:100%;min-height:420px;border-radius:14px;overflow:hidden;';
         stageEl.appendChild(host);
       }
 
@@ -4329,7 +4354,7 @@ async function generateAiPreview() {
       scene.fog = new THREE.FogExp2(modes[0].bg, 0.032);
 
       const w0 = Math.max(300, stageEl.clientWidth || 440);
-      const h0 = Math.max(380, stageEl.clientHeight || 420);
+      const h0 = Math.max(420, stageEl.clientHeight || 440);
       const camera = new THREE.PerspectiveCamera(38, w0 / h0, 0.1, 100);
       camera.position.set(0, 2.35, 6.9);
 
@@ -4605,7 +4630,7 @@ async function generateAiPreview() {
 
       window.addEventListener('resize', () => {
         const nw = Math.max(300, stageEl.clientWidth || 440);
-        const nh = Math.max(380, stageEl.clientHeight || 420);
+        const nh = Math.max(420, stageEl.clientHeight || 440);
         camera.aspect = nw / nh;
         camera.updateProjectionMatrix();
         renderer.setSize(nw, nh);
