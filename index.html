@@ -1279,6 +1279,14 @@
       to { opacity: 1; transform: translateY(0); }
     }
 </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
 
@@ -1847,147 +1855,81 @@ async function handlePartnerLogin(e) {
     const WRAP_STYLES = [
       {
         id: "cream-linen",
-        price: 4500,
-        i18n: {
-          en: { name: "Cream Linen Wrap", desc: "Soft draped linen + satin ribbon" },
-          hy: { name: "Կաթնագույն վուշե փաթեթ", desc: "Փափուկ վուշե ծալքեր + ատլասե ժապավեն" },
-          ru: { name: "Кремовый лён", desc: "Мягкая драпировка + атласная лента" }
-        }
-      },
-      {
-        id: "double-layer",
-        price: 6500,
-        i18n: {
-          en: { name: "Double-Layer Atelier", desc: "Burgundy outer + cream drape + bow" },
-          hy: { name: "Երկշերտ Ատելյե", desc: "Բորդո արտաքին + կաթնագույն շերտ + ժապավեն" },
-          ru: { name: "Двухслойный Ателье", desc: "Бордовый слой + кремовая драпировка + бант" }
-        }
-      },
-      {
-        id: "half-open",
-        price: 3500,
-        i18n: {
-          en: { name: "Half-Open Asymmetric", desc: "Curved asymmetric fold + ribbon tie" },
-          hy: { name: "Կիսաբաց ասիմետրիկ", desc: "Կորացված ասիմետրիկ ծալք + ժապավեն" },
-          ru: { name: "Полуоткрытый асимметричный", desc: "Плавный скос + лента" }
-        }
-      },
-      {
-        id: "translucent",
-        price: 3500,
-        i18n: {
-          en: { name: "Translucent Matte Film", desc: "Soft frosted veil + satin ribbon" },
-          hy: { name: "Թափանցիկ մատ թաղանթ", desc: "Մեղմ թափանցիկ ֆիլմ + ժապավեն" },
-          ru: { name: "Матовая полупрозрачная плёнка", desc: "Нежная плёнка + лента" }
-        }
-      },
-      {
-        id: "no-wrap",
-        price: 1500,
-        i18n: {
-          en: { name: "No Wrap (Silk Ribbon)", desc: "Natural stems tied with silk ribbon" },
-          hy: { name: "Առանց փաթեթավորման (Լենտով)", desc: "Բնական ցողուններ՝ կապված մետաքսե լենտով" },
-          ru: { name: "Без упаковки (Шёлковая лента)", desc: "Стебли с перевязкой из шёлковой ленты" }
-        }
+        kind: "cream",
+        price: 1800,
+        badgeColor: "#efe2cd",
+        names: { hy: "Կրեմագույն լինեն", en: "Cream Linen", ru: "Кремовый лен" }
       },
       {
         id: "burgundy-velvet",
-        price: 6000,
-        i18n: {
-          en: { name: "Burgundy Velvet", desc: "Plush velvet folds + cream ribbon" },
-          hy: { name: "Բորդո թավիշ", desc: "Թավշյա ծալքեր + կաթնագույն ժապավեն" },
-          ru: { name: "Бордовый бархат", desc: "Бархатные складки + кремовая лента" }
-        }
+        kind: "burgundy",
+        price: 2500,
+        badgeColor: "#590b1d",
+        names: { hy: "Բորդո թավիշ", en: "Burgundy Velvet", ru: "Бордовый бархат" }
       },
       {
-        id: "ceramic-vessel",
-        price: 12000,
-        i18n: {
-          en: { name: "Ceramic Vessel", desc: "Rounded stoneware vase + ribbon" },
-          hy: { name: "Կերամիկական սկահակ", desc: "Կլորավուն կերամիկական սկահակ + լենտ" },
-          ru: { name: "Керамическое кашпо", desc: "Керамическая форма + лента" }
-        }
+        id: "masculine-slate",
+        kind: "masculine",
+        price: 2600,
+        badgeColor: "#1f242b",
+        names: { hy: "Տղամարդու գրաֆիտ", en: "Masculine Slate", ru: "Мужской графит" }
+      },
+      {
+        id: "warm-kraft",
+        kind: "kraft",
+        price: 1600,
+        badgeColor: "#b88c5a",
+        names: { hy: "Տաք կրաֆտ", en: "Warm Kraft", ru: "Теплый крафт" }
+      },
+      {
+        id: "ivory-silk",
+        kind: "ivory",
+        price: 2400,
+        badgeColor: "#f7f1e5",
+        names: { hy: "Փղոսկրե մետաքս", en: "Ivory Silk", ru: "Шелк слоновой кости" }
+      },
+      {
+        id: "deep-emerald",
+        kind: "emerald",
+        price: 2300,
+        badgeColor: "#163826",
+        names: { hy: "Խորը զմրուխտ", en: "Deep Emerald", ru: "Глубокий изумруд" }
       }
     ];
 
     const STEM_ITEMS = [
-      {
-        key: "green_billy_grass",
-        price: 2500,
-        type: "greenery",
-        names: { en: "Green Billy Grass", hy: "Կանաչ խոտիկ (Բիլլի)", ru: "Зелёная трава Билли" },
-        candidates: ["grass-green.jpg", "Artificial Flowers | Premium Fake Flowers At Afloral_com.jpg", " -grass-green.jpg"]
-      },
-      {
-        key: "silver_eucalyptus",
-        price: 2500,
-        type: "greenery",
-        names: { en: "Silver Eucalyptus", hy: "Արծաթագույն էվկալիպտ", ru: "Серебристый эвкалипт" },
-        candidates: ["eucalyptus-green.jpg", "3_3.jpg", " -3_3.jpg"]
-      },
-      {
-        key: "burgundy_eucalyptus",
-        price: 3000,
-        type: "greenery",
-        names: { en: "Burgundy Eucalyptus", hy: "Բորդո էվկալիպտ", ru: "Бордовый эвкалипт" },
-        candidates: ["eucalyptus-burgundy.jpg", "Burgundy Artificial Eucalyptus | Faux Greenery | Artificial Leaves.jpg", " -eucalyptus-burgundy.jpg"]
-      },
-      {
-        key: "burgundy_gerbera",
-        price: 3500,
-        type: "flower",
-        names: { en: "Burgundy Gerbera", hy: "Բորդո հերբերա", ru: "Бордовая гербера" },
-        candidates: ["6_2.jpg", " -6_2.jpg"]
-      },
-      {
-        key: "crimson_rose",
-        price: 4500,
-        type: "flower",
-        names: { en: "Crimson Rose", hy: "Մուգ կարմիր վարդ", ru: "Алая роза" },
-        candidates: ["7.jpg", " -7.jpg"]
-      },
-      {
-        key: "cali_poppy",
-        price: 4000,
-        type: "flower",
-        names: { en: "Cali Poppy", hy: "Դեղձագույն կակաչ", ru: "Калифорнийский мак" },
-        candidates: ["cali-poppy.jpg", "Cali poppy.jpg", "8.jpg", " -8.jpg"]
-      },
-      {
-        key: "cream_poppy",
-        price: 4500,
-        type: "flower",
-        names: { en: "Cream Poppy", hy: "Կաթնագույն կակաչ", ru: "Кремовый мак" },
-        candidates: ["9.jpg", " -9.jpg"]
-      },
-      {
-        key: "pink_astrantia",
-        price: 3500,
-        type: "flower",
-        names: { en: "Pink Astrantia", hy: "Վարդագույն աստրանցիա", ru: "Розовая астранция" },
-        candidates: ["10.jpg", " -10.jpg"]
-      },
-      {
-        key: "burgundy_anthurium",
-        price: 5500,
-        type: "flower",
-        names: { en: "Burgundy Anthurium", hy: "Բորդո անթուրիում", ru: "Бордовый антуриум" },
-        candidates: ["3_2.jpg", " -3_2.jpg"]
-      },
-      {
-        key: "white_lily_stem",
-        price: 6000,
-        type: "flower",
-        names: { en: "White Lily Stem", hy: "Սպիտակ շուշան", ru: "Белая лилия" },
-        candidates: ["white-lily.jpg", "Studies in Bloom – 7 Floral Artworks Collection - A _ 60x100 cm _ Smooth Matte Paper.jpg", " -white-lily.jpg"]
-      },
-      {
-        key: "burgundy_orchid",
-        price: 7500,
-        type: "flower",
-        names: { en: "Burgundy Orchid", hy: "Բորդո խոլորձ", ru: "Бордовая орхидея" },
-        candidates: ["4_2.jpg", " -4_2.jpg"]
-      }
+      // 6 Greenery / Grass varieties
+      { key: "gr-euc-silver", type: "greenery", kind: "eucalyptus", color: "#2d5e3e", price: 900, names: { hy: "Արծաթափայլ էվկալիպտ", en: "Silver Eucalyptus", ru: "Серебристый эвкалипт" } },
+      { key: "gr-euc-dark",   type: "greenery", kind: "eucalyptus", color: "#1d422a", price: 950, names: { hy: "Մուգ էվկալիպտ", en: "Deep Eucalyptus", ru: "Темный эвкалипт" } },
+      { key: "gr-grass-reed", type: "greenery", kind: "grass",      color: "#3a6b44", price: 750, names: { hy: "Դեկորատիվ խոտ", en: "Ornamental Grass", ru: "Декоративная трава" } },
+      { key: "gr-grass-fern", type: "greenery", kind: "grass",      color: "#265233", price: 850, names: { hy: "Անտառային բույս", en: "Forest Greenery", ru: "Лесная зелень" } },
+      { key: "gr-grass-olive",type: "greenery", kind: "grass",      color: "#4e6338", price: 800, names: { hy: "Ձիթապտղի ճյուղ", en: "Olive Branch", ru: "Оливковая ветвь" } },
+      { key: "gr-grass-rush", type: "greenery", kind: "grass",      color: "#365c3b", price: 700, names: { hy: "Նուրբ եղեգնախոտ", en: "Fine Rush Grass", ru: "Тонкий злак" } },
+
+      // 20 3D Flowers
+      { key: "fl-rose-crimson",  type: "flower", kind: "rose",  color: "#9e1128", price: 1800, names: { hy: "Բալագույն վարդ", en: "Crimson Rose", ru: "Малиновая роза" } },
+      { key: "fl-rose-velvet",   type: "flower", kind: "rose",  color: "#5c0615", price: 2000, names: { hy: "Թավշյա մուգ վարդ", en: "Velvet Dark Rose", ru: "Бархатная темная роза" } },
+      { key: "fl-rose-blush",    type: "flower", kind: "rose",  color: "#d96b82", price: 1850, names: { hy: "Վարդագույն վարդ", en: "Blush Rose", ru: "Нежно-розовая роза" } },
+      { key: "fl-rose-coral",    type: "flower", kind: "rose",  color: "#cf4646", price: 1900, names: { hy: "Կորալային վարդ", en: "Coral Rose", ru: "Коралловая роза" } },
+      { key: "fl-rose-peach",    type: "flower", kind: "rose",  color: "#e08a63", price: 1950, names: { hy: "Դեղձագույն վարդ", en: "Peach Rose", ru: "Персиковая роза" } },
+
+      { key: "fl-peony-pink",    type: "flower", kind: "peony", color: "#d6728e", price: 2400, names: { hy: "Վարդագույն պիոն", en: "Pink Peony", ru: "Розовый пион" } },
+      { key: "fl-peony-rose",    type: "flower", kind: "peony", color: "#b83b5e", price: 2500, names: { hy: "Կարմրավարդ պիոն", en: "Rose Peony", ru: "Малиновый пион" } },
+      { key: "fl-peony-cream",   type: "flower", kind: "peony", color: "#e8cfc0", price: 2450, names: { hy: "Կրեմային պիոն", en: "Cream Peony", ru: "Кремовый пион" } },
+      { key: "fl-peony-plum",    type: "flower", kind: "peony", color: "#7d1d3b", price: 2600, names: { hy: "Սալորագույն պիոն", en: "Plum Peony", ru: "Сливовый пион" } },
+      { key: "fl-peony-apricot", type: "flower", kind: "peony", color: "#e39476", price: 2400, names: { hy: "Ծիրանագույն պիոն", en: "Apricot Peony", ru: "Абрикосовый пион" } },
+
+      { key: "fl-tulip-ruby",    type: "flower", kind: "tulip", color: "#b51835", price: 1400, names: { hy: "Սուտակ տյուլպան", en: "Ruby Tulip", ru: "Рубиновый тюльпан" } },
+      { key: "fl-tulip-amber",   type: "flower", kind: "tulip", color: "#d97326", price: 1400, names: { hy: "Սաթե տյուլպան", en: "Amber Tulip", ru: "Янтарный тюльпан" } },
+      { key: "fl-tulip-magenta", type: "flower", kind: "tulip", color: "#b53668", price: 1450, names: { hy: "Մանուշակավարդ տյուլպան", en: "Magenta Tulip", ru: "Пурпурный тюльпан" } },
+      { key: "fl-tulip-gold",    type: "flower", kind: "tulip", color: "#d49b27", price: 1400, names: { hy: "Ոսկեգույն տյուլպան", en: "Golden Tulip", ru: "Золотой тюльпан" } },
+      { key: "fl-tulip-wine",    type: "flower", kind: "tulip", color: "#6e0d25", price: 1500, names: { hy: "Գինեգույն տյուլպան", en: "Wine Tulip", ru: "Винный тюльпан" } },
+
+      { key: "fl-lily-ivory",    type: "flower", kind: "lily",  color: "#efe6d5", price: 2200, names: { hy: "Սպիտակ լիլիա", en: "Ivory Lily", ru: "Белая лилия" } },
+      { key: "fl-lily-blush",    type: "flower", kind: "lily",  color: "#e6a8ba", price: 2250, names: { hy: "Վարդագույն լիլիա", en: "Blush Lily", ru: "Розовая лилия" } },
+      { key: "fl-lily-gold",     type: "flower", kind: "lily",  color: "#e6b345", price: 2300, names: { hy: "Ոսկե լիլիա", en: "Golden Lily", ru: "Золотая лилия" } },
+      { key: "fl-lily-crimson",  type: "flower", kind: "lily",  color: "#b82542", price: 2350, names: { hy: "Բորդո լիլիա", en: "Crimson Lily", ru: "Бордовая лилия" } },
+      { key: "fl-lily-lavender", type: "flower", kind: "lily",  color: "#b58ec4", price: 2300, names: { hy: "Նարդոսագույն լիլիա", en: "Lavender Lily", ru: "Лавандовая лилия" } }
     ];
 
     const PRESET_NAMES = {
@@ -2843,18 +2785,7 @@ async function handlePartnerLogin(e) {
         .map(x => renderOptionCard(x.item, x.i))
         .join("");
 
-      STEM_ITEMS.forEach((item, i) => {
-        const key = item.key;
-        const thumbEl = document.getElementById("thumb-" + i);
-        if (cutoutCache[key] && thumbEl) {
-          thumbEl.src = cutoutCache[key];
-        } else {
-          getCutoutUrl(item, url => {
-            const el = document.getElementById("thumb-" + i);
-            if (el) el.src = url;
-          });
-        }
-      });
+      if (typeof __syncPhunj3D === 'function') __syncPhunj3D();
     }
 
     function initCatalog() {
@@ -4009,5 +3940,344 @@ async function generateAiPreview() {
       setTimeout(__syncPhunj3D, 80);
     });
 </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const stageEl = document.getElementById('bouquet-stage');
+    if (stageEl) {
+      stageEl.innerHTML = '';
+      const host = document.createElement('div');
+      host.setAttribute('data-p3d-host', '1');
+      host.style.cssText = 'position:relative;width:100%;height:100%;min-height:380px;border-radius:12px;overflow:hidden;';
+
+      const bar = document.createElement('div');
+      bar.style.cssText = 'position:absolute;top:10px;right:10px;z-index:8;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:94%;';
+
+      const modes = [
+        { id: 'studio', label: 'Studio', bg: '#2d050e', key: '#ffe9cc', ki: 2.0, hemi: '#fff0dc', hi: 1.0, snow: false },
+        { id: 'golden', label: 'Golden', bg: '#471a0e', key: '#ffb469', ki: 2.2, hemi: '#ffd8a8', hi: 1.0, snow: false },
+        { id: 'candle', label: 'Candle', bg: '#1b0709', key: '#ff8e38', ki: 1.85, hemi: '#8c3b1e', hi: 0.68, snow: false },
+        { id: 'moon',   label: 'Moon',   bg: '#0b162c', key: '#9ec5ff', ki: 1.65, hemi: '#3d5a8a', hi: 0.8, snow: false },
+        { id: 'snow',   label: 'Snow',   bg: '#1d283a', key: '#e6f2ff', ki: 1.95, hemi: '#bfd9ff', hi: 1.2, snow: true }
+      ];
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(modes[0].bg);
+      scene.fog = new THREE.FogExp2(modes[0].bg, 0.035);
+
+      const w0 = Math.max(300, stageEl.clientWidth || 440);
+      const h0 = Math.max(380, stageEl.clientHeight || 420);
+      const camera = new THREE.PerspectiveCamera(38, w0 / h0, 0.1, 100);
+      camera.position.set(0, 2.35, 6.9);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(w0, h0);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      host.appendChild(renderer.domElement);
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.42;
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.target.set(0, 0.85, 0);
+      controls.minDistance = 2.6;
+      controls.maxDistance = 12;
+      controls.maxPolarAngle = Math.PI * 0.58;
+
+      const hemi = new THREE.HemisphereLight(modes[0].hemi, '#3b0812', modes[0].hi);
+      scene.add(hemi);
+      const keyLight = new THREE.DirectionalLight(modes[0].key, modes[0].ki);
+      keyLight.position.set(4.5, 7.5, 5);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight('#f3b6c4', 0.85);
+      rimLight.position.set(-5, 4, -4.5);
+      scene.add(rimLight);
+
+      const floorMesh = new THREE.Mesh(
+        new THREE.CircleGeometry(4.5, 48),
+        new THREE.ShadowMaterial({ opacity: 0.25 })
+      );
+      floorMesh.rotation.x = -Math.PI / 2;
+      floorMesh.position.y = -1.35;
+      floorMesh.receiveShadow = true;
+      scene.add(floorMesh);
+
+      const bouquet = new THREE.Group();
+      scene.add(bouquet);
+
+      function makePaperTex(hex) {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        const g = c.getContext('2d');
+        g.fillStyle = hex;
+        g.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 2500; i++) {
+          const x = Math.random() * 256, y = Math.random() * 256, len = 2 + Math.random() * 7, ang = Math.random() * Math.PI * 2;
+          g.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(20,4,8,0.06)';
+          g.lineWidth = 0.7;
+          g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len); g.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 3);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      const wrapColors = {
+        'cream-linen': '#efe2cd',
+        'burgundy-velvet': '#590b1d',
+        'masculine-slate': '#1f242b',
+        'warm-kraft': '#b88c5a',
+        'ivory-silk': '#f7f1e5',
+        'deep-emerald': '#163826'
+      };
+
+      const wrapMat = new THREE.MeshStandardMaterial({
+        map: makePaperTex(wrapColors['cream-linen']),
+        roughness: 0.78,
+        metalness: 0.03,
+        side: THREE.DoubleSide
+      });
+      const ribbonMat = new THREE.MeshStandardMaterial({ color: '#5a0c1e', roughness: 0.45, metalness: 0.12 });
+
+      const wrapGroup = new THREE.Group();
+      const outerCone = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 0.24, 2.35, 40, 1, true), wrapMat);
+      outerCone.position.y = -0.15;
+      outerCone.castShadow = true;
+      outerCone.receiveShadow = true;
+      wrapGroup.add(outerCone);
+
+      const backCollar = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 0.72, 1.55, 32, 1, true, Math.PI * 0.14, Math.PI * 0.72), wrapMat);
+      backCollar.position.set(0, 0.65, -0.14);
+      backCollar.rotation.y = Math.PI;
+      backCollar.castShadow = true;
+      wrapGroup.add(backCollar);
+
+      const ribbonBand = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.058, 16, 36), ribbonMat);
+      ribbonBand.position.y = -0.55;
+      ribbonBand.rotation.x = Math.PI / 2;
+      wrapGroup.add(ribbonBand);
+      bouquet.add(wrapGroup);
+
+      function makePetalGeo(w, h, cup, curl, pointed) {
+        const geo = new THREE.PlaneGeometry(w, h, 12, 14);
+        geo.translate(0, h * 0.5, 0);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i), y = pos.getY(i);
+          const nx = x / (w * 0.5), ny = Math.max(0, Math.min(1, y / h));
+          const prof = pointed ? Math.sin(Math.pow(ny, 0.65) * Math.PI) * (1 - 0.35 * Math.pow(ny, 3)) : Math.sin(Math.pow(ny, 0.72) * Math.PI);
+          const px = x * (0.25 + 0.75 * prof);
+          const pz = -cup * (1 - nx * nx) * Math.sin(ny * Math.PI * 0.85) + curl * Math.pow(ny, 2.1);
+          pos.setXYZ(i, px, y, pz);
+        }
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      const geos = {
+        rose:  makePetalGeo(0.34, 0.42, 0.16, 0.08, false),
+        peony: makePetalGeo(0.48, 0.44, 0.10, 0.18, false),
+        tulip: makePetalGeo(0.32, 0.56, 0.18, 0.03, true),
+        lily:  makePetalGeo(0.34, 0.62, 0.09, 0.28, true),
+        leaf:  makePetalGeo(0.22, 0.28, 0.05, 0.05, true)
+      };
+
+      const stemsGroup = new THREE.Group();
+      bouquet.add(stemsGroup);
+      const stemMat = new THREE.MeshStandardMaterial({ color: '#244d30', roughness: 0.72 });
+      const stamenMat = new THREE.MeshStandardMaterial({ color: '#c48619', roughness: 0.5 });
+
+      const snowCount = 220;
+      const snowPos = new Float32Array(snowCount * 3);
+      for (let i = 0; i < snowCount; i++) {
+        snowPos[i * 3] = (Math.random() - 0.5) * 10;
+        snowPos[i * 3 + 1] = Math.random() * 7 - 1;
+        snowPos[i * 3 + 2] = (Math.random() - 0.5) * 10;
+      }
+      const snowGeo = new THREE.BufferGeometry();
+      snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+      const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: '#ffffff', size: 0.06, transparent: true, opacity: 0.85 }));
+      snow.visible = false;
+      scene.add(snow);
+
+      modes.forEach((m, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = m.label;
+        b.style.cssText = 'border:1px solid rgba(246,216,166,0.35);border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:700;cursor:pointer;';
+        const applyBtnStyle = (active) => {
+          b.style.background = active ? '#f5ead8' : 'rgba(18,3,7,0.78)';
+          b.style.color = active ? '#2b050d' : '#f5ead8';
+        };
+        applyBtnStyle(idx === 0);
+        b.onclick = () => {
+          bar.querySelectorAll('button').forEach((btn, k) => {
+            btn.dataset.active = k === idx ? '1' : '0';
+            btn.style.background = k === idx ? '#f5ead8' : 'rgba(18,3,7,0.78)';
+            btn.style.color = k === idx ? '#2b050d' : '#f5ead8';
+          });
+          scene.background.set(m.bg);
+          scene.fog.color.set(m.bg);
+          keyLight.color.set(m.key);
+          keyLight.intensity = m.ki;
+          hemi.color.set(m.hemi);
+          hemi.intensity = m.hi;
+          snow.visible = m.snow;
+        };
+        bar.appendChild(b);
+      });
+
+      host.appendChild(bar);
+      stageEl.appendChild(host);
+
+      let animatedItems = [];
+
+      function buildItemNode(item) {
+        const g = new THREE.Group();
+        const isGreenery = item.type === 'greenery';
+        const len = isGreenery ? 2.4 : 2.0 + Math.random() * 0.3;
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, len, 10), stemMat);
+        stem.position.y = len * 0.5;
+        stem.castShadow = true;
+        g.add(stem);
+
+        const head = new THREE.Group();
+        head.position.y = len;
+        const col = item.color || (isGreenery ? '#2d5e3e' : '#9e1128');
+        const mat = new THREE.MeshStandardMaterial({ color: col, roughness: isGreenery ? 0.62 : 0.44, side: THREE.DoubleSide });
+
+        function addRing(geo, count, rad, tilt, sc, yOff, rotOff) {
+          for (let i = 0; i < count; i++) {
+            const a = (i / count) * Math.PI * 2 + rotOff;
+            const p = new THREE.Mesh(geo, mat);
+            p.position.set(Math.cos(a) * rad, yOff, Math.sin(a) * rad);
+            p.rotation.y = -a + Math.PI * 0.5;
+            p.rotation.x = tilt;
+            p.scale.setScalar(sc);
+            p.castShadow = true;
+            head.add(p);
+          }
+        }
+
+        if (isGreenery) {
+          for (let i = 0; i < 10; i++) {
+            const side = i % 2 === 0 ? 1 : -1;
+            const leaf = new THREE.Mesh(geos.leaf, mat);
+            leaf.scale.setScalar(0.95 - i * 0.04);
+            leaf.position.set(side * 0.06, i * 0.14 - 0.65, 0);
+            leaf.rotation.set(0.45, side * 0.45, -side * 0.95);
+            leaf.castShadow = true;
+            head.add(leaf);
+          }
+        } else if (item.kind === 'peony') {
+          addRing(geos.peony, 6, 0.04, 0.18, 0.56, 0.11, 0.1);
+          addRing(geos.peony, 10, 0.10, 0.52, 0.85, 0.06, 0.6);
+          addRing(geos.peony, 13, 0.17, 0.88, 1.08, 0.02, 1.1);
+          addRing(geos.peony, 15, 0.23, 1.18, 1.20, -0.03, 1.6);
+        } else if (item.kind === 'tulip') {
+          addRing(geos.tulip, 3, 0.055, 0.18, 0.96, 0.02, 0);
+          addRing(geos.tulip, 3, 0.075, 0.28, 1.02, -0.01, Math.PI / 3);
+        } else if (item.kind === 'lily') {
+          addRing(geos.lily, 6, 0.055, 0.92, 1.08, 0.01, 0.15);
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            const st = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.25, 6), stamenMat);
+            st.position.set(Math.cos(a) * 0.035, 0.12, Math.sin(a) * 0.035);
+            st.rotation.z = -Math.cos(a) * 0.42;
+            st.rotation.x = Math.sin(a) * 0.42;
+            head.add(st);
+          }
+        } else {
+          addRing(geos.rose, 4, 0.02, 0.14, 0.42, 0.09, 0);
+          addRing(geos.rose, 6, 0.06, 0.36, 0.62, 0.06, 0.5);
+          addRing(geos.rose, 8, 0.11, 0.64, 0.84, 0.03, 1.0);
+          addRing(geos.rose, 10, 0.165, 0.88, 1.0, 0.0, 1.5);
+        }
+
+        g.add(head);
+        return g;
+      }
+
+      window.__syncPhunj3D = function syncPhunj3D() {
+        while (stemsGroup.children.length) stemsGroup.remove(stemsGroup.children[0]);
+        animatedItems = [];
+        const list = (typeof stems !== 'undefined' && Array.isArray(stems)) ? stems : [];
+        const n = list.length;
+        list.forEach((it, i) => {
+          const t = (i + 0.5) / Math.max(n, 1);
+          const ang = i * 2.39996323;
+          const sp = 0.16 + Math.sqrt(t) * 0.56;
+          const baseZ = -Math.cos(ang) * sp;
+          const baseX = Math.sin(ang) * sp * 0.9;
+          const g = buildItemNode(it);
+          g.position.set(0, -0.55, 0);
+          g.rotation.set(baseX, 0, baseZ);
+          stemsGroup.add(g);
+          animatedItems.push({ g, baseX, baseZ, ph: i * 0.75 });
+        });
+
+        const wId = (typeof currentWrap !== 'undefined' && currentWrap && currentWrap.id) || 'cream-linen';
+        const hex = wrapColors[wId] || '#efe2cd';
+        wrapMat.map = makePaperTex(hex);
+        wrapMat.needsUpdate = true;
+        ribbonMat.color.set(wId === 'cream-linen' || wId === 'ivory-silk' ? '#5a0c1e' : '#f4e9d8');
+      };
+
+      const origRender = window.renderVisualBouquet;
+      window.renderVisualBouquet = function(recentlyAddedUid = null) {
+        if (typeof origRender === 'function') {
+          try { origRender(recentlyAddedUid); } catch (_) {}
+        }
+        [...stageEl.children].forEach(ch => {
+          if (!ch.hasAttribute('data-p3d-host')) ch.style.display = 'none';
+        });
+        window.__syncPhunj3D();
+      };
+
+      window.addEventListener('resize', () => {
+        const nw = Math.max(300, stageEl.clientWidth || 440);
+        const nh = Math.max(380, stageEl.clientHeight || 420);
+        camera.aspect = nw / nh;
+        camera.updateProjectionMatrix();
+        renderer.setSize(nw, nh);
+      });
+
+      function animate(now) {
+        const t = now * 0.001;
+        animatedItems.forEach(a => {
+          a.g.rotation.z = a.baseZ + Math.sin(t * 2.0 + a.ph) * 0.015;
+          a.g.rotation.x = a.baseX + Math.cos(t * 1.6 + a.ph) * 0.01;
+        });
+        if (snow.visible) {
+          const arr = snowGeo.attributes.position.array;
+          for (let i = 0; i < snowCount; i++) {
+            arr[i * 3 + 1] -= 0.02;
+            if (arr[i * 3 + 1] < -1.5) arr[i * 3 + 1] = 6;
+          }
+          snowGeo.attributes.position.needsUpdate = true;
+        }
+        controls.update();
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      window.__syncPhunj3D();
+      requestAnimationFrame(animate);
+    }
+  </script>
 </body>
+
 </html>
