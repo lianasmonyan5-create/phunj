@@ -2911,6 +2911,7 @@ async function handlePartnerLogin(e) {
         const insertAt = Math.min(stems.length, (stems.length * 2 + 1) % (stems.length + 1));
         stems.splice(insertAt, 0, newStem);
       }
+      if (typeof __syncPhunj3D === "function") __syncPhunj3D();
       updateSummary();
     }
 

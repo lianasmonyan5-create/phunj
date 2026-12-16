@@ -412,14 +412,41 @@
         if (child.material) child.material.dispose();
       }
 
-      const isVelvet = String(wrapId).includes('velvet') || String(wrapId).includes('burgundy');
-      const isKraft = String(wrapId).includes('kraft');
-      const paperTex = isVelvet ? paperTexVelvet : paperTexCream;
-      const outerCol = isVelvet ? 0x6b1024 : (isKraft ? 0xb58e63 : 0xf5ecd9);
-      const innerCol = isVelvet ? 0x380510 : (isKraft ? 0x87643e : 0xd6c3a5);
+      const wid = String(wrapId || 'cream-linen');
+      if (wid === 'no-wrap') {
+        const tieGeo = new THREE.TorusGeometry(0.24, 0.04, 12, 24);
+        tieGeo.rotateX(Math.PI / 2);
+        const tieMat = new THREE.MeshStandardMaterial({ color: 0x6b1024, roughness: 0.45 });
+        const tieMesh = new THREE.Mesh(tieGeo, tieMat);
+        tieMesh.position.set(0, -0.82, 0);
+        wrapperGroup.add(tieMesh);
+        return;
+      }
 
-      // 3D հետևի/արտաքին փաթաթող կոն (բաց վերև, սեղմված ներքև)
-      const outerGeo = new THREE.CylinderGeometry(1.48, 0.22, 1.75, 44, 14, true);
+      const isDouble = wid.includes('double');
+      const isTranslucent = wid.includes('translucent');
+      const isHalf = wid.includes('half');
+      const paperTex = isDouble ? paperTexVelvet : paperTexCream;
+
+      let outerCol = 0xf5ecd9;
+      let innerCol = 0xd6c3a5;
+      let opacity = 1;
+      let topRadius = 1.48;
+
+      if (isDouble) {
+        outerCol = 0x6b1024;
+        innerCol = 0xf5ecd9;
+      } else if (isTranslucent) {
+        outerCol = 0xe8eef5;
+        innerCol = 0xc8d4e3;
+        opacity = 0.52;
+      } else if (isHalf) {
+        outerCol = 0xeadbc4;
+        innerCol = 0xc7b090;
+        topRadius = 1.32;
+      }
+
+      const outerGeo = new THREE.CylinderGeometry(topRadius, 0.22, 1.75, 44, 14, true);
       const pos = outerGeo.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i);
@@ -436,8 +463,10 @@
       const outerMat = new THREE.MeshStandardMaterial({
         color: outerCol,
         map: paperTex,
-        roughness: isVelvet ? 0.86 : 0.65,
+        roughness: isDouble ? 0.86 : 0.65,
         metalness: 0.04,
+        transparent: opacity < 1,
+        opacity,
         side: THREE.DoubleSide
       });
       const outerMesh = new THREE.Mesh(outerGeo, outerMat);
@@ -446,23 +475,23 @@
       outerMesh.receiveShadow = true;
       wrapperGroup.add(outerMesh);
 
-      // 3D ներքին օձիք/ծալք (մի փոքր ավելի ցածր, որ ծաղիկները չծածկի)
       const innerGeo = new THREE.CylinderGeometry(1.18, 0.32, 0.92, 36, 8, true);
       const innerMat = new THREE.MeshStandardMaterial({
         color: innerCol,
         map: paperTex,
         roughness: 0.78,
+        transparent: opacity < 1,
+        opacity: Math.min(1, opacity + 0.1),
         side: THREE.DoubleSide
       });
       const innerMesh = new THREE.Mesh(innerGeo, innerMat);
       innerMesh.position.set(0, -0.45, 0.02);
       wrapperGroup.add(innerMesh);
 
-      // 3D ժապավեն ցողունների կապի հատվածում
       const ribbonGeo = new THREE.TorusGeometry(0.36, 0.055, 14, 28);
       ribbonGeo.rotateX(Math.PI / 2);
       const ribbonMat = new THREE.MeshStandardMaterial({
-        color: isVelvet ? 0xf3e6d2 : 0x3b0712,
+        color: isDouble ? 0xf3e6d2 : 0x3b0712,
         roughness: 0.35,
         metalness: 0.12
       });
@@ -471,7 +500,6 @@
       ribbonMesh.castShadow = true;
       wrapperGroup.add(ribbonMesh);
     }
-
     function rebuildStemsGL() {
       if (!THREE || !stemsGroup) return;
       while (stemsGroup.children.length) {
