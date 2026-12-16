@@ -552,31 +552,30 @@
         tubeMesh.castShadow = true;
         stemPivot.add(tubeMesh);
 
-        const planeGeo = new THREE.PlaneGeometry(1.12, 1.12);
+        const planeGeo = new THREE.PlaneGeometry(1.38, 1.38);
         const initialTex = makeFallbackFlowerTexture(THREE, (item?.uid || idx + 1) * 1.73);
         const flowerMat = new THREE.MeshStandardMaterial({
           map: initialTex,
           transparent: true,
-          alphaTest: 0.08,
-          roughness: 0.52,
+          alphaTest: 0.04,
+          roughness: 0.48,
           side: THREE.DoubleSide
         });
         const flowerMesh = new THREE.Mesh(planeGeo, flowerMat);
-        flowerMesh.position.set(headX, localHeadY + 0.16, headZ);
-        flowerMesh.rotation.y = Math.atan2(headX, headZ) * 0.35;
-        flowerMesh.rotation.x = -0.16;
+        flowerMesh.position.set(headX, localHeadY + 0.34, headZ + 0.06);
+        flowerMesh.rotation.y = Math.atan2(headX, Math.max(0.2, headZ + 1.2)) * 0.25;
+        flowerMesh.rotation.x = -0.12;
         flowerMesh.castShadow = true;
         flowerMesh.receiveShadow = true;
-        flowerMesh.renderOrder = 3;
+        flowerMesh.renderOrder = 5;
         flowerMesh.userData.stemIndex = idx;
 
         loadFlowerTextureGL(item, (readyTex) => {
-          if (!destroyed && flowerMat) {
+          if (!destroyed && flowerMat && readyTex) {
             flowerMat.map = readyTex;
             flowerMat.needsUpdate = true;
           }
         });
-
         stemPivot.add(flowerMesh);
         stemsGroup.add(stemPivot);
       });
