@@ -446,8 +446,8 @@
       outerMesh.receiveShadow = true;
       wrapperGroup.add(outerMesh);
 
-      // 3D ներքին օձիք/ծալք
-      const innerGeo = new THREE.CylinderGeometry(1.24, 0.35, 1.15, 36, 8, true);
+      // 3D ներքին օձիք/ծալք (մի փոքր ավելի ցածր, որ ծաղիկները չծածկի)
+      const innerGeo = new THREE.CylinderGeometry(1.18, 0.32, 0.92, 36, 8, true);
       const innerMat = new THREE.MeshStandardMaterial({
         color: innerCol,
         map: paperTex,
@@ -455,7 +455,7 @@
         side: THREE.DoubleSide
       });
       const innerMesh = new THREE.Mesh(innerGeo, innerMat);
-      innerMesh.position.set(0, -0.22, 0.05);
+      innerMesh.position.set(0, -0.45, 0.02);
       wrapperGroup.add(innerMesh);
 
       // 3D ժապավեն ցողունների կապի հատվածում
@@ -484,25 +484,24 @@
       const n = rawItems.length;
       if (!n) return;
 
-      // Մեկ ընդհանուր կապման կետ փնջի ներսում (բոլոր ցողունները սկսում են այստեղից)
       const tieY = -0.82;
 
       rawItems.forEach((item, idx) => {
         const t = (idx + 0.5) / Math.max(n, 1);
         const angle = idx * 2.39996323;
-        const spreadRad = 0.14 + Math.sqrt(t) * 0.78;
+        const spreadRad = 0.14 + Math.sqrt(t) * 0.72;
         const headX = Math.cos(angle) * spreadRad;
-        const headZ = Math.sin(angle) * spreadRad * 0.85;
-        const headY = 0.68 - Math.sqrt(t) * 0.36;
+        const headZ = Math.sin(angle) * spreadRad * 0.78;
+        const headY = 0.92 - Math.sqrt(t) * 0.34;
 
         const stemPivot = new THREE.Group();
         stemPivot.position.set(0, tieY, 0);
         stemPivot.userData = {
           stemIndex: idx,
-          targetRotZ: -headX * 0.22,
-          targetRotX: headZ * 0.22,
+          targetRotZ: -headX * 0.2,
+          targetRotX: headZ * 0.2,
           phase: idx * 0.9 + Math.random() * 1.5,
-          pop: 0.2
+          pop: 0.25
         };
 
         const localHeadY = headY - tieY;
@@ -510,37 +509,37 @@
         const midY = localHeadY * 0.52;
         const midZ = headZ * 0.42;
 
-        // Բնական կոր 3D ցողուն՝ սկսելով հենց կապման կետից (0, 0, 0)
         const stemCurve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(0, 0, 0),
           new THREE.Vector3(midX, midY, midZ),
           new THREE.Vector3(headX, localHeadY, headZ)
         ]);
-        const tubeGeo = new THREE.TubeGeometry(stemCurve, 12, 0.018, 8, false);
+        const tubeGeo = new THREE.TubeGeometry(stemCurve, 12, 0.02, 8, false);
         const tubeMat = new THREE.MeshStandardMaterial({
-          color: 0x4c8556,
-          roughness: 0.65,
+          color: 0x4f8c5a,
+          roughness: 0.62,
           metalness: 0.02
         });
         const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
         tubeMesh.castShadow = true;
         stemPivot.add(tubeMesh);
 
-        // Ծաղկի գլուխ՝ հավաքված փնջի գմբեթում
-        const planeGeo = new THREE.PlaneGeometry(0.95, 0.95);
+        const planeGeo = new THREE.PlaneGeometry(1.12, 1.12);
+        const initialTex = makeFallbackFlowerTexture(THREE, (item?.uid || idx + 1) * 1.73);
         const flowerMat = new THREE.MeshStandardMaterial({
-          map: makeFallbackFlowerTexture(THREE, (item?.uid || idx + 1) * 1.73),
+          map: initialTex,
           transparent: true,
-          alphaTest: 0.18,
-          roughness: 0.55,
+          alphaTest: 0.08,
+          roughness: 0.52,
           side: THREE.DoubleSide
         });
         const flowerMesh = new THREE.Mesh(planeGeo, flowerMat);
-        flowerMesh.position.set(headX, localHeadY + 0.14, headZ);
+        flowerMesh.position.set(headX, localHeadY + 0.16, headZ);
         flowerMesh.rotation.y = Math.atan2(headX, headZ) * 0.35;
-        flowerMesh.rotation.x = -0.18;
+        flowerMesh.rotation.x = -0.16;
         flowerMesh.castShadow = true;
         flowerMesh.receiveShadow = true;
+        flowerMesh.renderOrder = 3;
         flowerMesh.userData.stemIndex = idx;
 
         loadFlowerTextureGL(item, (readyTex) => {
@@ -554,7 +553,6 @@
         stemsGroup.add(stemPivot);
       });
     }
-
     function rebuildParticlesGL(ptType) {
       if (!THREE || !scene) return;
       if (particleSystem) {
