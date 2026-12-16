@@ -3276,7 +3276,7 @@ async function handlePartnerLogin(e) {
       return getBouquetSubtotal() + getFulfillmentFee();
     }
 
-    function updateSummary() {
+    function updateSummary() { window.__PHUNJ_STEMS = (typeof stems !== 'undefined' ? stems.slice() : []); window.__PHUNJ_WRAP = (typeof currentWrap !== 'undefined' ? currentWrap : null); if (typeof window.__syncPhunj3D === 'function') window.__syncPhunj3D(); {
       const t = i18n[currentLang];
       const wrapLbl = getWrapLabel(currentWrap);
       const total = calculateTotalAmount();
@@ -4300,6 +4300,7 @@ async function generateAiPreview() {
     }
   </script>
 
+
   <!-- PHUNJ_3D_CLEAN_START -->
   <script type="importmap">
     {
@@ -4342,11 +4343,11 @@ async function generateAiPreview() {
       bar.style.cssText = 'position:absolute;top:10px;right:10px;z-index:8;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:94%;';
 
       const modes = [
-        { id: 'studio', label: 'Studio', bg: '#24050c', key: '#ffe9cc', ki: 2.0, hemi: '#fff0dc', hi: 1.0, snow: false },
-        { id: 'golden', label: 'Golden', bg: '#3d160c', key: '#ffb469', ki: 2.2, hemi: '#ffd8a8', hi: 1.0, snow: false },
-        { id: 'candle', label: 'Candle', bg: '#180608', key: '#ff8e38', ki: 1.85, hemi: '#8c3b1e', hi: 0.68, snow: false },
-        { id: 'moon',   label: 'Moon',   bg: '#091326', key: '#9ec5ff', ki: 1.65, hemi: '#3d5a8a', hi: 0.8, snow: false },
-        { id: 'snow',   label: 'Snow',   bg: '#162030', key: '#e6f2ff', ki: 1.95, hemi: '#bfd9ff', hi: 1.2, snow: true }
+        { id: 'studio', label: 'Studio', bg: '#24050c', key: '#ffe9cc', ki: 2.1, hemi: '#fff0dc', hi: 1.05, snow: false },
+        { id: 'golden', label: 'Golden', bg: '#3d160c', key: '#ffb469', ki: 2.3, hemi: '#ffd8a8', hi: 1.05, snow: false },
+        { id: 'candle', label: 'Candle', bg: '#180608', key: '#ff8e38', ki: 1.9, hemi: '#8c3b1e', hi: 0.72, snow: false },
+        { id: 'moon',   label: 'Moon',   bg: '#091326', key: '#9ec5ff', ki: 1.7, hemi: '#3d5a8a', hi: 0.85, snow: false },
+        { id: 'snow',   label: 'Snow',   bg: '#162030', key: '#e6f2ff', ki: 2.0, hemi: '#bfd9ff', hi: 1.25, snow: true }
       ];
 
       const scene = new THREE.Scene();
@@ -4356,7 +4357,7 @@ async function generateAiPreview() {
       const w0 = Math.max(300, stageEl.clientWidth || 440);
       const h0 = Math.max(420, stageEl.clientHeight || 440);
       const camera = new THREE.PerspectiveCamera(38, w0 / h0, 0.1, 100);
-      camera.position.set(0, 2.35, 6.9);
+      camera.position.set(0, 2.75, 6.6);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -4364,17 +4365,17 @@ async function generateAiPreview() {
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = 1.12;
       host.appendChild(renderer.domElement);
 
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      scene.environmentIntensity = 0.42;
+      scene.environmentIntensity = 0.45;
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.06;
-      controls.target.set(0, 0.85, 0);
+      controls.target.set(0, 0.75, 0);
       controls.minDistance = 2.6;
       controls.maxDistance = 12;
       controls.maxPolarAngle = Math.PI * 0.58;
@@ -4386,18 +4387,9 @@ async function generateAiPreview() {
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.set(1024, 1024);
       scene.add(keyLight);
-      const rimLight = new THREE.DirectionalLight('#f3b6c4', 0.85);
+      const rimLight = new THREE.DirectionalLight('#f3b6c4', 0.9);
       rimLight.position.set(-5, 4, -4.5);
       scene.add(rimLight);
-
-      const floorMesh = new THREE.Mesh(
-        new THREE.CircleGeometry(4.5, 48),
-        new THREE.ShadowMaterial({ opacity: 0.25 })
-      );
-      floorMesh.rotation.x = -Math.PI / 2;
-      floorMesh.position.y = -1.35;
-      floorMesh.receiveShadow = true;
-      scene.add(floorMesh);
 
       const bouquet = new THREE.Group();
       scene.add(bouquet);
@@ -4474,11 +4466,11 @@ async function generateAiPreview() {
       }
 
       const geos = {
-        rose:  makePetalGeo(0.34, 0.42, 0.16, 0.08, false),
-        peony: makePetalGeo(0.48, 0.44, 0.10, 0.18, false),
-        tulip: makePetalGeo(0.32, 0.56, 0.18, 0.03, true),
-        lily:  makePetalGeo(0.34, 0.62, 0.09, 0.28, true),
-        leaf:  makePetalGeo(0.22, 0.28, 0.05, 0.05, true)
+        rose:  makePetalGeo(0.38, 0.46, 0.16, 0.08, false),
+        peony: makePetalGeo(0.52, 0.48, 0.10, 0.18, false),
+        tulip: makePetalGeo(0.36, 0.60, 0.18, 0.03, true),
+        lily:  makePetalGeo(0.38, 0.66, 0.09, 0.28, true),
+        leaf:  makePetalGeo(0.24, 0.32, 0.05, 0.05, true)
       };
 
       const stemsGroup = new THREE.Group();
@@ -4525,12 +4517,13 @@ async function generateAiPreview() {
       host.appendChild(bar);
 
       let animatedItems = [];
+      let lastWrapId = null;
 
       function buildItemNode(item) {
         const g = new THREE.Group();
         const isGreenery = item.type === 'greenery';
-        const len = isGreenery ? 2.4 : 2.0 + Math.random() * 0.3;
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, len, 10), stemMat);
+        const len = isGreenery ? 2.15 : 1.75;
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, len, 10), stemMat);
         stem.position.y = len * 0.5;
         stem.castShadow = true;
         g.add(stem);
@@ -4554,38 +4547,38 @@ async function generateAiPreview() {
         }
 
         if (isGreenery) {
-          for (let i = 0; i < 10; i++) {
+          for (let i = 0; i < 9; i++) {
             const side = i % 2 === 0 ? 1 : -1;
             const leaf = new THREE.Mesh(geos.leaf, mat);
-            leaf.scale.setScalar(0.95 - i * 0.04);
-            leaf.position.set(side * 0.06, i * 0.14 - 0.65, 0);
+            leaf.scale.setScalar(1.0 - i * 0.04);
+            leaf.position.set(side * 0.07, i * 0.13 - 0.55, 0);
             leaf.rotation.set(0.45, side * 0.45, -side * 0.95);
             leaf.castShadow = true;
             head.add(leaf);
           }
         } else if (item.kind === 'peony') {
-          addRing(geos.peony, 6, 0.04, 0.18, 0.56, 0.11, 0.1);
-          addRing(geos.peony, 10, 0.10, 0.52, 0.85, 0.06, 0.6);
-          addRing(geos.peony, 13, 0.17, 0.88, 1.08, 0.02, 1.1);
-          addRing(geos.peony, 15, 0.23, 1.18, 1.20, -0.03, 1.6);
+          addRing(geos.peony, 6, 0.04, 0.18, 0.62, 0.11, 0.1);
+          addRing(geos.peony, 10, 0.10, 0.52, 0.92, 0.06, 0.6);
+          addRing(geos.peony, 13, 0.17, 0.88, 1.15, 0.02, 1.1);
+          addRing(geos.peony, 15, 0.23, 1.18, 1.28, -0.03, 1.6);
         } else if (item.kind === 'tulip') {
-          addRing(geos.tulip, 3, 0.055, 0.18, 0.96, 0.02, 0);
-          addRing(geos.tulip, 3, 0.075, 0.28, 1.02, -0.01, Math.PI / 3);
+          addRing(geos.tulip, 3, 0.055, 0.18, 1.05, 0.02, 0);
+          addRing(geos.tulip, 3, 0.075, 0.28, 1.12, -0.01, Math.PI / 3);
         } else if (item.kind === 'lily') {
-          addRing(geos.lily, 6, 0.055, 0.92, 1.08, 0.01, 0.15);
+          addRing(geos.lily, 6, 0.055, 0.92, 1.18, 0.01, 0.15);
           for (let i = 0; i < 6; i++) {
             const a = (i / 6) * Math.PI * 2;
-            const st = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.25, 6), stamenMat);
-            st.position.set(Math.cos(a) * 0.035, 0.12, Math.sin(a) * 0.035);
+            const st = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.013, 0.26, 6), stamenMat);
+            st.position.set(Math.cos(a) * 0.035, 0.13, Math.sin(a) * 0.035);
             st.rotation.z = -Math.cos(a) * 0.42;
             st.rotation.x = Math.sin(a) * 0.42;
             head.add(st);
           }
         } else {
-          addRing(geos.rose, 4, 0.02, 0.14, 0.42, 0.09, 0);
-          addRing(geos.rose, 6, 0.06, 0.36, 0.62, 0.06, 0.5);
-          addRing(geos.rose, 8, 0.11, 0.64, 0.84, 0.03, 1.0);
-          addRing(geos.rose, 10, 0.165, 0.88, 1.0, 0.0, 1.5);
+          addRing(geos.rose, 4, 0.02, 0.14, 0.48, 0.09, 0);
+          addRing(geos.rose, 6, 0.06, 0.36, 0.70, 0.06, 0.5);
+          addRing(geos.rose, 8, 0.11, 0.64, 0.92, 0.03, 1.0);
+          addRing(geos.rose, 10, 0.165, 0.88, 1.08, 0.0, 1.5);
         }
 
         g.add(head);
@@ -4595,14 +4588,14 @@ async function generateAiPreview() {
       window.__syncPhunj3D = function syncPhunj3D() {
         while (stemsGroup.children.length) stemsGroup.remove(stemsGroup.children[0]);
         animatedItems = [];
-        const list = (typeof stems !== 'undefined' && Array.isArray(stems)) ? stems : [];
+        const list = Array.isArray(window.__PHUNJ_STEMS) ? window.__PHUNJ_STEMS : [];
         const n = list.length;
         list.forEach((it, i) => {
           const t = (i + 0.5) / Math.max(n, 1);
           const ang = i * 2.39996323;
-          const sp = 0.16 + Math.sqrt(t) * 0.56;
+          const sp = 0.14 + Math.sqrt(t) * 0.48;
           const baseZ = -Math.cos(ang) * sp;
-          const baseX = Math.sin(ang) * sp * 0.9;
+          const baseX = Math.sin(ang) * sp * 0.85;
           const g = buildItemNode(it);
           g.position.set(0, -0.55, 0);
           g.rotation.set(baseX, 0, baseZ);
@@ -4610,11 +4603,15 @@ async function generateAiPreview() {
           animatedItems.push({ g, baseX, baseZ, ph: i * 0.75 });
         });
 
-        const wId = (typeof currentWrap !== 'undefined' && currentWrap && currentWrap.id) || 'cream-linen';
-        const hex = wrapColors[wId] || '#efe2cd';
-        wrapMat.map = makePaperTex(hex);
-        wrapMat.needsUpdate = true;
-        ribbonMat.color.set(wId === 'cream-linen' || wId === 'ivory-silk' ? '#5a0c1e' : '#f4e9d8');
+        const wObj = window.__PHUNJ_WRAP;
+        const wId = (wObj && wObj.id) || 'cream-linen';
+        if (wId !== lastWrapId) {
+          lastWrapId = wId;
+          const hex = wrapColors[wId] || '#efe2cd';
+          wrapMat.map = makePaperTex(hex);
+          wrapMat.needsUpdate = true;
+          ribbonMat.color.set(wId === 'cream-linen' || wId === 'ivory-silk' ? '#5a0c1e' : '#f4e9d8');
+        }
       };
 
       const origRender = window.renderVisualBouquet;
@@ -4627,6 +4624,10 @@ async function generateAiPreview() {
         });
         window.__syncPhunj3D();
       };
+
+      setInterval(() => {
+        if (typeof window.__syncPhunj3D === 'function') window.__syncPhunj3D();
+      }, 250);
 
       window.addEventListener('resize', () => {
         const nw = Math.max(300, stageEl.clientWidth || 440);
