@@ -4312,6 +4312,9 @@ async function generateAiPreview() {
     }
   </script>
   <style>
+    #canvas-box {
+      transition: background-color 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease !important;
+    }
     #bouquet-stage {
       position: relative !important;
       overflow: hidden !important;
@@ -4533,6 +4536,13 @@ async function generateAiPreview() {
             btn.style.color = k === idx ? '#2b050d' : '#f5ead8';
           });
           targetBg.set(m.bg);
+          const canvasBoxEl = document.getElementById('canvas-box');
+          if (canvasBoxEl) {
+            const cBg = new THREE.Color(m.bg).multiplyScalar(0.72);
+            const cBorder = new THREE.Color(m.wall).multiplyScalar(1.25);
+            canvasBoxEl.style.backgroundColor = '#' + cBg.getHexString();
+            canvasBoxEl.style.borderColor = 'rgba(' + Math.round(cBorder.r * 255) + ',' + Math.round(cBorder.g * 255) + ',' + Math.round(cBorder.b * 255) + ', 0.36)';
+          }
           targetWall.set(m.wall);
           keyLight.color.set(m.key);
           keyLight.intensity = m.ki;
