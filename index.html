@@ -2839,6 +2839,7 @@ async function handlePartnerLogin(e) {
     }
 
     function pickWrapByIndex(el, idx) {
+      window.__PHUNJ_STEMS = (typeof stems !== 'undefined' ? stems.slice() : []); window.__PHUNJ_WRAP = (typeof currentWrap !== 'undefined' ? currentWrap : null); if (typeof window.__syncPhunj3D === 'function') window.__syncPhunj3D();
       document.querySelectorAll("#wrap-catalog .option-card").forEach(c => c.classList.remove("selected"));
       el.classList.add("selected");
       currentWrap = WRAP_STYLES[idx];
@@ -4660,6 +4661,13 @@ async function generateAiPreview() {
     }
   </script>
   <!-- PHUNJ_3D_CLEAN_END -->
+
+<script>
+  window.addEventListener("load", function () {
+    setTimeout(function () { window.scrollTo(0, 0); }, 0);
+  });
+</script>
+
 </body>
 
 </html>
