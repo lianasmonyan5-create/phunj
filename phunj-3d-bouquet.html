@@ -3,338 +3,380 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Փունջ (phunj) — 3D Ծաղկեփնջի Նախատիպ</title>
+  <title>Փունջ (phunj) — Navy 3D</title>
   <style>
-    :root {
-      --bg-top: #f5f1eb; --bg-bottom: #e8e0d5; --panel: rgba(255,255,255,0.82);
-      --panel-border: rgba(28,25,23,0.1); --text: #1c1917; --muted: #6b645c;
-      --accent: #c83e4d; --accent-dark: #9f2936; --gold: #d98a2b;
-      --shadow: 0 14px 36px rgba(24,20,16,0.14);
+    .phunj-3d-wrap {
+      --p3d-bg-1: #091224;
+      --p3d-bg-2: #112240;
+      --p3d-card: rgba(17, 34, 64, 0.86);
+      --p3d-line: rgba(148, 187, 255, 0.18);
+      --p3d-text: #eef4ff;
+      --p3d-muted: #9fb3d4;
+      --p3d-accent: #e05a6d;
+      --p3d-gold: #f0b45a;
+      max-width: 460px;
+      margin: 12px auto;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--p3d-text);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
-      color: var(--text); display: flex; justify-content: center; padding: 14px;
+    .phunj-3d-wrap * { box-sizing: border-box; user-select: none; }
+    .phunj-3d-panel {
+      background: var(--p3d-card);
+      border: 1px solid var(--p3d-line);
+      border-radius: 20px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .app { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 12px; }
-    .topbar, .rail-card {
-      background: var(--panel); backdrop-filter: blur(14px); border: 1px solid var(--panel-border);
-      border-radius: 22px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+    .phunj-3d-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .phunj-3d-title { font-weight: 800; font-size: 17px; }
+    .phunj-3d-sub { font-size: 12px; color: var(--p3d-muted); }
+    .phunj-3d-price { font-weight: 800; font-size: 16px; text-align: right; }
+    .phunj-3d-modes { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .phunj-3d-modes::-webkit-scrollbar { display: none; }
+    .phunj-3d-mode {
+      border: 1px solid var(--p3d-line);
+      background: rgba(9, 18, 36, 0.65);
+      color: var(--p3d-text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
     }
-    .brand-row, .rail-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .brand { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
-    .brand span { color: var(--accent); font-weight: 600; font-size: 14px; margin-left: 6px; }
-    .stats { text-align: right; line-height: 1.2; }
-    .stats .price { font-weight: 800; font-size: 17px; }
-    .stats .meta { font-size: 12px; color: var(--muted); }
-    .modes-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-    .modes-row::-webkit-scrollbar { display: none; }
-    .mode-pill {
-      border: 1px solid var(--panel-border); background: rgba(255,255,255,0.65); color: var(--text);
-      border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    .phunj-3d-mode.active { background: #dce8ff; color: #091224; border-color: #dce8ff; }
+    .phunj-3d-stage {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--p3d-line);
+      background: #0b162c;
     }
-    .mode-pill.active { background: var(--text); color: #fff; border-color: var(--text); }
-    .stage-card {
-      position: relative; border-radius: 26px; overflow: hidden;
-      box-shadow: var(--shadow); border: 1px solid var(--panel-border); background: #dfd6ca;
+    .phunj-3d-stage canvas { display: block; width: 100%; height: 390px; cursor: grab; touch-action: none; }
+    .phunj-3d-stage canvas:active { cursor: grabbing; }
+    .phunj-3d-note { position: absolute; top: 12px; left: 12px; right: 12px; }
+    .phunj-3d-note input {
+      width: 100%;
+      border: 1px solid rgba(180, 210, 255, 0.25);
+      background: rgba(9, 18, 36, 0.65);
+      color: #fff;
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 13px;
+      outline: none;
     }
-    canvas#scene { display: block; width: 100%; height: 410px; cursor: grab; touch-action: none; }
-    canvas#scene:active { cursor: grabbing; }
-    .card-note-input { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 8px; }
-    .card-note-input input {
-      width: 100%; border: 1px solid rgba(255,255,255,0.35); background: rgba(20,18,16,0.36);
-      backdrop-filter: blur(8px); color: #fff; border-radius: 14px; padding: 8px 12px; font-size: 13px; outline: none;
-    }
-    .card-note-input input::placeholder { color: rgba(255,255,255,0.75); }
-    .stage-hints {
-      position: absolute; bottom: 12px; left: 12px; right: 12px;
+    .phunj-3d-foot {
+      position: absolute; bottom: 10px; left: 10px; right: 10px;
       display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none;
     }
-    .hint-badge {
-      background: rgba(20,18,16,0.45); backdrop-filter: blur(8px);
-      color: #fff; font-size: 11px; padding: 5px 10px; border-radius: 999px;
+    .phunj-3d-hint {
+      background: rgba(9, 18, 36, 0.72); color: var(--p3d-muted);
+      font-size: 11px; padding: 4px 9px; border-radius: 999px;
     }
-    .stage-actions { display: flex; gap: 6px; pointer-events: auto; }
-    .mini-btn {
-      border: none; border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700;
-      cursor: pointer; background: rgba(255,255,255,0.9); color: var(--text);
+    .phunj-3d-btn {
+      pointer-events: auto; border: none; border-radius: 999px;
+      padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+      background: #dce8ff; color: #091224;
     }
-    .toast {
-      position: absolute; left: 12px; right: 12px; bottom: 52px; background: #1c1917; color: #fff;
-      border-radius: 16px; padding: 10px 14px; display: none; align-items: center;
-      justify-content: space-between; font-size: 13px; z-index: 10;
+    .phunj-3d-accent-btn {
+      border: none; border-radius: 999px; padding: 6px 12px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      background: var(--p3d-accent); color: #fff;
     }
-    .toast.show { display: flex; }
-    .toast button {
-      background: var(--gold); color: #1c1917; border: none; border-radius: 999px;
-      padding: 5px 12px; font-weight: 800; cursor: pointer; font-size: 12px;
+    .phunj-3d-toast {
+      position: absolute; left: 10px; right: 10px; bottom: 46px;
+      background: #060c18; border: 1px solid var(--p3d-line); color: #fff;
+      border-radius: 14px; padding: 8px 12px; display: none;
+      align-items: center; justify-content: space-between; font-size: 12px; z-index: 5;
     }
-    .rail-title { font-weight: 700; font-size: 14px; }
-    .surprise-btn {
-      background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff;
-      border: none; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+    .phunj-3d-toast.show { display: flex; }
+    .phunj-3d-toast button {
+      background: var(--p3d-gold); color: #091224; border: none;
+      border-radius: 999px; padding: 4px 10px; font-weight: 800; cursor: pointer;
     }
-    .stems-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .stem-item {
-      background: rgba(255,255,255,0.85); border: 1px solid var(--panel-border);
-      border-radius: 16px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    .phunj-3d-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .phunj-3d-item {
+      background: rgba(9, 18, 36, 0.65); border: 1px solid var(--p3d-line);
+      border-radius: 14px; padding: 8px 10px; display: flex;
+      align-items: center; justify-content: space-between; gap: 6px;
     }
-    .stem-info .name { font-weight: 700; font-size: 13px; }
-    .stem-info .sub { font-size: 11px; color: var(--muted); }
-    .add-btn {
-      width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--text);
-      color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; display: grid; place-items: center;
+    .phunj-3d-add {
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: #dce8ff; color: #091224; font-size: 16px; font-weight: 800; cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div class="brand-row">
-        <div class="brand">Փունջ <span>3D Constructor</span></div>
-        <div class="stats">
-          <div class="price" id="totalPrice">0 ֏</div>
-          <div class="meta" id="stemSummary">0 ցողուն · Փաթեթավորում՝ 2,000 ֏</div>
+  <section class="phunj-3d-wrap" id="phunj3dRoot">
+    <div class="phunj-3d-panel">
+      <div class="phunj-3d-row">
+        <div>
+          <div class="phunj-3d-title">Փունջ · 3D</div>
+          <div class="phunj-3d-sub" id="p3dMeta">0 ցողուն · Փաթեթ՝ 2,000 ֏</div>
         </div>
+        <div class="phunj-3d-price" id="p3dPrice">0 ֏</div>
       </div>
-      <div class="modes-row" id="lightingModes">
-        <button class="mode-pill active" data-mode="studio">☀️ Studio light</button>
-        <button class="mode-pill" data-mode="golden">🌅 Golden hour</button>
-        <button class="mode-pill" data-mode="candle">🕯️ Candlelight</button>
-        <button class="mode-pill" data-mode="moon">🌙 Moonlight</button>
-        <button class="mode-pill" data-mode="snow">❄️ First snow</button>
-      </div>
-    </div>
-    <div class="stage-card">
-      <div class="card-note-input">
-        <input id="cardText" type="text" maxlength="48" placeholder="Բացիկի տեքստ՝ օրինակ՝ Սիրով՝ քեզ համար ✨" />
-      </div>
-      <canvas id="scene"></canvas>
-      <div class="toast" id="undoToast">
-        <span id="toastText">Հեռացվեց 1 ծաղիկ</span>
-        <button id="undoBtn" type="button">Undo</button>
-      </div>
-      <div class="stage-hints">
-        <div class="hint-badge">Քաշիր՝ 3D պտտելու · Սեղմած պահիր՝ քամու համար</div>
-        <div class="stage-actions"><button class="mini-btn" id="clearBtn" type="button">Մաքրել</button></div>
+      <div class="phunj-3d-modes">
+        <button class="phunj-3d-mode active" data-mode="navy" type="button">🌊 Navy Studio</button>
+        <button class="phunj-3d-mode" data-mode="golden" type="button">🌅 Golden</button>
+        <button class="phunj-3d-mode" data-mode="candle" type="button">🕯️ Candle</button>
+        <button class="phunj-3d-mode" data-mode="moon" type="button">🌙 Moon</button>
+        <button class="phunj-3d-mode" data-mode="snow" type="button">❄️ Snow</button>
       </div>
     </div>
-    <div class="rail-card">
-      <div class="rail-header">
-        <div class="rail-title">Ընտրիր ծաղիկներ և կանաչեղեն (սեղմիր փնջի վրա՝ հանելու համար)</div>
-        <button class="surprise-btn" id="surpriseBtn" type="button">✨ Surprise me</button>
+
+    <div class="phunj-3d-stage">
+      <div class="phunj-3d-note">
+        <input id="p3dNote" type="text" maxlength="48" placeholder="Բացիկի տեքստ..." />
       </div>
-      <div class="stems-grid" id="stemsGrid"></div>
+      <canvas id="p3dCanvas"></canvas>
+      <div class="phunj-3d-toast" id="p3dToast">
+        <span id="p3dToastText">Հեռացվեց</span>
+        <button id="p3dUndo" type="button">Undo</button>
+      </div>
+      <div class="phunj-3d-foot">
+        <div class="phunj-3d-hint">Քաշիր՝ պտտել · Պահիր՝ քամի</div>
+        <button class="phunj-3d-btn" id="p3dClear" type="button">Մաքրել</button>
+      </div>
     </div>
-  </div>
+
+    <div class="phunj-3d-panel">
+      <div class="phunj-3d-row">
+        <span class="phunj-3d-sub">Սեղմիր ծաղկին՝ հանելու համար</span>
+        <button class="phunj-3d-accent-btn" id="p3dSurprise" type="button">✨ Surprise me</button>
+      </div>
+      <div class="phunj-3d-grid" id="p3dGrid"></div>
+    </div>
+  </section>
+
   <script>
-    const WRAP_PRICE = 2000;
-    const CATALOG = [
-      { id: 'rose_red', name: 'Կարմիր վարդ', type: 'rose', color: '#d62839', dark: '#8f1320', light: '#ff6b78', price: 1200 },
-      { id: 'rose_blush', name: 'Վարդագույն վարդ', type: 'rose', color: '#f2849e', dark: '#b84b66', light: '#ffc2d1', price: 1100 },
-      { id: 'peony', name: 'Պիոն', type: 'peony', color: '#f7a8b8', dark: '#c96b80', light: '#ffe3ea', price: 1800 },
-      { id: 'tulip_gold', name: 'Դեղին կակաչ', type: 'tulip', color: '#f4b41a', dark: '#ba7d00', light: '#ffe07d', price: 950 },
-      { id: 'eucalyptus', name: 'Էվկալիպտ', type: 'greenery', color: '#5c8d76', dark: '#355c4a', light: '#8fc2a9', price: 650 },
-      { id: 'lavender', name: 'Նարդոս', type: 'lavender', color: '#8b6fd1', dark: '#59409c', light: '#beabf2', price: 850 }
-    ];
-    const MODES = {
-      studio: { skyTop: '#f3efe8', skyBot: '#dfd6c9', glow: 'rgba(255,255,255,0.45)', tint: null, particles: 'none' },
-      golden: { skyTop: '#ffcf87', skyBot: '#f08c5a', glow: 'rgba(255,196,107,0.5)', tint: 'rgba(255,150,60,0.12)', particles: 'none' },
-      candle: { skyTop: '#3b241d', skyBot: '#1c110e', glow: 'rgba(255,166,77,0.35)', tint: 'rgba(255,140,40,0.14)', particles: 'fireflies' },
-      moon: { skyTop: '#162447', skyBot: '#0b1021', glow: 'rgba(130,177,255,0.28)', tint: 'rgba(56,103,214,0.14)', particles: 'fireflies' },
-      snow: { skyTop: '#dcebf7', skyBot: '#b6d0e6', glow: 'rgba(255,255,255,0.65)', tint: 'rgba(200,230,255,0.12)', particles: 'snow' }
-    };
-    const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
-    const totalPriceEl = document.getElementById('totalPrice'), stemSummaryEl = document.getElementById('stemSummary');
-    const cardTextInput = document.getElementById('cardText'), undoToast = document.getElementById('undoToast');
-    const toastText = document.getElementById('toastText'), undoBtn = document.getElementById('undoBtn');
-    const clearBtn = document.getElementById('clearBtn'), surpriseBtn = document.getElementById('surpriseBtn');
-    const stemsGrid = document.getElementById('stemsGrid');
-    let width = 0, height = 0, dpr = 1, stems = [], lastRemoved = null, toastTimer = null;
-    let currentMode = 'studio', yaw = 0, targetYaw = 0, isDragging = false, dragStartX = 0, dragMoved = 0;
-    let isHoldingBreeze = false, holdTimer = null, breezeStrength = 0;
-    const particles = Array.from({ length: 34 }, () => ({
-      x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 2.5,
-      speedX: (Math.random() - 0.5) * 0.0015, speedY: 0.001 + Math.random() * 0.0025, phase: Math.random() * Math.PI * 2
-    }));
-    function resizeCanvas() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      width = rect.width; height = rect.height;
-      canvas.width = Math.floor(width * dpr); canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    function createStem(item, index, total) {
-      const t = (index + 0.5) / Math.max(total, 1);
-      const radius = 24 + Math.sqrt(t) * 68, theta = index * 2.39996323;
-      const baseX = Math.cos(theta) * radius, baseZ = Math.sin(theta) * radius * 0.78;
-      const baseY = -125 - (1 - t) * 42 + (item.type === 'greenery' ? -14 : 0);
-      return { item, baseX, baseY, baseZ, currX: baseX * 0.2, currY: 40, currZ: baseZ * 0.2, vx: 0, vy: 0, vz: 0, phase: Math.random() * Math.PI * 2, hitScreenX: 0, hitScreenY: 0, hitRadius: 24, _screenZ: 0 };
-    }
-    function recalculateTargets() {
-      stems.forEach((s, idx) => { const n = createStem(s.item, idx, stems.length); s.baseX = n.baseX; s.baseY = n.baseY; s.baseZ = n.baseZ; });
-    }
-    function addStem(id) {
-      const item = CATALOG.find((c) => c.id === id);
-      if (!item) return;
-      stems.push(createStem(item, stems.length, stems.length + 1));
-      recalculateTargets(); updateUI();
-    }
-    function removeStemAt(index) {
-      if (index < 0 || index >= stems.length) return;
-      const [removed] = stems.splice(index, 1);
-      lastRemoved = removed; recalculateTargets(); updateUI();
-      toastText.textContent = `Հեռացվեց «${removed.item.name}»`;
-      undoToast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { undoToast.classList.remove('show'); lastRemoved = null; }, 4500);
-    }
-    undoBtn.addEventListener('click', () => { if (!lastRemoved) return; stems.push(lastRemoved); lastRemoved = null; undoToast.classList.remove('show'); recalculateTargets(); updateUI(); });
-    clearBtn.addEventListener('click', () => { stems = []; lastRemoved = null; undoToast.classList.remove('show'); updateUI(); });
-    surpriseBtn.addEventListener('click', () => {
-      stems = [];
-      const preset = ['eucalyptus','eucalyptus','eucalyptus','rose_red','rose_red','rose_red','rose_red','rose_blush','rose_blush','peony','peony','tulip_gold','lavender'];
-      preset.forEach((id) => { const item = CATALOG.find((c) => c.id === id); if (item) stems.push(createStem(item, stems.length, preset.length)); });
-      recalculateTargets(); updateUI();
-    });
-    function updateUI() {
-      const total = stems.reduce((sum, s) => sum + s.item.price, 0);
-      totalPriceEl.textContent = `${(stems.length > 0 ? total + WRAP_PRICE : 0).toLocaleString('hy-AM')} ֏`;
-      stemSummaryEl.textContent = `${stems.length} ցողուն · Փաթեթավորում՝ ${WRAP_PRICE.toLocaleString('hy-AM')} ֏`;
-    }
-    function renderCatalog() {
-      stemsGrid.innerHTML = '';
-      CATALOG.forEach((item) => {
-        const el = document.createElement('div');
-        el.className = 'stem-item';
-        el.innerHTML = `<div class="stem-info"><div class="name">${item.name}</div><div class="sub">${item.price.toLocaleString('hy-AM')} ֏</div></div><button class="add-btn" type="button">+</button>`;
-        el.querySelector('.add-btn').addEventListener('click', () => addStem(item.id));
-        stemsGrid.appendChild(el);
+    (() => {
+      const WRAP = 2000;
+      const ITEMS = [
+        { id: 'rose_red', name: 'Կարմիր վարդ', type: 'rose', c: '#d92b3f', d: '#8d1422', l: '#ff7585', p: 1200 },
+        { id: 'rose_pink', name: 'Վարդագույն վարդ', type: 'rose', c: '#f2859e', d: '#b04861', l: '#ffc7d6', p: 1100 },
+        { id: 'peony', name: 'Պիոն', type: 'peony', c: '#f7a8b8', d: '#c2657a', l: '#ffe5ec', p: 1800 },
+        { id: 'tulip', name: 'Դեղին կակաչ', type: 'tulip', c: '#f4b41a', d: '#b57900', l: '#ffe385', p: 950 },
+        { id: 'euc', name: 'Էվկալիպտ', type: 'green', c: '#5c947b', d: '#325e4b', l: '#94c9b1', p: 650 },
+        { id: 'lav', name: 'Նարդոս', type: 'lav', c: '#8c72d6', d: '#553d9c', l: '#c2b0f5', p: 850 }
+      ];
+      const MODES = {
+        navy: { top: '#13264a', bot: '#081020', glow: 'rgba(110,165,255,0.25)', pt: 'none' },
+        golden: { top: '#5a3628', bot: '#1b1424', glow: 'rgba(255,185,95,0.28)', pt: 'none' },
+        candle: { top: '#3a211b', bot: '#120d16', glow: 'rgba(255,155,65,0.32)', pt: 'fire' },
+        moon: { top: '#102142', bot: '#060b17', glow: 'rgba(130,180,255,0.28)', pt: 'fire' },
+        snow: { top: '#1d3557', bot: '#0c1829', glow: 'rgba(210,235,255,0.25)', pt: 'snow' }
+      };
+
+      const canvas = document.getElementById('p3dCanvas');
+      const ctx = canvas.getContext('2d');
+      const priceEl = document.getElementById('p3dPrice');
+      const metaEl = document.getElementById('p3dMeta');
+      const noteEl = document.getElementById('p3dNote');
+      const toastEl = document.getElementById('p3dToast');
+      const toastText = document.getElementById('p3dToastText');
+      const undoBtn = document.getElementById('p3dUndo');
+      const clearBtn = document.getElementById('p3dClear');
+      const surpriseBtn = document.getElementById('p3dSurprise');
+      const gridEl = document.getElementById('p3dGrid');
+
+      let w = 0, h = 0, dpr = 1, stems = [], removed = null, timer = null;
+      let mode = 'navy', yaw = 0, targetYaw = 0, drag = false, lastX = 0, moved = 0;
+      let holdBreeze = false, holdTimer = null, breeze = 0;
+      const pts = Array.from({ length: 28 }, () => ({
+        x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 2,
+        vx: (Math.random() - 0.5) * 0.0014, vy: 0.001 + Math.random() * 0.002, ph: Math.random() * 6.28
+      }));
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r = canvas.getBoundingClientRect();
+        w = r.width; h = r.height;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function makeStem(item, i, n) {
+        const t = (i + 0.5) / Math.max(n, 1);
+        const rad = 22 + Math.sqrt(t) * 64, ang = i * 2.39996323;
+        const bx = Math.cos(ang) * rad, bz = Math.sin(ang) * rad * 0.78;
+        const by = -120 - (1 - t) * 40 + (item.type === 'green' ? -12 : 0);
+        return { item, bx, by, bz, x: bx * 0.2, y: 40, z: bz * 0.2, vx: 0, vy: 0, vz: 0, ph: Math.random() * 6.28, sx: 0, sy: 0, sr: 20, sz: 0 };
+      }
+
+      function syncTargets() {
+        stems.forEach((s, i) => { const n = makeStem(s.item, i, stems.length); s.bx = n.bx; s.by = n.by; s.bz = n.bz; });
+      }
+
+      function updateMeta() {
+        const sum = stems.reduce((a, b) => a + b.item.p, 0);
+        priceEl.textContent = `${(stems.length ? sum + WRAP : 0).toLocaleString('hy-AM')} ֏`;
+        metaEl.textContent = `${stems.length} ցողուն · Փաթեթ՝ ${WRAP.toLocaleString('hy-AM')} ֏`;
+      }
+
+      function addItem(id) {
+        const it = ITEMS.find(x => x.id === id);
+        if (!it) return;
+        stems.push(makeStem(it, stems.length, stems.length + 1));
+        syncTargets(); updateMeta();
+      }
+
+      ITEMS.forEach(it => {
+        const row = document.createElement('div');
+        row.className = 'phunj-3d-item';
+        row.innerHTML = `<div><div style="font-size:12px;font-weight:700">${it.name}</div><div style="font-size:11px;color:#9fb3d4">${it.p.toLocaleString('hy-AM')} ֏</div></div><button class="phunj-3d-add" type="button">+</button>`;
+        row.querySelector('button').onclick = () => addItem(it.id);
+        gridEl.appendChild(row);
       });
-    }
-    document.querySelectorAll('.mode-pill').forEach((btn) => {
-      btn.addEventListener('click', () => { document.querySelectorAll('.mode-pill').forEach((b) => b.classList.remove('active')); btn.classList.add('active'); currentMode = btn.dataset.mode; });
-    });
-    canvas.addEventListener('pointerdown', (e) => {
-      const r = canvas.getBoundingClientRect();
-      isDragging = true; dragStartX = e.clientX - r.left; dragMoved = 0;
-      clearTimeout(holdTimer); holdTimer = setTimeout(() => { if (dragMoved < 8) isHoldingBreeze = true; }, 260);
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
-      const x = e.clientX - canvas.getBoundingClientRect().left, dx = x - dragStartX;
-      dragStartX = x; dragMoved += Math.abs(dx); if (dragMoved > 6) isHoldingBreeze = false;
-      targetYaw += dx * 0.012;
-    });
-    window.addEventListener('pointerup', (e) => {
-      clearTimeout(holdTimer);
-      const wasClick = isDragging && dragMoved < 7 && !isHoldingBreeze;
-      isDragging = false; isHoldingBreeze = false;
-      if (wasClick) {
-        const r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
-        const sorted = stems.map((_, i) => i).sort((a, b) => stems[b]._screenZ - stems[a]._screenZ);
-        for (const idx of sorted) { const s = stems[idx]; if (Math.hypot(px - s.hitScreenX, py - s.hitScreenY) <= s.hitRadius) { removeStemAt(idx); break; } }
-      }
-    });
-    function project3D(x, y, z, ox, oy) {
-      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-      const rx = x * cosY - z * sinY, rz = x * sinY + z * cosY, scale = 520 / (520 + rz + 180);
-      return { sx: ox + rx * scale, sy: oy + y * scale, scale, rz };
-    }
-    function drawWrapper(ox, oy) {
-      ctx.save(); ctx.beginPath();
-      ctx.moveTo(ox - 108, oy - 82); ctx.lineTo(ox + 108, oy - 82); ctx.lineTo(ox + 12, oy + 86); ctx.lineTo(ox - 12, oy + 86);
-      ctx.closePath(); ctx.fillStyle = '#c8b8a4'; ctx.fill(); ctx.restore();
-    }
-    function drawFrontWrapperAndRibbon(ox, oy) {
-      ctx.save();
-      const g = ctx.createLinearGradient(ox - 95, oy - 45, ox + 95, oy + 85);
-      g.addColorStop(0, '#efe5d8'); g.addColorStop(0.55, '#dfd0bc'); g.addColorStop(1, '#c4b096');
-      ctx.beginPath(); ctx.moveTo(ox - 96, oy - 48); ctx.lineTo(ox + 96, oy - 48); ctx.lineTo(ox + 10, oy + 88); ctx.lineTo(ox - 10, oy + 88);
-      ctx.closePath(); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(92,74,54,0.25)'; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(ox - 24, oy + 34); ctx.quadraticCurveTo(ox, oy + 44, ox + 24, oy + 34);
-      ctx.lineTo(ox + 21, oy + 48); ctx.quadraticCurveTo(ox, oy + 58, ox - 21, oy + 48); ctx.closePath(); ctx.fillStyle = '#c83e4d'; ctx.fill();
-      ctx.fillStyle = '#e04e5e';
-      ctx.beginPath(); ctx.ellipse(ox - 9, oy + 41, 10, 6, -0.35, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(ox + 9, oy + 41, 10, 6, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-    }
-    function drawStemAndFlower(s, ox, oy, time) {
-      const pTop = project3D(s.currX, s.currY, s.currZ, ox, oy), pBot = project3D(s.currX * 0.08, 48, s.currZ * 0.08, ox, oy);
-      s.hitScreenX = pTop.sx; s.hitScreenY = pTop.sy; s.hitRadius = 22 * pTop.scale; s._screenZ = pTop.rz;
-      const wind = breezeStrength * 26 * pTop.scale, sway = Math.sin(time * 2.1 + s.phase) * (2.5 + breezeStrength * 7) * pTop.scale;
-      ctx.save(); ctx.beginPath(); ctx.moveTo(pBot.sx, pBot.sy);
-      ctx.quadraticCurveTo((pBot.sx + pTop.sx) * 0.5 + wind * 0.5, (pBot.sy + pTop.sy) * 0.5, pTop.sx + wind + sway, pTop.sy);
-      ctx.strokeStyle = '#4a7856'; ctx.lineWidth = Math.max(2, 4 * pTop.scale); ctx.stroke();
-      const fx = pTop.sx + wind + sway, fy = pTop.sy, r = 18 * pTop.scale, { item } = s;
-      if (item.type === 'greenery') {
-        for (let k = -2; k <= 2; k++) {
-          ctx.save(); ctx.translate(fx + k * 5 * pTop.scale, fy + Math.abs(k) * 5 * pTop.scale); ctx.rotate(k * 0.35 + breezeStrength * 0.25);
-          ctx.beginPath(); ctx.ellipse(0, -r * 0.5, r * 0.38, r * 0.82, 0, 0, Math.PI * 2); ctx.fillStyle = k % 2 === 0 ? item.color : item.light; ctx.fill(); ctx.restore();
-        }
-      } else if (item.type === 'lavender') {
-        for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.ellipse(fx, fy - k * 5 * pTop.scale, r * 0.35, r * 0.28, 0, 0, Math.PI * 2); ctx.fillStyle = k % 2 === 0 ? item.color : item.light; ctx.fill(); }
-      } else if (item.type === 'tulip') {
-        ctx.beginPath(); ctx.arc(fx, fy, r * 0.85, 0, Math.PI, false); ctx.lineTo(fx - r * 0.85, fy - r * 0.7); ctx.lineTo(fx - r * 0.3, fy - r * 0.25);
-        ctx.lineTo(fx, fy - r * 0.9); ctx.lineTo(fx + r * 0.3, fy - r * 0.25); ctx.lineTo(fx + r * 0.85, fy - r * 0.7); ctx.closePath(); ctx.fillStyle = item.color; ctx.fill();
-      } else {
-        const petals = item.type === 'peony' ? 10 : 8;
-        for (let i = 0; i < petals; i++) {
-          const ang = (i / petals) * Math.PI * 2 + time * 0.25;
-          ctx.beginPath(); ctx.arc(fx + Math.cos(ang) * r * 0.42, fy + Math.sin(ang) * r * 0.42, r * 0.52, 0, Math.PI * 2); ctx.fillStyle = i % 2 === 0 ? item.color : item.dark; ctx.fill();
-        }
-        ctx.beginPath(); ctx.arc(fx, fy, r * 0.45, 0, Math.PI * 2); ctx.fillStyle = item.light; ctx.fill();
-      }
-      ctx.restore();
-    }
-    function drawAtmosphere(time) {
-      const mode = MODES[currentMode], bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-      bgGrad.addColorStop(0, mode.skyTop); bgGrad.addColorStop(1, mode.skyBot); ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, width, height);
-      const glow = ctx.createRadialGradient(width * 0.5, height * 0.42, 10, width * 0.5, height * 0.42, width * 0.65);
-      glow.addColorStop(0, mode.glow); glow.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 0, width, height);
-      if (mode.tint) { ctx.fillStyle = mode.tint; ctx.fillRect(0, 0, width, height); }
-      if (mode.particles === 'fireflies') {
-        particles.forEach((p) => {
-          p.x = (p.x + p.speedX + Math.sin(time + p.phase) * 0.0006 + 1) % 1;
-          p.y = (p.y + p.speedY + Math.cos(time * 0.8 + p.phase) * 0.0007 + 1) % 1;
-          const alpha = 0.35 + 0.65 * Math.abs(Math.sin(time * 2.4 + p.phase));
-          ctx.beginPath(); ctx.arc(p.x * width, p.y * height, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = currentMode === 'moon' ? `rgba(186,225,255,${alpha})` : `rgba(255,206,107,${alpha})`; ctx.fill();
-        });
-      } else if (mode.particles === 'snow') {
-        particles.forEach((p) => {
-          p.y += p.speedY * 1.4; p.x = (p.x + Math.sin(time + p.phase) * 0.0012 + breezeStrength * 0.004 + 1) % 1;
-          if (p.y > 1) { p.y = -0.02; p.x = Math.random(); }
-          ctx.beginPath(); ctx.arc(p.x * width, p.y * height, p.r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fill();
-        });
-      }
-      const note = cardTextInput.value.trim();
-      if (note) {
-        ctx.save(); ctx.font = 'italic 600 18px Georgia, serif'; ctx.textAlign = 'center';
-        ctx.fillStyle = (currentMode === 'moon' || currentMode === 'candle') ? 'rgba(255,248,235,0.92)' : 'rgba(38,30,24,0.82)';
-        ctx.fillText(`«${note}»`, width * 0.5, 76); ctx.restore();
-      }
-    }
-    function step(now) {
-      const time = now * 0.001;
-      yaw += (targetYaw - yaw) * 0.12;
-      breezeStrength += ((isHoldingBreeze ? 1 : 0) - breezeStrength) * 0.08;
-      stems.forEach((s) => {
-        s.vx = (s.vx + (s.baseX - s.currX) * 0.09) * 0.78;
-        s.vy = (s.vy + (s.baseY - s.currY) * 0.09) * 0.78;
-        s.vz = (s.vz + (s.baseZ - s.currZ) * 0.09) * 0.78;
-        s.currX += s.vx; s.currY += s.vy; s.currZ += s.vz;
+
+      document.querySelectorAll('.phunj-3d-mode').forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll('.phunj-3d-mode').forEach(x => x.classList.remove('active'));
+          b.classList.add('active'); mode = b.dataset.mode;
+        };
       });
-      drawAtmosphere(time);
-      const ox = width * 0.5, oy = height * 0.64;
-      drawWrapper(ox, oy);
-      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-      [...stems].sort((a, b) => (b.currX * sinY + b.currZ * cosY) - (a.currX * sinY + a.currZ * cosY)).forEach((s) => drawStemAndFlower(s, ox, oy, time));
-      drawFrontWrapperAndRibbon(ox, oy);
-      requestAnimationFrame(step);
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas(); renderCatalog(); surpriseBtn.click(); requestAnimationFrame(step);
+
+      undoBtn.onclick = () => {
+        if (!removed) return;
+        stems.push(removed); removed = null; toastEl.classList.remove('show'); syncTargets(); updateMeta();
+      };
+      clearBtn.onclick = () => { stems = []; removed = null; toastEl.classList.remove('show'); updateMeta(); };
+      surpriseBtn.onclick = () => {
+        stems = [];
+        const pre = ['euc','euc','rose_red','rose_red','rose_red','rose_pink','rose_pink','peony','tulip','lav'];
+        pre.forEach(id => { const it = ITEMS.find(x => x.id === id); if (it) stems.push(makeStem(it, stems.length, pre.length)); });
+        syncTargets(); updateMeta();
+      };
+
+      canvas.addEventListener('pointerdown', e => {
+        drag = true; lastX = e.clientX - canvas.getBoundingClientRect().left; moved = 0;
+        clearTimeout(holdTimer); holdTimer = setTimeout(() => { if (moved < 8) holdBreeze = true; }, 250);
+      });
+      window.addEventListener('pointermove', e => {
+        if (!drag) return;
+        const x = e.clientX - canvas.getBoundingClientRect().left, dx = x - lastX;
+        lastX = x; moved += Math.abs(dx); if (moved > 6) holdBreeze = false;
+        targetYaw += dx * 0.012;
+      });
+      window.addEventListener('pointerup', e => {
+        clearTimeout(holdTimer);
+        const click = drag && moved < 7 && !holdBreeze;
+        drag = false; holdBreeze = false;
+        if (click) {
+          const r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+          const order = stems.map((_, i) => i).sort((a, b) => stems[b].sz - stems[a].sz);
+          for (const idx of order) {
+            const s = stems[idx];
+            if (Math.hypot(px - s.sx, py - s.sy) <= s.sr) {
+              [removed] = stems.splice(idx, 1); syncTargets(); updateMeta();
+              toastText.textContent = `Հեռացվեց «${removed.item.name}»`;
+              toastEl.classList.add('show');
+              clearTimeout(timer);
+              timer = setTimeout(() => { toastEl.classList.remove('show'); removed = null; }, 4500);
+              break;
+            }
+          }
+        }
+      });
+
+      function proj(x, y, z, ox, oy) {
+        const c = Math.cos(yaw), s = Math.sin(yaw);
+        const rx = x * c - z * s, rz = x * s + z * c, sc = 520 / (520 + rz + 180);
+        return { sx: ox + rx * sc, sy: oy + y * sc, sc, rz };
+      }
+
+      function drawCone(ox, oy, front) {
+        ctx.save();
+        ctx.beginPath();
+        if (!front) {
+          ctx.moveTo(ox - 102, oy - 78); ctx.lineTo(ox + 102, oy - 78); ctx.lineTo(ox + 12, oy + 82); ctx.lineTo(ox - 12, oy + 82);
+          ctx.closePath(); ctx.fillStyle = '#1b315c'; ctx.fill();
+        } else {
+          ctx.moveTo(ox - 92, oy - 46); ctx.lineTo(ox + 92, oy - 46); ctx.lineTo(ox + 10, oy + 84); ctx.lineTo(ox - 10, oy + 84);
+          ctx.closePath(); ctx.fillStyle = '#25427a'; ctx.fill();
+          ctx.fillStyle = '#e05a6d'; ctx.fillRect(ox - 20, oy + 36, 40, 12);
+        }
+        ctx.restore();
+      }
+
+      function drawFlower(s, ox, oy, t) {
+        const top = proj(s.x, s.y, s.z, ox, oy), bot = proj(s.x * 0.08, 46, s.z * 0.08, ox, oy);
+        s.sx = top.sx; s.sy = top.sy; s.sr = 21 * top.sc; s.sz = top.rz;
+        const wb = breeze * 24 * top.sc, sw = Math.sin(t * 2 + s.ph) * (2.5 + breeze * 6) * top.sc;
+        ctx.save();
+        ctx.beginPath(); ctx.moveTo(bot.sx, bot.sy);
+        ctx.quadraticCurveTo((bot.sx + top.sx) * 0.5 + wb * 0.5, (bot.sy + top.sy) * 0.5, top.sx + wb + sw, top.sy);
+        ctx.strokeStyle = '#538a6b'; ctx.lineWidth = Math.max(2, 3.8 * top.sc); ctx.stroke();
+        const fx = top.sx + wb + sw, fy = top.sy, r = 17 * top.sc, { item } = s;
+        if (item.type === 'green') {
+          for (let k = -2; k <= 2; k++) {
+            ctx.save(); ctx.translate(fx + k * 4.5 * top.sc, fy + Math.abs(k) * 4.5 * top.sc); ctx.rotate(k * 0.35);
+            ctx.beginPath(); ctx.ellipse(0, -r * 0.5, r * 0.36, r * 0.78, 0, 0, 6.28); ctx.fillStyle = k % 2 ? item.l : item.c; ctx.fill(); ctx.restore();
+          }
+        } else if (item.type === 'lav') {
+          for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.ellipse(fx, fy - k * 4.5 * top.sc, r * 0.34, r * 0.26, 0, 0, 6.28); ctx.fillStyle = k % 2 ? item.l : item.c; ctx.fill(); }
+        } else if (item.type === 'tulip') {
+          ctx.beginPath(); ctx.arc(fx, fy, r * 0.82, 0, Math.PI); ctx.lineTo(fx - r * 0.82, fy - r * 0.65); ctx.lineTo(fx, fy - r * 0.85); ctx.lineTo(fx + r * 0.82, fy - r * 0.65); ctx.closePath();
+          ctx.fillStyle = item.c; ctx.fill();
+        } else {
+          const p = item.type === 'peony' ? 10 : 8;
+          for (let i = 0; i < p; i++) {
+            const a = (i / p) * 6.28 + t * 0.2;
+            ctx.beginPath(); ctx.arc(fx + Math.cos(a) * r * 0.4, fy + Math.sin(a) * r * 0.4, r * 0.5, 0, 6.28);
+            ctx.fillStyle = i % 2 ? item.d : item.c; ctx.fill();
+          }
+          ctx.beginPath(); ctx.arc(fx, fy, r * 0.42, 0, 6.28); ctx.fillStyle = item.l; ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function loop(now) {
+        const t = now * 0.001, m = MODES[mode];
+        yaw += (targetYaw - yaw) * 0.12;
+        breeze += ((holdBreeze ? 1 : 0) - breeze) * 0.08;
+        stems.forEach(s => {
+          s.vx = (s.vx + (s.bx - s.x) * 0.09) * 0.78;
+          s.vy = (s.vy + (s.by - s.y) * 0.09) * 0.78;
+          s.vz = (s.vz + (s.bz - s.z) * 0.09) * 0.78;
+          s.x += s.vx; s.y += s.vy; s.z += s.vz;
+        });
+
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, m.top); g.addColorStop(1, m.bot);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+        if (m.pt !== 'none') {
+          pts.forEach(p => {
+            p.x = (p.x + p.vx + Math.sin(t + p.ph) * 0.0006 + 1) % 1;
+            p.y = m.pt === 'snow' ? (p.y + p.vy * 1.4) % 1 : (p.y + p.vy + 1) % 1;
+            ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r, 0, 6.28);
+            ctx.fillStyle = m.pt === 'snow' ? 'rgba(255,255,255,0.85)' : 'rgba(255,215,120,0.65)';
+            ctx.fill();
+          });
+        }
+
+        const note = noteEl.value.trim();
+        if (note) {
+          ctx.save(); ctx.font = 'italic 600 17px Georgia, serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(238,244,255,0.9)'; ctx.fillText(`«${note}»`, w * 0.5, 72); ctx.restore();
+        }
+
+        const ox = w * 0.5, oy = h * 0.64;
+        drawCone(ox, oy, false);
+        const c = Math.cos(yaw), s = Math.sin(yaw);
+        [...stems].sort((a, b) => (b.x * s + b.z * c) - (a.x * s + a.z * c)).forEach(st => drawFlower(st, ox, oy, t));
+        drawCone(ox, oy, true);
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resize);
+      resize(); surpriseBtn.click(); requestAnimationFrame(loop);
+    })();
   </script>
 </body>
 </html>

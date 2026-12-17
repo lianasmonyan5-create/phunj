@@ -3277,7 +3277,7 @@ async function handlePartnerLogin(e) {
       return getBouquetSubtotal() + getFulfillmentFee();
     }
 
-    function updateSummary() { window.__PHUNJ_STEMS = (typeof stems !== 'undefined' ? stems.slice() : []); window.__PHUNJ_WRAP = (typeof currentWrap !== 'undefined' ? currentWrap : null); if (typeof window.__syncPhunj3D === 'function') window.__syncPhunj3D(); {
+    function updateSummary() { window.__PHUNJ_STEMS = (typeof stems !== 'undefined' ? stems.slice() : []); window.__PHUNJ_WRAP = (typeof currentWrap !== 'undefined' ? currentWrap : null); if (typeof window.__syncPhunj3D === 'function') window.__syncPhunj3D();
       const t = i18n[currentLang];
       const wrapLbl = getWrapLabel(currentWrap);
       const total = calculateTotalAmount();
