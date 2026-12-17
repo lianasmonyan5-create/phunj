@@ -4312,18 +4312,31 @@ async function generateAiPreview() {
     }
   </script>
   <style>
-    html, body {
-      min-height: 100%;
-      background-color: #140207 !important;
-      background-image:
-        radial-gradient(ellipse 85% 65% at 18% 12%, rgba(168, 26, 56, 0.38), transparent 60%),
-        radial-gradient(ellipse 75% 60% at 84% 20%, rgba(214, 152, 74, 0.18), transparent 58%),
-        radial-gradient(ellipse 95% 80% at 50% 85%, rgba(66, 8, 22, 0.55), rgba(11, 2, 5, 0.98) 82%),
-        linear-gradient(155deg, #2b050e 0%, #160308 48%, #090103 100%) !important;
-      background-attachment: fixed !important;
-      background-repeat: no-repeat !important;
+    #bouquet-stage {
+      position: relative !important;
+      overflow: hidden !important;
+      border-radius: 16px !important;
+      background: transparent !important;
     }
-    .bouquet-stem-layer { display: none !important; }
+    #bouquet-stage > :not([data-p3d-host="1"]) {
+      display: none !important;
+    }
+    .bouquet-stem-layer {
+      display: none !important;
+    }
+    [data-p3d-host="1"] {
+      position: relative !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 440px !important;
+      border-radius: 16px !important;
+      overflow: hidden !important;
+    }
+    [data-p3d-host="1"] canvas {
+      display: block !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
   </style>
   <script type="module">
     import * as THREE from 'three';
@@ -4332,33 +4345,39 @@ async function generateAiPreview() {
 
     const stageEl = document.getElementById('bouquet-stage');
     if (stageEl) {
+      [...stageEl.children].forEach(ch => {
+        if (!ch.hasAttribute('data-p3d-host')) ch.remove();
+      });
+
       let host = stageEl.querySelector('[data-p3d-host="1"]');
       if (!host) {
         host = document.createElement('div');
         host.setAttribute('data-p3d-host', '1');
-        host.style.cssText = 'position:relative;width:100%;height:100%;min-height:420px;border-radius:14px;overflow:hidden;';
         stageEl.appendChild(host);
       }
-
-      const bar = document.createElement('div');
-      bar.style.cssText = 'position:absolute;top:10px;right:10px;z-index:8;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:94%;';
+      host.innerHTML = '';
 
       const modes = [
-        { id: 'studio', label: 'Studio', bg: '#24050c', key: '#ffe9cc', ki: 2.1, hemi: '#fff0dc', hi: 1.05, snow: false },
-        { id: 'golden', label: 'Golden', bg: '#3d160c', key: '#ffb469', ki: 2.3, hemi: '#ffd8a8', hi: 1.05, snow: false },
-        { id: 'candle', label: 'Candle', bg: '#180608', key: '#ff8e38', ki: 1.9, hemi: '#8c3b1e', hi: 0.72, snow: false },
-        { id: 'moon',   label: 'Moon',   bg: '#091326', key: '#9ec5ff', ki: 1.7, hemi: '#3d5a8a', hi: 0.85, snow: false },
-        { id: 'snow',   label: 'Snow',   bg: '#162030', key: '#e6f2ff', ki: 2.0, hemi: '#bfd9ff', hi: 1.25, snow: true }
+        { id: 'studio', label: 'Studio', bg: '#2b0610', wall: '#3d0b18', key: '#fff0dc', ki: 2.15, hemi: '#fff3e2', hi: 1.1, snow: false },
+        { id: 'golden', label: 'Golden', bg: '#4a1b0e', wall: '#692714', key: '#ffc078', ki: 2.35, hemi: '#ffe0b5', hi: 1.15, snow: false },
+        { id: 'candle', label: 'Candle', bg: '#190508', wall: '#29090e', key: '#ff943d', ki: 1.95, hemi: '#9c4220', hi: 0.78, snow: false },
+        { id: 'moon',   label: 'Moon',   bg: '#0a1529', wall: '#112240', key: '#a8ccff', ki: 1.75, hemi: '#486ba3', hi: 0.9, snow: false },
+        { id: 'snow',   label: 'Snow',   bg: '#1b293d', wall: '#283b57', key: '#eef6ff', ki: 2.05, hemi: '#cce0ff', hi: 1.25, snow: true }
       ];
 
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(modes[0].bg);
-      scene.fog = new THREE.FogExp2(modes[0].bg, 0.032);
+      const bar = document.createElement('div');
+      bar.style.cssText = 'position:absolute;top:12px;right:12px;z-index:10;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:94%;';
 
-      const w0 = Math.max(300, stageEl.clientWidth || 440);
-      const h0 = Math.max(420, stageEl.clientHeight || 440);
-      const camera = new THREE.PerspectiveCamera(38, w0 / h0, 0.1, 100);
-      camera.position.set(0, 2.75, 6.6);
+      const scene = new THREE.Scene();
+      const targetBg = new THREE.Color(modes[0].bg);
+      const targetWall = new THREE.Color(modes[0].wall);
+      scene.background = targetBg.clone();
+      scene.fog = new THREE.FogExp2(modes[0].bg, 0.018);
+
+      const w0 = Math.max(320, stageEl.clientWidth || 460);
+      const h0 = Math.max(440, stageEl.clientHeight || 460);
+      const camera = new THREE.PerspectiveCamera(38, w0 / h0, 0.1, 120);
+      camera.position.set(0, 2.55, 6.7);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -4376,10 +4395,10 @@ async function generateAiPreview() {
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.06;
-      controls.target.set(0, 0.75, 0);
-      controls.minDistance = 2.6;
-      controls.maxDistance = 12;
-      controls.maxPolarAngle = Math.PI * 0.58;
+      controls.target.set(0, 0.72, 0);
+      controls.minDistance = 2.8;
+      controls.maxDistance = 11.5;
+      controls.maxPolarAngle = Math.PI * 0.56;
 
       const hemi = new THREE.HemisphereLight(modes[0].hemi, '#3b0812', modes[0].hi);
       scene.add(hemi);
@@ -4392,6 +4411,15 @@ async function generateAiPreview() {
       rimLight.position.set(-5, 4, -4.5);
       scene.add(rimLight);
 
+      // Single unified large backdrop dome/sphere so background is seamless across all angles & weather modes
+      const backdropMat = new THREE.MeshBasicMaterial({
+        color: targetWall.clone(),
+        side: THREE.BackSide,
+        depthWrite: false
+      });
+      const backdropSphere = new THREE.Mesh(new THREE.SphereGeometry(42, 32, 24), backdropMat);
+      scene.add(backdropSphere);
+
       const bouquet = new THREE.Group();
       scene.add(bouquet);
 
@@ -4401,7 +4429,7 @@ async function generateAiPreview() {
         const g = c.getContext('2d');
         g.fillStyle = hex;
         g.fillRect(0, 0, 256, 256);
-        for (let i = 0; i < 2500; i++) {
+        for (let i = 0; i < 2400; i++) {
           const x = Math.random() * 256, y = Math.random() * 256, len = 2 + Math.random() * 7, ang = Math.random() * Math.PI * 2;
           g.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(20,4,8,0.06)';
           g.lineWidth = 0.7;
@@ -4425,7 +4453,7 @@ async function generateAiPreview() {
 
       const wrapMat = new THREE.MeshStandardMaterial({
         map: makePaperTex(wrapColors['cream-linen']),
-        roughness: 0.78,
+        roughness: 0.76,
         metalness: 0.03,
         side: THREE.DoubleSide
       });
@@ -4479,16 +4507,16 @@ async function generateAiPreview() {
       const stemMat = new THREE.MeshStandardMaterial({ color: '#244d30', roughness: 0.72 });
       const stamenMat = new THREE.MeshStandardMaterial({ color: '#c48619', roughness: 0.5 });
 
-      const snowCount = 220;
+      const snowCount = 240;
       const snowPos = new Float32Array(snowCount * 3);
       for (let i = 0; i < snowCount; i++) {
-        snowPos[i * 3] = (Math.random() - 0.5) * 10;
-        snowPos[i * 3 + 1] = Math.random() * 7 - 1;
-        snowPos[i * 3 + 2] = (Math.random() - 0.5) * 10;
+        snowPos[i * 3] = (Math.random() - 0.5) * 12;
+        snowPos[i * 3 + 1] = Math.random() * 8 - 1;
+        snowPos[i * 3 + 2] = (Math.random() - 0.5) * 12;
       }
       const snowGeo = new THREE.BufferGeometry();
       snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
-      const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: '#ffffff', size: 0.06, transparent: true, opacity: 0.85 }));
+      const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: '#ffffff', size: 0.065, transparent: true, opacity: 0.88 }));
       snow.visible = false;
       scene.add(snow);
 
@@ -4496,7 +4524,7 @@ async function generateAiPreview() {
         const b = document.createElement('button');
         b.type = 'button';
         b.textContent = m.label;
-        b.style.cssText = 'border:1px solid rgba(246,216,166,0.35);border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:700;cursor:pointer;';
+        b.style.cssText = 'border:1px solid rgba(246,216,166,0.35);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s ease;';
         b.style.background = idx === 0 ? '#f5ead8' : 'rgba(18,3,7,0.78)';
         b.style.color = idx === 0 ? '#2b050d' : '#f5ead8';
         b.onclick = () => {
@@ -4504,8 +4532,8 @@ async function generateAiPreview() {
             btn.style.background = k === idx ? '#f5ead8' : 'rgba(18,3,7,0.78)';
             btn.style.color = k === idx ? '#2b050d' : '#f5ead8';
           });
-          scene.background.set(m.bg);
-          scene.fog.color.set(m.bg);
+          targetBg.set(m.bg);
+          targetWall.set(m.wall);
           keyLight.color.set(m.key);
           keyLight.intensity = m.ki;
           hemi.color.set(m.hemi);
@@ -4514,16 +4542,15 @@ async function generateAiPreview() {
         };
         bar.appendChild(b);
       });
-
       host.appendChild(bar);
 
       let animatedItems = [];
-      let lastWrapId = null;
+      let lastSignature = '';
 
       function buildItemNode(item) {
         const g = new THREE.Group();
-        const isGreenery = item.type === 'greenery';
-        const len = isGreenery ? 2.15 : 1.75;
+        const isGreenery = item && item.type === 'greenery';
+        const len = isGreenery ? 2.15 : 1.78;
         const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, len, 10), stemMat);
         stem.position.y = len * 0.5;
         stem.castShadow = true;
@@ -4531,7 +4558,7 @@ async function generateAiPreview() {
 
         const head = new THREE.Group();
         head.position.y = len;
-        const col = item.color || (isGreenery ? '#2d5e3e' : '#9e1128');
+        const col = (item && item.color) || (isGreenery ? '#2d5e3e' : '#9e1128');
         const mat = new THREE.MeshStandardMaterial({ color: col, roughness: isGreenery ? 0.62 : 0.44, side: THREE.DoubleSide });
 
         function addRing(geo, count, rad, tilt, sc, yOff, rotOff) {
@@ -4547,6 +4574,7 @@ async function generateAiPreview() {
           }
         }
 
+        const kind = (item && item.kind) || 'rose';
         if (isGreenery) {
           for (let i = 0; i < 9; i++) {
             const side = i % 2 === 0 ? 1 : -1;
@@ -4557,15 +4585,15 @@ async function generateAiPreview() {
             leaf.castShadow = true;
             head.add(leaf);
           }
-        } else if (item.kind === 'peony') {
+        } else if (kind === 'peony') {
           addRing(geos.peony, 6, 0.04, 0.18, 0.62, 0.11, 0.1);
           addRing(geos.peony, 10, 0.10, 0.52, 0.92, 0.06, 0.6);
           addRing(geos.peony, 13, 0.17, 0.88, 1.15, 0.02, 1.1);
           addRing(geos.peony, 15, 0.23, 1.18, 1.28, -0.03, 1.6);
-        } else if (item.kind === 'tulip') {
+        } else if (kind === 'tulip') {
           addRing(geos.tulip, 3, 0.055, 0.18, 1.05, 0.02, 0);
           addRing(geos.tulip, 3, 0.075, 0.28, 1.12, -0.01, Math.PI / 3);
-        } else if (item.kind === 'lily') {
+        } else if (kind === 'lily') {
           addRing(geos.lily, 6, 0.055, 0.92, 1.18, 0.01, 0.15);
           for (let i = 0; i < 6; i++) {
             const a = (i / 6) * Math.PI * 2;
@@ -4587,9 +4615,20 @@ async function generateAiPreview() {
       }
 
       window.__syncPhunj3D = function syncPhunj3D() {
+        const list = Array.isArray(window.__PHUNJ_STEMS) && window.__PHUNJ_STEMS.length
+          ? window.__PHUNJ_STEMS
+          : ((typeof stems !== 'undefined' && Array.isArray(stems)) ? stems : []);
+
+        const wObj = window.__PHUNJ_WRAP || ((typeof currentWrap !== 'undefined') ? currentWrap : null);
+        const wId = (wObj && wObj.id) || 'cream-linen';
+        const sig = wId + '|' + list.map(s => (s.uid || s.key || '') + ':' + (s.type || '') + ':' + (s.kind || '') + ':' + (s.color || '')).join(',');
+
+        if (sig === lastSignature) return;
+        lastSignature = sig;
+
         while (stemsGroup.children.length) stemsGroup.remove(stemsGroup.children[0]);
         animatedItems = [];
-        const list = Array.isArray(window.__PHUNJ_STEMS) ? window.__PHUNJ_STEMS : [];
+
         const n = list.length;
         list.forEach((it, i) => {
           const t = (i + 0.5) / Math.max(n, 1);
@@ -4604,15 +4643,10 @@ async function generateAiPreview() {
           animatedItems.push({ g, baseX, baseZ, ph: i * 0.75 });
         });
 
-        const wObj = window.__PHUNJ_WRAP;
-        const wId = (wObj && wObj.id) || 'cream-linen';
-        if (wId !== lastWrapId) {
-          lastWrapId = wId;
-          const hex = wrapColors[wId] || '#efe2cd';
-          wrapMat.map = makePaperTex(hex);
-          wrapMat.needsUpdate = true;
-          ribbonMat.color.set(wId === 'cream-linen' || wId === 'ivory-silk' ? '#5a0c1e' : '#f4e9d8');
-        }
+        const hex = wrapColors[wId] || '#efe2cd';
+        wrapMat.map = makePaperTex(hex);
+        wrapMat.needsUpdate = true;
+        ribbonMat.color.set(wId === 'cream-linen' || wId === 'ivory-silk' ? '#5a0c1e' : '#f4e9d8');
       };
 
       const origRender = window.renderVisualBouquet;
@@ -4620,9 +4654,8 @@ async function generateAiPreview() {
         if (typeof origRender === 'function') {
           try { origRender(recentlyAddedUid); } catch (_) {}
         }
-        [...stageEl.children].forEach(ch => {
-          if (!ch.hasAttribute('data-p3d-host')) ch.style.display = 'none';
-        });
+        if (typeof stems !== 'undefined') window.__PHUNJ_STEMS = stems.slice();
+        if (typeof currentWrap !== 'undefined') window.__PHUNJ_WRAP = currentWrap;
         window.__syncPhunj3D();
       };
 
@@ -4631,8 +4664,8 @@ async function generateAiPreview() {
       }, 250);
 
       window.addEventListener('resize', () => {
-        const nw = Math.max(300, stageEl.clientWidth || 440);
-        const nh = Math.max(420, stageEl.clientHeight || 440);
+        const nw = Math.max(320, stageEl.clientWidth || 460);
+        const nh = Math.max(440, stageEl.clientHeight || 460);
         camera.aspect = nw / nh;
         camera.updateProjectionMatrix();
         renderer.setSize(nw, nh);
@@ -4640,22 +4673,29 @@ async function generateAiPreview() {
 
       function animate(now) {
         const t = now * 0.001;
+        scene.background.lerp(targetBg, 0.08);
+        scene.fog.color.copy(scene.background);
+        backdropMat.color.lerp(targetWall, 0.08);
+
         animatedItems.forEach(a => {
           a.g.rotation.z = a.baseZ + Math.sin(t * 2.0 + a.ph) * 0.015;
           a.g.rotation.x = a.baseX + Math.cos(t * 1.6 + a.ph) * 0.01;
         });
+
         if (snow.visible) {
           const arr = snowGeo.attributes.position.array;
           for (let i = 0; i < snowCount; i++) {
             arr[i * 3 + 1] -= 0.02;
-            if (arr[i * 3 + 1] < -1.5) arr[i * 3 + 1] = 6;
+            if (arr[i * 3 + 1] < -1.5) arr[i * 3 + 1] = 6.5;
           }
           snowGeo.attributes.position.needsUpdate = true;
         }
+
         controls.update();
         renderer.render(scene, camera);
         requestAnimationFrame(animate);
       }
+
       window.__syncPhunj3D();
       requestAnimationFrame(animate);
     }
