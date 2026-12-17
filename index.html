@@ -3992,6 +3992,9 @@ async function generateAiPreview() {
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
+      controls.enableRotate = true;
+      controls.enablePan = false;
+      controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
       controls.dampingFactor = 0.06;
       controls.target.set(0, 0.85, 0);
       controls.minDistance = 2.6;
@@ -4316,6 +4319,14 @@ async function generateAiPreview() {
       min-height: 440px !important;
       border-radius: 16px !important;
       overflow: hidden !important;
+    }
+    [data-p3d-host="1"],
+    [data-p3d-host="1"] canvas,
+    #bouquet-viewport,
+    #bouquet-stage {
+      touch-action: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
     }
     [data-p3d-host="1"] canvas {
       display: block !important;
@@ -4746,6 +4757,35 @@ async function generateAiPreview() {
   window.addEventListener("load", function () {
     setTimeout(function () { window.scrollTo(0, 0); }, 0);
   });
+</script>
+
+
+<script>
+(function keepTopOnInitialLoad() {
+  if ("scrollRestoration" in history) {
+    try { history.scrollRestoration = "manual"; } catch (_) {}
+  }
+  let userScrolled = false;
+  const markUserScroll = () => { userScrolled = true; };
+  window.addEventListener("wheel", markUserScroll, { passive: true });
+  window.addEventListener("touchstart", markUserScroll, { passive: true });
+
+  const forceTop = () => {
+    if (!userScrolled) window.scrollTo(0, 0);
+  };
+
+  forceTop();
+  document.addEventListener("DOMContentLoaded", () => {
+    forceTop();
+    setTimeout(forceTop, 120);
+    setTimeout(forceTop, 400);
+  });
+  window.addEventListener("load", () => {
+    forceTop();
+    setTimeout(forceTop, 150);
+    setTimeout(forceTop, 500);
+  });
+})();
 </script>
 
 </body>
