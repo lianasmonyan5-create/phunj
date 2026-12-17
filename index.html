@@ -2698,6 +2698,7 @@ async function handlePartnerLogin(e) {
       const stage = document.getElementById("bouquet-stage");
 
       viewport.addEventListener("pointerdown", e => {
+        if (document.querySelector("[data-p3d-host=\"1\"]")) return;
         if (e.target.closest(".bouquet-stem-layer")) return;
         viewport.setPointerCapture(e.pointerId);
         stage.classList.add("orbiting");
@@ -4771,7 +4772,10 @@ async function generateAiPreview() {
   window.addEventListener("touchstart", markUserScroll, { passive: true });
 
   const forceTop = () => {
-    if (!userScrolled) window.scrollTo(0, 0);
+    if (userScrolled) return;
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
   };
 
   forceTop();
