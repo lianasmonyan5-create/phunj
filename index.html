@@ -3887,7 +3887,7 @@ async function generateAiPreview() {
     });
 </script>
 
-<style>#touch-hint,#greenery-catalog{display:none}#bouquet-stage canvas{width:100%;max-width:520px;display:block;margin:auto}</style>
+<style>#touch-hint,#greenery-catalog,#canvas-box [onclick*="View"]{display:none!important}#bouquet-stage canvas{width:100%;max-width:360px;display:block;margin:auto}</style>
 <script>
 (()=>{const D={"ph-rose-white-1": {"i": "images/images/cut/rose-white-1.webp", "x": 340, "y": 106, "w": 190, "d": 115}, "ph-peony-pink-1": {"i": "images/images/cut/peony-pink-1.webp", "x": 268, "y": 84, "w": 190, "d": 135}, "ph-lily-pink-1": {"i": "images/images/cut/lily-pink-1.webp", "x": 210, "y": 151, "w": 190, "d": 145}, "ph-hydrangea-blue-1": {"i": "images/images/cut/hydrangea-blue-1.webp", "x": 137, "y": 119, "w": 190, "d": 165}, "ph-hydrangea-blue-2": {"i": "images/images/cut/hydrangea-blue-2.webp", "x": 271, "y": 93, "w": 190, "d": 135}, "ph-gerbera-pink-1": {"i": "images/images/cut/gerbera-pink-1.webp", "x": 368, "y": 90, "w": 190, "d": 110}, "ph-gerbera-red-1": {"i": "images/images/cut/gerbera-red-1.webp", "x": 367, "y": 88, "w": 180, "d": 110}, "ph-gerbera-lilac-1": {"i": "images/images/cut/gerbera-lilac-1.webp", "x": 283, "y": 302, "w": 190, "d": 110}, "ph-gerbera-burgundy-1": {"i": "images/images/cut/gerbera-burgundy-1.webp", "x": 138, "y": 134, "w": 190, "d": 170}, "ph-sunflower-1": {"i": "images/images/cut/sunflower-1.webp", "x": 340, "y": 97, "w": 190, "d": 130}, "ph-sunflower-bunch-1": {"i": "images/images/cut/sunflower-bunch-1.webp", "x": 155, "y": 196, "w": 190, "d": 180}},S=[[280,200],[205,230],[360,232],[280,265],[155,285],[410,285],[230,175],[335,175],[215,295],[345,298],[280,130],[165,210],[400,212]];
 const c=document.createElement('canvas');c.width=560;c.height=660;const g=c.getContext('2d'),cache={};
@@ -3898,7 +3898,7 @@ function draw(){const st=document.getElementById('bouquet-stage');if(!st)return;
  if(pre){let n=pre.candidates[0];if(!n.includes('/'))n='images/'+n;const p=img(/\.(jpe?g|png|webp)$/i.test(n)?n:n+'.jpg');if(ok(p)){const k=Math.min(520/p.width,620/p.height);g.drawImage(p,280-p.width*k/2,330-p.height*k/2,p.width*k,p.height*k)}return}
  const wrap=currentWrap.id!=='no-wrap',W=img('images/images/cut/wrap.webp'),T=[270,468],paint=()=>ok(W)&&g.drawImage(W,20,140,512,502);
  if(wrap)paint();
- stems.filter(s=>D[s.key]).slice(0,S.length).map((s,n)=>[D[s.key],S[n]]).sort((a,b)=>a[1][1]-b[1][1]).forEach(([f,[x,y]])=>{const I=img(f.i);if(!ok(I))return;
+ stems.filter(s=>D[s.key]).slice(0,S.length).map((s,n)=>[D[s.key],[S[n][0],S[n][1]-55]]).sort((a,b)=>a[1][1]-b[1][1]).forEach(([f,[x,y]])=>{const I=img(f.i);if(!ok(I))return;
   const k=f.d/f.w,d=Math.hypot(x-T[0],T[1]-y),h=Math.min(I.height,f.y+(d+(wrap?10:140))/k);
   g.save();g.translate(x,y);g.rotate(Math.atan2(x-T[0],T[1]-y));g.scale(k,k);g.drawImage(I,0,0,I.width,h,-f.x,-f.y,I.width,h);g.restore()});
  if(wrap){g.save();g.beginPath();[[60,120],[130,175],[200,188],[264,104],[345,132],[462,154],[523,612],[0,612]].forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](20+x*.98,140+y*.82));g.clip();paint();g.restore()}
